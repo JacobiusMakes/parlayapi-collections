@@ -1,0 +1,87 @@
+{
+  "info": {
+    "name": "ParlayAPI · Read an NFL moneyline",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Send one public GET to the NFL sandbox. Its fictional events can be used to test a parser without creating an account. Open Test Results to see what the response checks cover."
+  },
+  "auth": {
+    "type": "noauth"
+  },
+  "item": [
+    {
+      "name": "Read a two-sided NFL moneyline",
+      "request": {
+        "method": "GET",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [],
+        "url": {
+          "raw": "https://parlay-api.com/v1/sandbox/sports/americanfootball_nfl/odds?regions=us&markets=h2h",
+          "protocol": "https",
+          "host": [
+            "parlay-api",
+            "com"
+          ],
+          "path": [
+            "v1",
+            "sandbox",
+            "sports",
+            "americanfootball_nfl",
+            "odds"
+          ],
+          "query": [
+            {
+              "key": "regions",
+              "value": "us"
+            },
+            {
+              "key": "markets",
+              "value": "h2h"
+            }
+          ]
+        },
+        "description": "Open the first event. Under a bookmaker, find the h2h market and compare the two team names and their American prices. Test Results checks that one bookmaker prices both sides of the same game. These fixtures are fictional. For live odds, [get a free ParlayAPI key](https://parlay-api.com/signup?utm_source=github&utm_medium=api_client&utm_campaign=postman_first_response&utm_content=collection) and use a keyed request from the [full client collection](https://github.com/JacobiusMakes/parlayapi-collections#postman)."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"The sandbox returned HTTP 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"The response contains an NFL sandbox fixture with two teams\", function () {",
+              "    const events = pm.response.json();",
+              "    pm.expect(events).to.be.an(\"array\").that.is.not.empty;",
+              "    const event = events[0];",
+              "    pm.expect(event.id).to.match(/^sandbox_/);",
+              "    pm.expect(event.sport_key).to.equal(\"americanfootball_nfl\");",
+              "    pm.expect(event.home_team).to.be.a(\"string\").that.is.not.empty;",
+              "    pm.expect(event.away_team).to.be.a(\"string\").that.is.not.empty;",
+              "    pm.expect(event.home_team).not.to.equal(event.away_team);",
+              "});",
+              "",
+              "pm.test(\"One bookmaker prices both teams in the same moneyline market\", function () {",
+              "    const event = pm.response.json()[0];",
+              "    const hasPair = event.bookmakers.some(function (book) {",
+              "        return book.markets.some(function (market) {",
+              "            if (market.key !== \"h2h\") return false;",
+              "            return [event.home_team, event.away_team].every(function (team) {",
+              "                return market.outcomes.some(function (outcome) {",
+              "                    return outcome.name === team && Number.isFinite(outcome.price);",
+              "                });",
+              "            });",
+              "        });",
+              "    });",
+              "    pm.expect(hasPair).to.equal(true);",
+              "});"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

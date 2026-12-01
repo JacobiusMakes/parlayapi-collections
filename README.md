@@ -1,8 +1,22 @@
 # ParlayAPI request collections
 
-Ready-to-import request collections for [ParlayAPI](https://parlay-api.com), the sports odds API: 30+ sportsbooks and data sources, player props, arbitrage and +EV tools, prediction markets (Kalshi, Polymarket), historical closing lines from 2005, and drop-in compatibility with the-odds-api.
+Explore sports odds, inspect a player prop or rehearse a request against fictional NFL fixtures. The sandbox works without a key.
 
-One curated request set, three formats:
+## Read your first response
+
+1. In Postman, choose **Import** and paste the [single-request collection URL](https://raw.githubusercontent.com/JacobiusMakes/parlayapi-collections/main/postman/first-response.postman_collection.json). You can also [open the sample JSON in a browser](https://parlay-api.com/v1/sandbox/sports/americanfootball_nfl/odds?regions=us&markets=h2h).
+2. Send **Read a two-sided NFL moneyline**. In the first event, open a bookmaker and find the `h2h` market. Each outcome pairs a team with its American price.
+3. Open **Test Results**. The checks verify the HTTP status, the sandbox event identity and a price for each team from the same bookmaker.
+
+To run the same example from a terminal with Node.js and npm:
+
+```sh
+npx --yes newman@6.2.3 run https://raw.githubusercontent.com/JacobiusMakes/parlayapi-collections/main/postman/first-response.postman_collection.json
+```
+
+For live data, [get a free API key](https://parlay-api.com/signup?utm_source=github&utm_medium=api_client&utm_campaign=postman_first_response&utm_content=readme) and open **NFL odds (keyed)** in the full collection below.
+
+## Choose your client
 
 | Tool | File | Import |
 |---|---|---|
@@ -33,7 +47,7 @@ Most of the collection needs **no API key at all**. Import it and press send.
 
 ### Bruno
 
-Bruno collections are plain files in git, so cloning this repo IS the import:
+[Fetch this collection in Bruno](https://fetch.usebruno.com/?url=https%3A%2F%2Fgithub.com%2FJacobiusMakes%2Fparlayapi-collections.git), then choose `bruno/parlayapi`. You can also clone the repository yourself.
 
 ```sh
 git clone https://github.com/JacobiusMakes/parlayapi-collections.git
@@ -56,7 +70,9 @@ npx @usebruno/cli run keyless -r --env Default
 https://raw.githubusercontent.com/JacobiusMakes/parlayapi-collections/main/postman/ParlayAPI.postman_collection.json
 ```
 
-The keyless folders work immediately. For the keyed folder, set the collection variable `apiKey` (collection > Variables tab).
+The keyless folders work immediately. For keyed requests, set the local value of `apiKey` under **Collection > Variables**. Keep the shared value empty.
+
+The [collection on parlay-api.com](https://parlay-api.com/postman) is curated separately and uses `api_key`. Its first folder includes a public demo that reads current prices.
 
 ### Insomnia
 
