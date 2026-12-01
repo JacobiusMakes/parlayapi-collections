@@ -1,0 +1,119 @@
+{
+  "name": "ParlayAPI coverage preflight - synthetic only",
+  "nodes": [
+    {
+      "id": "03fe6b70-ee6e-5588-8e07-7e3a51b9064e",
+      "name": "Manual start",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        200
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "6a19343d-49c9-5720-80dd-265f4902cd20",
+      "name": "Configure and confirm",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        200
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// Edit only this non-secret configuration. Never paste a key here.\nconst config = {\n  \"mode\": \"synthetic\",\n  \"confirmation\": \"\",\n  \"sport\": \"baseball_mlb\",\n  \"bookmaker\": \"pinnacle\",\n  \"market\": \"h2h\"\n};\nfunction gate(config) {\n  const mode=config.mode || 'synthetic';\n  const sport=config.sport || 'baseball_mlb';\n  const bookmaker=config.bookmaker || 'pinnacle';\n  const market=config.market || 'h2h';\n  if(!['synthetic','own_key'].includes(mode)) throw new Error('Choose synthetic or own_key mode.');\n  if(mode==='own_key' && config.confirmation!=='RUN ONE CREDIT-USING REQUEST') throw new Error('Live mode needs the exact manual confirmation phrase.');\n  if(![sport,bookmaker].every(v=>typeof v==='string' && /^[a-z0-9_]{1,64}$/.test(v))) throw new Error('Use one sport key and one bookmaker key, not URLs or lists.');\n  if(!['h2h','spreads','totals'].includes(market)) throw new Error('Choose one game-line market: h2h, spreads or totals.');\n  return {mode, scope:{sport,bookmaker,market,odds_format:'decimal'},\n    url:'https://parlay-api.com/v1/sports/'+sport+'/odds', bookmaker,market};\n}\n\nconfig.mode='synthetic'; config.confirmation='';\nreturn [{json:gate(config)}];"
+      }
+    },
+    {
+      "id": "c8049598-430a-5b4a-85bf-41e79cfed3b4",
+      "name": "Synthetic response",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        680,
+        360
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// Entire response is invented, including headers and prices.\nreturn [{json:{\"statusCode\": 200, \"headers\": {\"x-requests-last\": \"3\", \"x-requests-remaining\": \"997\"}, \"body\": [{\"id\": \"synthetic-event-001\", \"sport_key\": \"baseball_mlb\", \"home_team\": \"Fictional North Stars\", \"away_team\": \"Fictional South Comets\", \"commence_time\": \"2030-01-01T00:00:00Z\", \"bookmakers\": [{\"key\": \"pinnacle\", \"title\": \"Synthetic placeholder for requested book\", \"last_update\": \"2030-01-01T00:00:00Z\", \"markets\": [{\"key\": \"h2h\", \"outcomes\": [{\"name\": \"Fictional North Stars\", \"price\": 2.0}, {\"name\": \"Fictional South Comets\", \"price\": 2.0}]}]}]}]}}];"
+      }
+    },
+    {
+      "id": "0f11afea-3720-5524-af99-005eca602e35",
+      "name": "Coverage preflight summary",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        940,
+        200
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// Pure offline transform embedded verbatim in the n8n Code node.\nfunction summarize(body, statusCode, headers, scope, mode) {\n  const counts = {events_examined:0, matching_events:0, matching_book_entries:0,\n    matching_market_entries:0, priced_outcomes:0, invalid_outcomes:0,\n    structure_gaps:0, scope_mismatches:0, bookmaker_timestamp_present:0,\n    bookmaker_timestamp_missing:0, market_timestamp_present:0, market_timestamp_missing:0};\n  const object = v => v !== null && typeof v === 'object' && !Array.isArray(v);\n  headers = object(headers) ? Object.fromEntries(Object.entries(headers).map(([k,v]) => [k.toLowerCase(),v])) : {};\n  function credit(name) {\n    const v = headers[name];\n    if (typeof v === 'boolean' || v == null || !/^[0-9]+(?:\\.[0-9]+)?$/.test(String(v))) return null;\n    const n = Number(v);\n    return Number.isFinite(n) && n <= Number.MAX_SAFE_INTEGER ? n : null;\n  }\n  const report = {version:1, mode, requested_scope:scope, http_status:statusCode,\n    assessment:'unknown', events_returned:null, counts, limited_scan:false,\n    coverage_claim:'observed_response_only', source_timestamp_provenance:'unknown',\n    source_freshness:'unknown', credits:{this_call:credit('x-requests-last'),\n      remaining:credit('x-requests-remaining'), provenance:mode==='synthetic'?'synthetic_fixture':'response_headers'},\n    workflow_http_node_invocations:mode==='synthetic'?0:1};\n  const finish = assessment => {report.assessment=assessment; return report;};\n  if (!Number.isInteger(statusCode) || statusCode !== 200) return finish('http_error');\n  if (typeof body === 'string') {\n    if (body.length > 2000000) {report.limited_scan=true; return finish('body_too_large');}\n    try {body=JSON.parse(body);} catch (_) {return finish('invalid_json');}\n  }\n  if (!Array.isArray(body)) return finish('unexpected_shape');\n  report.events_returned=body.length;\n  if (!body.length) return finish('empty_response');\n  function take(value,cap) {\n    if (!Array.isArray(value)) {counts.structure_gaps++; return [];}\n    if (value.length>cap) report.limited_scan=true;\n    return value.slice(0,cap);\n  }\n  function obj(v) {if(!object(v)){counts.structure_gaps++; return false;} return true;}\n  const number = v => typeof v === 'number' && Number.isFinite(v);\n  function timestamp(v,level) {counts[level+(typeof v==='string' && v.trim()?'_timestamp_present':'_timestamp_missing')]++;}\n  for (const event of take(body,200)) {\n    counts.events_examined++;\n    if(!obj(event)) continue;\n    if(event.sport_key!==scope.sport) {counts.scope_mismatches++; continue;}\n    const before=counts.priced_outcomes;\n    for(const book of take(event.bookmakers,100)) {\n      if(!obj(book) || book.key!==scope.bookmaker) continue;\n      counts.matching_book_entries++;\n      timestamp(book.last_update,'bookmaker');\n      for(const market of take(book.markets,50)) {\n        if(!obj(market) || market.key!==scope.market) continue;\n        counts.matching_market_entries++;\n        timestamp(market.last_update,'market');\n        for(const outcome of take(market.outcomes,100)) {\n          let valid=object(outcome);\n          if(valid) {\n            valid=typeof outcome.name==='string' && Boolean(outcome.name.trim()) && number(outcome.price) && outcome.price>1;\n            if(['spreads','totals'].includes(scope.market)) valid=valid && number(outcome.point);\n          }\n          counts[valid?'priced_outcomes':'invalid_outcomes']++;\n        }\n      }\n    }\n    if(counts.priced_outcomes>before) counts.matching_events++;\n  }\n  if(counts.priced_outcomes) return finish(counts.structure_gaps||counts.invalid_outcomes||counts.scope_mismatches||report.limited_scan?'observed_with_gaps':'observed_priced_selection');\n  return finish('no_matching_priced_selection');\n}\nfunction outputs(report) {\n  const note=(report.mode==='synthetic'?'Synthetic exercise; no API request was made. ':'Private own-key observation from one request. ')+\n    'This is a response-level scope check, not proof of complete coverage, source freshness, future availability, profitability or permission to redistribute data. Credit cost is reported only when the cost header is present.';\n  return {report_json:JSON.stringify(report), assessment:report.assessment, research_note:note};\n}\n\nconst config=$('Configure and confirm').first().json;\nconst response=$input.first().json;\nreturn [{json:outputs(summarize(response.body,response.statusCode,response.headers,config.scope,config.mode))}];"
+      }
+    },
+    {
+      "id": "ca585f63-200d-5216-b347-463e97a4c42b",
+      "name": "Read before live mode",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        20,
+        -170
+      ],
+      "parameters": {
+        "content": "## Synthetic only\nThis default import contains no HTTP or credential node. Execute manually with no key. All example events, prices and headers are invented.\n\nFor one private own-key request, import the separate own-key companion and follow its README. Never paste a key in a Code node.",
+        "height": 290,
+        "width": 500
+      }
+    }
+  ],
+  "connections": {
+    "Manual start": {
+      "main": [
+        [
+          {
+            "node": "Configure and confirm",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Configure and confirm": {
+      "main": [
+        [
+          {
+            "node": "Synthetic response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Synthetic response": {
+      "main": [
+        [
+          {
+            "node": "Coverage preflight summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "executionTimeout": 60,
+    "saveDataSuccessExecution": "none",
+    "saveDataErrorExecution": "none",
+    "saveManualExecutions": false,
+    "saveExecutionProgress": false
+  },
+  "pinData": {},
+  "tags": []
+}

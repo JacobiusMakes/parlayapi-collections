@@ -1,0 +1,16 @@
+name: n8n workflow import
+on:
+  pull_request:
+    paths: ['n8n/**', '.github/workflows/n8n.yml']
+  push:
+    branches: [main]
+    paths: ['n8n/**', '.github/workflows/n8n.yml']
+permissions:
+  contents: read
+jobs:
+  import:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - run: python3 n8n/check_import.py
