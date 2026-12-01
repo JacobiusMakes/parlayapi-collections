@@ -81,7 +81,7 @@
             "schema": {
               "type": "string",
               "minLength": 1,
-              "example": "pinnacle"
+              "example": "draftkings_an"
             }
           }
         ],

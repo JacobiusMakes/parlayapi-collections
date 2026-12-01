@@ -5,7 +5,7 @@ Use the [OpenAPI schema](https://raw.githubusercontent.com/JacobiusMakes/parlaya
 | Operation | Try asking | What to inspect |
 |---|---|---|
 | `getMoneylinePreview` | “Show the first NBA game returned. Quote both teams’ prices from one bookmaker and give the market update time in UTC.” | In `events`, match both named outcomes inside the same bookmaker’s `h2h` market. Prices are American odds. |
-| `getHistoricalCoverage` | “Which dates bound the archived NBA rows from Pinnacle, and how many rows were recorded?” | Use `basketball_nba` and `pinnacle`. Read `summary.total_rows`, `earliest_date` and `latest_date` after checking the returned sport and source. |
+| `getHistoricalCoverage` | “Which dates bound the archived NBA rows for the draftkings_an source, and how many rows were recorded?” | Use `basketball_nba` and `draftkings_an`. Read `summary.total_rows`, `earliest_date` and `latest_date` after checking the returned sport and source. |
 
 ## Import and test
 
@@ -15,7 +15,7 @@ You can inspect the same requests directly.
 
 ```sh
 curl --fail --show-error 'https://parlay-api.com/v1/try/basketball_nba/odds'
-curl --fail --show-error 'https://parlay-api.com/v1/historical/coverage?sport_key=basketball_nba&source=pinnacle'
+curl --fail --show-error 'https://parlay-api.com/v1/historical/coverage?sport_key=basketball_nba&source=draftkings_an'
 ```
 
 ## Interpret the response
