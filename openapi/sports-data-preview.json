@@ -33,7 +33,8 @@
                 "mma_mixed_martial_arts",
                 "soccer_epl"
               ]
-            }
+            },
+            "example": "basketball_nba"
           }
         ],
         "responses": {
@@ -43,6 +44,17 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Preview"
+                },
+                "examples": {
+                  "emptyResult": {
+                    "summary": "Illustrative empty preview",
+                    "value": {
+                      "demo": true,
+                      "sport_key": "basketball_nba",
+                      "events_returned": 0,
+                      "events": []
+                    }
+                  }
                 }
               }
             }
@@ -92,6 +104,25 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Coverage"
+                },
+                "examples": {
+                  "emptyResult": {
+                    "summary": "Example empty intersection, showing the documented fields",
+                    "value": {
+                      "filters_applied": {
+                        "sport_key": "basketball_nba",
+                        "source": "football-data.co.uk"
+                      },
+                      "coverage_scope": {
+                        "counts_and_dates": "sport_source_intersection"
+                      },
+                      "summary": {
+                        "total_rows": 0,
+                        "earliest_date": "",
+                        "latest_date": ""
+                      }
+                    }
+                  }
                 }
               }
             }
