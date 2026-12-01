@@ -1,0 +1,128 @@
+{
+  "v": 12,
+  "name": "ParlayAPI first response",
+  "description": "Two anonymous requests. Inspect the fictional NFL schema, then read a bounded public NBA preview.",
+  "auth": {
+    "authType": "none",
+    "authActive": true
+  },
+  "headers": [],
+  "variables": [],
+  "folders": [],
+  "requests": [
+    {
+      "v": "17",
+      "id": "parlay-fixture-nfl",
+      "name": "Read a fictional NFL moneyline",
+      "method": "GET",
+      "endpoint": "https://parlay-api.com/v1/sandbox/sports/americanfootball_nfl/odds",
+      "params": [
+        {
+          "key": "regions",
+          "value": "us",
+          "active": true,
+          "description": ""
+        },
+        {
+          "key": "markets",
+          "value": "h2h",
+          "active": true,
+          "description": ""
+        },
+        {
+          "key": "oddsFormat",
+          "value": "american",
+          "active": true,
+          "description": ""
+        }
+      ],
+      "headers": [],
+      "auth": {
+        "authType": "none",
+        "authActive": true
+      },
+      "body": {
+        "contentType": null,
+        "body": null
+      },
+      "requestVariables": [],
+      "preRequestScript": "",
+      "testScript": "pw.test(\"The fictional NFL response succeeded\", () => {\n  pw.expect(pw.response.status).toBe(200);\n  const rows = pw.response.body;\n  pw.expect(Array.isArray(rows) && rows.length > 0).toBe(true);\n  const event = rows[0];\n  pw.expect(event.id.startsWith(\"sandbox_\") && event.sport_key === \"americanfootball_nfl\").toBe(true);\n});\n\npw.test(\"One bookmaker has a moneyline price for each named team\", () => {\n  const event = pw.response.body[0];\n  const teams = [event.home_team, event.away_team];\n  const distinctTeams = teams.every(team => typeof team === \"string\" && team.trim()) && teams[0] !== teams[1];\n  const pair = event.bookmakers.some(book => book.markets.some(market =>\n    market.key === \"h2h\" && teams.every(team => market.outcomes.some(outcome =>\n      outcome.name === team && Number.isInteger(outcome.price) && Math.abs(outcome.price) >= 100\n    ))\n  ));\n  pw.expect(distinctTeams && pair).toBe(true);\n});",
+      "responses": {
+        "Fictional two-team example": {
+          "name": "Fictional two-team example",
+          "originalRequest": {
+            "name": "Read a fictional NFL moneyline",
+            "method": "GET",
+            "endpoint": "https://parlay-api.com/v1/sandbox/sports/americanfootball_nfl/odds",
+            "headers": [],
+            "params": [
+              {
+                "key": "regions",
+                "value": "us",
+                "active": true,
+                "description": ""
+              },
+              {
+                "key": "markets",
+                "value": "h2h",
+                "active": true,
+                "description": ""
+              },
+              {
+                "key": "oddsFormat",
+                "value": "american",
+                "active": true,
+                "description": ""
+              }
+            ],
+            "body": {
+              "contentType": null,
+              "body": null
+            },
+            "auth": {
+              "authType": "none",
+              "authActive": true
+            },
+            "requestVariables": [],
+            "v": "1"
+          },
+          "status": "OK",
+          "code": 200,
+          "headers": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "[\n  {\n    \"id\": \"sandbox_example_01\",\n    \"sport_key\": \"americanfootball_nfl\",\n    \"sport_title\": \"NFL\",\n    \"commence_time\": \"2026-01-04T18:00:00Z\",\n    \"home_team\": \"Harbor Owls\",\n    \"away_team\": \"Prairie Foxes\",\n    \"bookmakers\": [\n      {\n        \"key\": \"example_book\",\n        \"title\": \"Example Book\",\n        \"last_update\": \"2026-01-04T17:00:00Z\",\n        \"markets\": [\n          {\n            \"key\": \"h2h\",\n            \"last_update\": \"2026-01-04T17:00:00Z\",\n            \"outcomes\": [\n              {\n                \"name\": \"Harbor Owls\",\n                \"price\": -125\n              },\n              {\n                \"name\": \"Prairie Foxes\",\n                \"price\": 105\n              }\n            ]\n          }\n        ]\n      }\n    ]\n  }\n]"
+        }
+      },
+      "description": "Practice matching two team outcomes inside one bookmaker's moneyline."
+    },
+    {
+      "v": "17",
+      "id": "parlay-preview-nba",
+      "name": "Check the public NBA sample",
+      "method": "GET",
+      "endpoint": "https://parlay-api.com/v1/try/basketball_nba/odds",
+      "params": [],
+      "headers": [],
+      "auth": {
+        "authType": "none",
+        "authActive": true
+      },
+      "body": {
+        "contentType": null,
+        "body": null
+      },
+      "requestVariables": [],
+      "preRequestScript": "",
+      "testScript": "pw.test(\"The public NBA preview succeeded\", () => {\n  pw.expect(pw.response.status).toBe(200);\n  pw.expect(pw.response.body.sport_key).toBe(\"basketball_nba\");\n});\n\npw.test(\"The event count agrees with the returned sample\", () => {\n  const data = pw.response.body;\n  pw.expect(data.demo).toBe(true);\n  pw.expect(Array.isArray(data.events)).toBe(true);\n  pw.expect(data.events_returned).toBe(data.events.length);\n  pw.expect(data.events.length <= 5).toBe(true);\n});\n\npw.test(\"Every returned event identifies two NBA teams\", () => {\n  const valid = pw.response.body.events.every(event =>\n    event.sport_key === \"basketball_nba\" &&\n    typeof event.home_team === \"string\" && Boolean(event.home_team.trim()) &&\n    typeof event.away_team === \"string\" && Boolean(event.away_team.trim()) &&\n    event.home_team !== event.away_team\n  );\n  pw.expect(valid).toBe(true);\n});",
+      "responses": {},
+      "description": "Read the first zero to five NBA events exposed by the public preview."
+    }
+  ],
+  "preRequestScript": "",
+  "testScript": ""
+}
