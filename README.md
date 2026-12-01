@@ -20,6 +20,7 @@ For live data, [get a free API key](https://parlay-api.com/signup?utm_source=git
 
 | Tool | File | Import |
 |---|---|---|
+| OpenAPI clients and GPT Actions | [Two public sports data operations](openapi/) | Import the schema URL and run a moneyline or historical coverage check without a key |
 | Bruno | [`bruno/parlayapi/`](bruno/parlayapi/) | git-native, no account needed: clone and open |
 | Postman | [`postman/ParlayAPI.postman_collection.json`](postman/ParlayAPI.postman_collection.json) | Collection v2.1 |
 | Insomnia | [`insomnia/ParlayAPI.insomnia_collection.json`](insomnia/ParlayAPI.insomnia_collection.json) | Insomnia v4 export |
