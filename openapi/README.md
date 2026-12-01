@@ -18,6 +18,18 @@ curl --fail --show-error 'https://parlay-api.com/v1/try/basketball_nba/odds'
 curl --fail --show-error 'https://parlay-api.com/v1/historical/coverage?sport_key=basketball_nba&source=draftkings_an'
 ```
 
+## Check a preview and archive together
+
+From this repository’s root, run the [Arazzo workflow](check-sport-coverage.arazzo.json) with Jentic’s runner. This uses the public endpoints and requires no account or API key.
+
+```sh
+uvx --from 'arazzo-runner==0.9.6' arazzo-runner execute-workflow openapi/check-sport-coverage.arazzo.json \
+  --workflow-id checkSportCoverage \
+  --inputs '{"sport_key":"basketball_nba","archive_source":"draftkings_an"}'
+```
+
+The second request uses the sport key returned by the preview. The workflow checks the returned archive filters and reports the preview event count, source, archive row count and first and last game dates. A valid empty archive has zero rows and null date bounds. If a step fails or an output is missing, leave the result unknown. The preview and archive describe different scopes. Matching sport keys alone cannot establish that an archived row contains a particular live quote.
+
 ## Interpret the response
 
 For prices, report the event, book, market, named outcome and returned timestamp together. A game start time describes the fixture. A market’s `last_update` describes the quote. If a timestamp or the other side is absent, say which field is missing. The preview returns up to five events, so an empty list means the preview returned no events. If the service returns 429, wait for the interval in `Retry-After`.
