@@ -1,14 +1,14 @@
 {
   "_type": "export",
   "__export_format": 4,
-  "__export_date": "2026-08-27T15:27:07.000Z",
+  "__export_date": "2026-12-01T15:14:21.000Z",
   "__export_source": "parlayapi-collections",
   "resources": [
     {
       "_id": "wrk_parlayapi",
       "_type": "workspace",
       "name": "ParlayAPI (curated)",
-      "description": "ParlayAPI: real-time sports odds API. 30+ sportsbooks and data sources, player props, arbitrage and +EV tools, prediction markets (Kalshi, Polymarket), historical closing lines from 2005. Drop-in compatible with the-odds-api (same endpoint shapes, /v4 paths, ?apiKey= auth). Free tier: 1,000 credits a month, no card required. Docs: https://parlay-api.com/docs",
+      "description": "Explore ParlayAPI sports odds, player props and historical coverage. Start with a fictional sandbox response. For a real integration, check a specific sport, bookmaker and market. The /v4 compatibility routes can differ in identifiers, response fields and request costs. Docs: https://parlay-api.com/docs",
       "scope": "collection"
     },
     {
@@ -33,7 +33,7 @@
       "_type": "request",
       "parentId": "fld_parlayapi_sandbox",
       "name": "List sandbox sports",
-      "description": "Keyless and free. Lists the sport keys available in the sandbox. The sandbox mirrors real response shapes with static data, so you can build your integration before signing up.",
+      "description": "Keyless and free. Lists the sport keys available in the sandbox. The sandbox generates fictional responses so you can check the shape before signing up.",
       "method": "GET",
       "url": "{{ _.baseUrl }}/v1/sandbox/sports",
       "parameters": [],
@@ -45,7 +45,7 @@
       "_type": "request",
       "parentId": "fld_parlayapi_sandbox",
       "name": "Sandbox NFL odds (h2h, spreads, totals)",
-      "description": "Keyless and free. Same response shape as the keyed /v1/sports/{sport_key}/odds endpoint (and as the-odds-api), with static sandbox data.",
+      "description": "Read fictional NFL prices. Inspect the event, bookmaker, market and outcomes before working with your own account.",
       "method": "GET",
       "url": "{{ _.baseUrl }}/v1/sandbox/sports/americanfootball_nfl/odds",
       "parameters": [
@@ -70,7 +70,7 @@
       "_type": "request",
       "parentId": "fld_parlayapi_sandbox",
       "name": "Sandbox NFL player props",
-      "description": "Keyless and free. Player props response shape with static sandbox data.",
+      "description": "Practice with labeled NFL example rows. An empty props array contains no usable observation.",
       "method": "GET",
       "url": "{{ _.baseUrl }}/v1/sandbox/sports/americanfootball_nfl/props",
       "parameters": [],
@@ -82,7 +82,7 @@
       "_type": "request",
       "parentId": "fld_parlayapi_sandbox",
       "name": "Sandbox NFL arbitrage",
-      "description": "Keyless and free. Cross-book arbitrage finder response shape with static sandbox data.",
+      "description": "Keyless and free. Cross-book arbitrage finder response shape with fictional sandbox data.",
       "method": "GET",
       "url": "{{ _.baseUrl }}/v1/sandbox/sports/americanfootball_nfl/arbitrage",
       "parameters": [],
@@ -94,7 +94,7 @@
       "_type": "request",
       "parentId": "fld_parlayapi_sandbox",
       "name": "Sandbox NFL events",
-      "description": "Keyless and free. Upcoming events list with static sandbox data.",
+      "description": "Keyless and free. Upcoming events list with fictional sandbox data.",
       "method": "GET",
       "url": "{{ _.baseUrl }}/v1/sandbox/sports/americanfootball_nfl/events",
       "parameters": [],
@@ -106,7 +106,7 @@
       "_type": "request",
       "parentId": "fld_parlayapi_sandbox",
       "name": "Sandbox NFL scores",
-      "description": "Keyless and free. Scores response shape with static sandbox data.",
+      "description": "Keyless and free. Scores response shape with fictional sandbox data.",
       "method": "GET",
       "url": "{{ _.baseUrl }}/v1/sandbox/sports/americanfootball_nfl/scores",
       "parameters": [],
@@ -361,7 +361,7 @@
       "_type": "request",
       "parentId": "fld_parlayapi_keyed",
       "name": "NFL odds (keyed)",
-      "description": "Costs markets x regions credits (floor 1): h2h + us = 1 credit. Real-time odds from 30+ sportsbooks and data sources. Get a free API key (1,000 credits a month, no card): https://parlay-api.com/signup",
+      "description": "Read US head-to-head odds for the NFL. Bookmaker availability varies by fixture, filters and plan. Review the odds route in /v1/meta/credit-costs before sending.",
       "method": "GET",
       "url": "{{ _.baseUrl }}/v1/sports/americanfootball_nfl/odds",
       "parameters": [
@@ -404,7 +404,7 @@
       "_type": "request",
       "parentId": "fld_parlayapi_keyed",
       "name": "NFL arbitrage (keyed)",
-      "description": "10 credits. Pre-match arbitrage opportunities across books. Get a free API key (1,000 credits a month, no card): https://parlay-api.com/signup",
+      "description": "Read available pre-match arbitrage opportunities. Check /v1/meta/credit-costs for this route before sending.",
       "method": "GET",
       "url": "{{ _.baseUrl }}/v1/sports/americanfootball_nfl/arbitrage",
       "parameters": [],
@@ -438,7 +438,7 @@
       "_type": "request",
       "parentId": "fld_parlayapi_keyed",
       "name": "the-odds-api compat: /v4/sports (keyed)",
-      "description": "Drop-in the-odds-api compatibility: same /v4 path shape and ?apiKey= query auth. Point existing the-odds-api code at parlay-api.com and it works. Get a free API key (1,000 credits a month, no card): https://parlay-api.com/signup",
+      "description": "Read the /v4 sports catalogue using your private apiKey variable. Compare the sport and event identifiers, response fields and credit costs your application relies on before migrating.",
       "method": "GET",
       "url": "{{ _.baseUrl }}/v4/sports",
       "parameters": [
@@ -449,63 +449,6 @@
       ],
       "headers": [],
       "metaSortKey": 600
-    },
-    {
-      "_id": "fld_parlayapi_mcp",
-      "_type": "request_group",
-      "parentId": "wrk_parlayapi",
-      "name": "Remote MCP",
-      "metaSortKey": 700
-    },
-    {
-      "_id": "req_mcp_1",
-      "_type": "request",
-      "parentId": "fld_parlayapi_mcp",
-      "name": "MCP: initialize",
-      "description": "MCP streamable HTTP endpoint hosted by ParlayAPI. Remote-capable MCP clients (claude.ai connectors, hosted agents) normally do this handshake for you: just point them at https://parlay-api.com/mcp/http. Keyless requests get the discovery and signup tools; add Authorization: Bearer <api_key> for the full set. Some deployments require the Mcp-Session-Id response header from initialize to be echoed on later calls. If this request returns 404 the remote transport is not deployed yet: install the local server instead with: uvx parlayapi-mcp (source: https://github.com/JacobiusMakes/parlay-api-mcp).",
-      "method": "POST",
-      "url": "{{ _.baseUrl }}/mcp/http",
-      "parameters": [],
-      "headers": [
-        {
-          "name": "Content-Type",
-          "value": "application/json"
-        },
-        {
-          "name": "Accept",
-          "value": "application/json, text/event-stream"
-        }
-      ],
-      "metaSortKey": 100,
-      "body": {
-        "mimeType": "application/json",
-        "text": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 1,\n  \"method\": \"initialize\",\n  \"params\": {\n    \"protocolVersion\": \"2025-06-18\",\n    \"capabilities\": {},\n    \"clientInfo\": {\n      \"name\": \"parlayapi-collections\",\n      \"version\": \"1.0.0\"\n    }\n  }\n}"
-      }
-    },
-    {
-      "_id": "req_mcp_2",
-      "_type": "request",
-      "parentId": "fld_parlayapi_mcp",
-      "name": "MCP: list tools",
-      "description": "MCP streamable HTTP endpoint hosted by ParlayAPI. Remote-capable MCP clients (claude.ai connectors, hosted agents) normally do this handshake for you: just point them at https://parlay-api.com/mcp/http. Keyless requests get the discovery and signup tools; add Authorization: Bearer <api_key> for the full set. Some deployments require the Mcp-Session-Id response header from initialize to be echoed on later calls. If this request returns 404 the remote transport is not deployed yet: install the local server instead with: uvx parlayapi-mcp (source: https://github.com/JacobiusMakes/parlay-api-mcp).",
-      "method": "POST",
-      "url": "{{ _.baseUrl }}/mcp/http",
-      "parameters": [],
-      "headers": [
-        {
-          "name": "Content-Type",
-          "value": "application/json"
-        },
-        {
-          "name": "Accept",
-          "value": "application/json, text/event-stream"
-        }
-      ],
-      "metaSortKey": 200,
-      "body": {
-        "mimeType": "application/json",
-        "text": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 2,\n  \"method\": \"tools/list\",\n  \"params\": {}\n}"
-      }
     },
     {
       "_id": "req_nba_player_points_dfs",
@@ -540,6 +483,63 @@
         }
       ],
       "metaSortKey": 700
+    },
+    {
+      "_id": "fld_parlayapi_mcp",
+      "_type": "request_group",
+      "parentId": "wrk_parlayapi",
+      "name": "Remote MCP",
+      "metaSortKey": 700
+    },
+    {
+      "_id": "req_mcp_1",
+      "_type": "request",
+      "parentId": "fld_parlayapi_mcp",
+      "name": "MCP: initialize",
+      "description": "Connect an MCP client to https://parlay-api.com/mcp/http using Streamable HTTP. The hosted service exposes tools/list without a key. Tool discovery and execution have different access requirements. Try parlayapi_live_sports for a keyless board check. Supply a private Authorization: Bearer header in your client for operations requiring a key. A conforming MCP client negotiates the protocol version and sends notifications/initialized. Setup: https://github.com/JacobiusMakes/parlay-api-mcp#first-connection",
+      "method": "POST",
+      "url": "{{ _.baseUrl }}/mcp/http",
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        },
+        {
+          "name": "Accept",
+          "value": "application/json, text/event-stream"
+        }
+      ],
+      "metaSortKey": 100,
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 1,\n  \"method\": \"initialize\",\n  \"params\": {\n    \"protocolVersion\": \"2025-06-18\",\n    \"capabilities\": {},\n    \"clientInfo\": {\n      \"name\": \"parlayapi-collections\",\n      \"version\": \"1.0.0\"\n    }\n  }\n}"
+      }
+    },
+    {
+      "_id": "req_mcp_2",
+      "_type": "request",
+      "parentId": "fld_parlayapi_mcp",
+      "name": "MCP: list tools",
+      "description": "Connect an MCP client to https://parlay-api.com/mcp/http using Streamable HTTP. The hosted service exposes tools/list without a key. Tool discovery and execution have different access requirements. Try parlayapi_live_sports for a keyless board check. Supply a private Authorization: Bearer header in your client for operations requiring a key. A conforming MCP client negotiates the protocol version and sends notifications/initialized. Setup: https://github.com/JacobiusMakes/parlay-api-mcp#first-connection",
+      "method": "POST",
+      "url": "{{ _.baseUrl }}/mcp/http",
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        },
+        {
+          "name": "Accept",
+          "value": "application/json, text/event-stream"
+        }
+      ],
+      "metaSortKey": 200,
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 2,\n  \"method\": \"tools/list\",\n  \"params\": {}\n}"
+      }
     }
   ]
 }

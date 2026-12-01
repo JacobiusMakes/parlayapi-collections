@@ -2,7 +2,7 @@
 # ParlayAPI keyless requests as HTTPie CLI commands. Every one of these runs
 # with no API key and costs nothing. https://parlay-api.com/docs
 # Get a free API key (1,000 credits a month, no card): https://parlay-api.com/signup
-set -x
+set +x
 
 # List sandbox sports
 http GET https://parlay-api.com/v1/sandbox/sports
@@ -60,6 +60,5 @@ http GET https://parlay-api.com/v1/prediction-markets/search q==nfl limit==5
 # http GET https://parlay-api.com/v1/account "X-API-Key:$PARLAYAPI_KEY"
 
 # ---- Remote MCP endpoint (streamable HTTP) ----
-# If this 404s the remote transport is not deployed yet; use: uvx parlayapi-mcp
-# http POST https://parlay-api.com/mcp/http jsonrpc=2.0 id:=1 method=initialize \
-#   'Accept:application/json, text/event-stream'
+# Start a hosted MCP negotiation. The full client setup is in the collection README.
+# http POST https://parlay-api.com/mcp/http 'Accept:application/json, text/event-stream' jsonrpc=2.0 id:=1 method=initialize 'params:={"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"httpie","version":"1"}}'

@@ -18,10 +18,10 @@ BASE = "https://parlay-api.com"
 SIGNUP = "Get a free API key (1,000 credits a month, no card): https://parlay-api.com/signup"
 
 DESCRIPTION = (
-    "ParlayAPI: real-time sports odds API. 30+ sportsbooks and data sources, player props, "
-    "arbitrage and +EV tools, prediction markets (Kalshi, Polymarket), historical closing lines "
-    "from 2005. Drop-in compatible with the-odds-api (same endpoint shapes, /v4 paths, ?apiKey= auth). "
-    "Free tier: 1,000 credits a month, no card required. Docs: https://parlay-api.com/docs"
+    "Explore ParlayAPI sports odds, player props and historical coverage. Start with a fictional "
+    "sandbox response. For a real integration, check a specific sport, bookmaker and market. "
+    "The /v4 compatibility routes can differ in identifiers, response fields and request costs. "
+    "Docs: https://parlay-api.com/docs"
 )
 
 # folder key -> (display name, bruno path relative to collection root)
@@ -48,37 +48,44 @@ MCP_INIT_BODY = {
 MCP_TOOLS_BODY = {"jsonrpc": "2.0", "id": 2, "method": "tools/list", "params": {}}
 
 MCP_DOCS = (
-    "MCP streamable HTTP endpoint hosted by ParlayAPI. Remote-capable MCP clients "
-    "(claude.ai connectors, hosted agents) normally do this handshake for you: just point "
-    "them at {base}/mcp/http. Keyless requests get the discovery and signup tools; add "
-    "Authorization: Bearer <api_key> for the full set. Some deployments require the "
-    "Mcp-Session-Id response header from initialize to be echoed on later calls. "
-    "If this request returns 404 the remote transport is not deployed yet: install the "
-    "local server instead with: uvx parlayapi-mcp (source: "
-    "https://github.com/JacobiusMakes/parlay-api-mcp)."
-).format(base=BASE)
+    "Connect an MCP client to https://parlay-api.com/mcp/http using Streamable HTTP. "
+    "The hosted service exposes tools/list without a key. Tool discovery and execution "
+    "have different access requirements. Try parlayapi_live_sports for a keyless board check. "
+    "Supply a private Authorization: Bearer header in your client for operations requiring a key. "
+    "A conforming MCP client negotiates the protocol version and sends notifications/initialized. "
+    "Setup: https://github.com/JacobiusMakes/parlay-api-mcp#first-connection"
+)
 
 # Each request: folder, name, method, path, query (list of [k, v]), headers, body(dict|None), docs, assert200
 CATALOG = [
     # ---- Keyless: sandbox ----
     dict(folder="sandbox", name="List sandbox sports", method="GET", path="/v1/sandbox/sports", query=[],
-         docs="Keyless and free. Lists the sport keys available in the sandbox. The sandbox mirrors real response shapes with static data, so you can build your integration before signing up."),
+         docs="Keyless and free. Lists the sport keys available in the sandbox. The sandbox generates fictional responses so you can check the shape before signing up."),
     dict(folder="sandbox", name="Sandbox NFL odds (h2h, spreads, totals)", method="GET",
          path="/v1/sandbox/sports/americanfootball_nfl/odds",
          query=[["regions", "us"], ["markets", "h2h,spreads,totals"], ["oddsFormat", "american"]],
-         docs="Keyless and free. Same response shape as the keyed /v1/sports/{sport_key}/odds endpoint (and as the-odds-api), with static sandbox data."),
+         docs="Read fictional NFL prices. Inspect the event, bookmaker, market and outcomes before working with your own account."),
     dict(folder="sandbox", name="Sandbox NFL player props", method="GET",
          path="/v1/sandbox/sports/americanfootball_nfl/props", query=[],
-         docs="Keyless and free. Player props response shape with static sandbox data."),
+         docs="Practice with labeled NFL example rows. An empty props array contains no usable observation.",
+         bruno_tests="""  test("Rows belong to the NFL sandbox sample", function () {
+    const body = res.getBody();
+    expect(body.sport_key).to.equal("americanfootball_nfl");
+    expect(body.props).to.be.an("array");
+    expect(body.count).to.equal(body.props.length);
+    for (const row of body.props) {
+      expect(row.is_sandbox).to.equal(true);
+    }
+  });"""),
     dict(folder="sandbox", name="Sandbox NFL arbitrage", method="GET",
          path="/v1/sandbox/sports/americanfootball_nfl/arbitrage", query=[],
-         docs="Keyless and free. Cross-book arbitrage finder response shape with static sandbox data."),
+         docs="Keyless and free. Cross-book arbitrage finder response shape with fictional sandbox data."),
     dict(folder="sandbox", name="Sandbox NFL events", method="GET",
          path="/v1/sandbox/sports/americanfootball_nfl/events", query=[],
-         docs="Keyless and free. Upcoming events list with static sandbox data."),
+         docs="Keyless and free. Upcoming events list with fictional sandbox data."),
     dict(folder="sandbox", name="Sandbox NFL scores", method="GET",
          path="/v1/sandbox/sports/americanfootball_nfl/scores", query=[],
-         docs="Keyless and free. Scores response shape with static sandbox data."),
+         docs="Keyless and free. Scores response shape with fictional sandbox data."),
     # ---- Keyless: live ----
     dict(folder="live", name="Live: sports on the board", method="GET", path="/live/api/sports", query=[],
          docs="Keyless and free. Sports that currently have live or upcoming games on the public live scoreboard."),
@@ -117,28 +124,48 @@ CATALOG = [
     dict(folder="keyed", name="NFL odds (keyed)", method="GET", path="/v1/sports/americanfootball_nfl/odds",
          query=[["regions", "us"], ["markets", "h2h"]],
          headers=[["X-API-Key", "{{apiKey}}"]],
-         docs="Costs markets x regions credits (floor 1): h2h + us = 1 credit. Real-time odds from 30+ sportsbooks and data sources. " + SIGNUP),
+         docs="Read US head-to-head odds for the NFL. Bookmaker availability varies by fixture, filters and plan. Review the odds route in /v1/meta/credit-costs before sending."),
     dict(folder="keyed", name="NFL player props (keyed)", method="GET",
          path="/v1/sports/americanfootball_nfl/props", query=[],
          headers=[["X-API-Key", "{{apiKey}}"]],
-         docs="3 credits. Player props with American odds across books and DFS apps. " + SIGNUP),
+         docs="Metered player props for an account with access. Use the keyless NFL sandbox request to practice. Check current plan access and costs before sending this request."),
     dict(folder="keyed", name="NFL arbitrage (keyed)", method="GET",
          path="/v1/sports/americanfootball_nfl/arbitrage", query=[],
          headers=[["X-API-Key", "{{apiKey}}"]],
-         docs="10 credits. Pre-match arbitrage opportunities across books. " + SIGNUP),
+         docs="Read available pre-match arbitrage opportunities. Check /v1/meta/credit-costs for this route before sending."),
     dict(folder="keyed", name="Account usage (keyed)", method="GET", path="/v1/account", query=[],
          headers=[["X-API-Key", "{{apiKey}}"]],
          docs="Check your remaining credits and current billing period usage. " + SIGNUP),
     dict(folder="keyed", name="the-odds-api compat: /v4/sports (keyed)", method="GET", path="/v4/sports",
          query=[["apiKey", "{{apiKey}}"]],
-         docs="Drop-in the-odds-api compatibility: same /v4 path shape and ?apiKey= query auth. Point existing the-odds-api code at parlay-api.com and it works. " + SIGNUP),
+         docs="Read the /v4 sports catalogue using your private apiKey variable. Compare the sport and event identifiers, response fields and credit costs your application relies on before migrating."),
+    dict(folder="keyed", name="NBA player points across sportsbook and DFS sources (keyed)",
+         method="GET", path="/v1/sports/basketball_nba/props",
+         query=[["markets", "player_points"], ["bookmakers", "draftkings,prizepicks,underdog"],
+                ["dfsOdds", "midpoint"], ["limit", "25"]],
+         headers=[["X-API-Key", "{{apiKey}}"]], bruno_slug="nba-player-points-dfs-keyed",
+         insomnia_id="req_nba_player_points_dfs",
+         docs='Optional metered request. Requires a key with player-props access. Compare matching events, players, market periods and lines. For legacy flat-payout DFS rows, midpoint prices are normalized comparison values. A source can be absent and a 25-row page can be incomplete.'),
     # ---- MCP ----
     dict(folder="mcp", name="MCP: initialize", method="POST", path="/mcp/http", query=[],
          headers=[["Content-Type", "application/json"], ["Accept", "application/json, text/event-stream"]],
-         body=MCP_INIT_BODY, docs=MCP_DOCS, assert200=False),
+         body=MCP_INIT_BODY, docs=MCP_DOCS,
+         postman_test="""pm.test("The hosted MCP server negotiated a version", function () {
+    pm.response.to.have.status(200);
+    const rpc = pm.response.json();
+    pm.expect(rpc.id).to.equal(1);
+    pm.expect(rpc.result.serverInfo.name).to.equal("parlayapi");
+    pm.expect(rpc.result.protocolVersion).to.be.a("string").and.not.empty;
+});"""),
     dict(folder="mcp", name="MCP: list tools", method="POST", path="/mcp/http", query=[],
          headers=[["Content-Type", "application/json"], ["Accept", "application/json, text/event-stream"]],
-         body=MCP_TOOLS_BODY, docs=MCP_DOCS, assert200=False),
+         body=MCP_TOOLS_BODY, docs=MCP_DOCS,
+         postman_test="""pm.test("Tool discovery includes the keyless board check", function () {
+    pm.response.to.have.status(200);
+    const rpc = pm.response.json();
+    pm.expect(rpc.id).to.equal(2);
+    pm.expect(rpc.result.tools.map(tool => tool.name)).to.include("parlayapi_live_sports");
+});"""),
 ]
 
 
@@ -205,11 +232,13 @@ def write_bruno():
             lines.append("  res.status: eq 200")
             lines.append("}")
             lines.append("")
+        if req.get("bruno_tests"):
+            lines.extend(["tests {", req["bruno_tests"], "}", ""])
         lines.append("docs {")
         lines.append(f"  {req['docs']}")
         lines.append("}")
         lines.append("")
-        with open(os.path.join(d, slug(req["name"]) + ".bru"), "w") as f:
+        with open(os.path.join(d, req.get("bruno_slug", slug(req["name"])) + ".bru"), "w") as f:
             f.write("\n".join(lines))
 
 
@@ -239,6 +268,10 @@ def postman_request(req):
             "raw": json.dumps(req["body"], indent=2),
             "options": {"raw": {"language": "json"}},
         }
+    if req.get("postman_test"):
+        r["event"] = [{"listen": "test", "script": {
+            "type": "text/javascript", "exec": req["postman_test"].splitlines(),
+        }}]
     return r
 
 
@@ -283,7 +316,7 @@ def write_insomnia():
         resources.append({"_id": fid, "_type": "request_group", "parentId": "wrk_parlayapi",
                           "name": display, "metaSortKey": i * 100})
         for j, req in enumerate([r for r in CATALOG if r["folder"] == fkey], start=1):
-            rid = f"req_{fkey}_{j}"
+            rid = req.get("insomnia_id", f"req_{fkey}_{j}")
             res = {
                 "_id": rid,
                 "_type": "request",
@@ -323,7 +356,7 @@ def write_httpie():
         "# ParlayAPI keyless requests as HTTPie CLI commands. Every one of these runs",
         "# with no API key and costs nothing. https://parlay-api.com/docs",
         "# " + SIGNUP,
-        "set -x",
+        "set +x",
         "",
     ]
     for req in CATALOG:
@@ -346,9 +379,10 @@ def write_httpie():
         '# http GET https://parlay-api.com/v1/account "X-API-Key:$PARLAYAPI_KEY"',
         "",
         "# ---- Remote MCP endpoint (streamable HTTP) ----",
-        "# If this 404s the remote transport is not deployed yet; use: uvx parlayapi-mcp",
-        "# http POST https://parlay-api.com/mcp/http jsonrpc=2.0 id:=1 method=initialize \\",
-        "#   'Accept:application/json, text/event-stream'",
+        "# Start a hosted MCP negotiation. The full client setup is in the collection README.",
+        "# http POST https://parlay-api.com/mcp/http 'Accept:application/json, text/event-stream' "
+        "jsonrpc=2.0 id:=1 method=initialize "
+        """'params:={"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"httpie","version":"1"}}'""",
         "",
     ]
     os.makedirs(os.path.join(ROOT, "httpie"), exist_ok=True)

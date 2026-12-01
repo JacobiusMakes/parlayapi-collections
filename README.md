@@ -31,7 +31,7 @@ Most of the collection needs **no API key at all**. Import it and press send.
 
 ## What is in the collection
 
-**Keyless folders (no key, no credits, run instantly):**
+**Keyless folders**
 
 - **Sandbox**: sports list, NFL odds (h2h, spreads, totals), player props, arbitrage, events, scores. Labeled example data for rehearsing requests. The NFL sandbox props response wraps its rows in a `props` array. The default keyed props route returns a flat list.
 - **Live scoreboard**: sports on the board, event search, and the command center feed behind [parlay-api.com/live](https://parlay-api.com/live).
@@ -41,7 +41,7 @@ Most of the collection needs **no API key at all**. Import it and press send.
 
 **Keyed folder** (uses a `{{apiKey}}` variable): list sports, real NFL odds, player props, arbitrage, account usage, and a the-odds-api `/v4` compatibility call. Get a free key (1,000 credits a month, no card) at [parlay-api.com/signup](https://parlay-api.com/signup).
 
-**Remote MCP folder**: `POST https://parlay-api.com/mcp/http` examples (`initialize`, `tools/list`) for the hosted MCP streamable HTTP endpoint. If it returns 404 the remote transport is not deployed yet; use the local server via `uvx parlayapi-mcp` ([source](https://github.com/JacobiusMakes/parlay-api-mcp)).
+**Remote MCP folder**. Inspect the `initialize` and `tools/list` examples at `https://parlay-api.com/mcp/http`. For a complete connection, use a Streamable HTTP client and ask it to call `parlayapi_live_sports`. Discovery works without a key. Each tool has its own access requirements. [Tested hosted and local setup](https://github.com/JacobiusMakes/parlay-api-mcp#first-connection)
 
 [Check a player-props response](bruno/parlayapi/README.md). Rehearse with keyless NFL rows, then inspect a bounded NBA player-points request in your preferred client.
 
@@ -112,8 +112,8 @@ Status: PASS | Requests: 16 (16 Passed) | Assertions: 16/16
 
 ## Quotas, honestly
 
-- The **keyless folders cost nothing and need no account**: sandbox, live scoreboard, calculators, meta, and prediction-market search. Sandbox data is static; the live scoreboard and prediction-market data are real. Keyless surfaces are rate-limited per IP, so do not hammer them.
-- The **keyed folder spends credits** from your plan. The free tier includes 1,000 credits a month with no card. Costs in this collection: odds is markets x regions credits (the h2h + us example is 1 credit), props is 3, arbitrage is 10, sports list and account usage are documented in [`/v1/meta/credit-costs`](https://parlay-api.com/v1/meta/credit-costs). Every paid response carries an `x-requests-last` header with the exact charge.
+- The **keyless folders cost nothing and need no account**: sandbox, live scoreboard, calculators, meta, and prediction-market search. The sandbox generates fictional examples. The scoreboard and prediction-market search return the current published records. Keyless surfaces are rate-limited per IP, so do not hammer them.
+- Keyed requests use your account's plan and the cost of the selected route and filters. Check [current plans](https://parlay-api.com/pricing) and [route cost metadata](https://parlay-api.com/v1/meta/credit-costs) before running a folder. A successful HTTP response can contain an empty market or event list.
 - Paid tiers and current prices: [parlay-api.com/pricing](https://parlay-api.com/pricing).
 
 ## Related
