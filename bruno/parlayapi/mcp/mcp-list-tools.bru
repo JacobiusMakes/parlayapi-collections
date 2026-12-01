@@ -24,6 +24,10 @@ body:json {
   }
 }
 
+assert {
+  res.status: eq 200
+}
+
 docs {
-  MCP streamable HTTP endpoint hosted by ParlayAPI. Remote-capable MCP clients (claude.ai connectors, hosted agents) normally do this handshake for you: just point them at https://parlay-api.com/mcp/http. Keyless requests get the discovery and signup tools; add Authorization: Bearer <api_key> for the full set. Some deployments require the Mcp-Session-Id response header from initialize to be echoed on later calls. If this request returns 404 the remote transport is not deployed yet: install the local server instead with: uvx parlayapi-mcp (source: https://github.com/JacobiusMakes/parlay-api-mcp).
+  Connect an MCP client to https://parlay-api.com/mcp/http using Streamable HTTP. The hosted service exposes tools/list without a key. Tool discovery and execution have different access requirements. Try parlayapi_live_sports for a keyless board check. Supply a private Authorization: Bearer header in your client for operations requiring a key. A conforming MCP client negotiates the protocol version and sends notifications/initialized. Setup: https://github.com/JacobiusMakes/parlay-api-mcp#first-connection
 }

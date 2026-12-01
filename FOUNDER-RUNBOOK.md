@@ -27,6 +27,6 @@ When the API or this repo changes:
 1. Pull this repo, run `python3 tools/generate.py` if the catalog changed.
 2. In Postman, `Import` the updated `postman/ParlayAPI.postman_collection.json` again and choose **Replace** when prompted, so the public listing keeps its URL, forks, and watchers.
 
-## Also relevant (separate follow-up)
+## Verify the hosted MCP examples
 
-The site's `/mcp` page advertises a hosted remote MCP endpoint at `https://parlay-api.com/mcp/http`, but as of 2026-08-27 that path returns 404 in production (checked with POST initialize). The MCP folder in these collections documents the 404 fallback honestly. When the remote transport ships, delete that fallback note from `tools/generate.py` (MCP_DOCS) and regenerate.
+The hosted Streamable HTTP client connects at `https://parlay-api.com/mcp/http`. Before publishing a new catalogue, initialize a session, list the tools and call `parlayapi_live_sports` without a key. Record the negotiated version and whether the selected sport appears. [First connection](https://github.com/JacobiusMakes/parlay-api-mcp#first-connection)
