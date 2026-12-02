@@ -25,7 +25,7 @@ For live data, [get a free API key](https://parlay-api.com/signup?utm_source=git
 | OpenAPI clients and GPT Actions | [Two public sports data operations](openapi/) | Import the schema URL and run a moneyline or historical coverage check without a key |
 | Bruno | [`bruno/parlayapi/`](bruno/parlayapi/) | git-native, no account needed: clone and open |
 | Postman | [`postman/ParlayAPI.postman_collection.json`](postman/ParlayAPI.postman_collection.json) | Collection v2.1 |
-| Insomnia | [`insomnia/ParlayAPI.insomnia_collection.json`](insomnia/ParlayAPI.insomnia_collection.json) | Insomnia v4 export |
+| Insomnia | [Open the NFL moneyline example](#insomnia) | Import one fictional game-odds request or the full repository collection |
 | HTTPie CLI | [`httpie/keyless.sh`](httpie/keyless.sh) | plain `http` commands, paste and run |
 
 Most of the collection needs **no API key at all**. Import it and press send.
@@ -79,7 +79,15 @@ The [collection on parlay-api.com](https://parlay-api.com/postman) is curated se
 
 ### Insomnia
 
-**Application menu > Preferences > Data > Import Data > From File** (or just drag the file in) and pick `insomnia/ParlayAPI.insomnia_collection.json`. `baseUrl` and `apiKey` live in the Base Environment.
+[Open the NFL moneyline request in Insomnia](https://app.insomnia.rest/run?curl=curl%20%27https%3A%2F%2Fparlay-api.com%2Fv1%2Fsandbox%2Fsports%2Famericanfootball_nfl%2Fodds%3Fregions%3Dus%26markets%3Dh2h%27). The browser link requires an Insomnia sign-in and the desktop app. To try the same request locally without an account, open the **local Scratch Pad**, choose **Import** in the collection header and paste this command from the clipboard. Review the GET and select **Send**.
+
+```sh
+curl 'https://parlay-api.com/v1/sandbox/sports/americanfootball_nfl/odds?regions=us&markets=h2h'
+```
+
+In the first event, find its home and away teams. Open one bookmaker’s `h2h` market and match each team to its `name` and `price` in `outcomes`. These are fictional NFL prices. To inspect current data, [open the public preview](https://parlay-api.com/try).
+
+To explore the other requests, import [the v4 collection file](insomnia/ParlayAPI.insomnia_collection.json) with **Import → File**. For account-backed requests, [get a ParlayAPI key](https://parlay-api.com/signup?utm_source=github&utm_medium=api_client&utm_campaign=insomnia_first_response&utm_content=readme) and configure `apiKey` in a private local environment. Keep the shared collection free of credentials. [Kong’s import guide](https://developer.konghq.com/insomnia/import-export/) · [Local Scratch Pad](https://developer.konghq.com/insomnia/storage/)
 
 ### HTTPie
 
@@ -119,7 +127,7 @@ Status: PASS | Requests: 16 (16 Passed) | Assertions: 16/16
 
 ## Related
 
-- Full auto-generated Postman collection of the entire API surface (every endpoint, not curated): [`https://parlay-api.com/collections/postman.json`](https://parlay-api.com/collections/postman.json)
+- [Download the separately curated Postman collection from parlay-api.com](https://parlay-api.com/collections/postman.json). Its [setup page](https://parlay-api.com/postman) describes the included requests.
 - API docs: [parlay-api.com/docs](https://parlay-api.com/docs) and [OpenAPI spec](https://parlay-api.com/openapi.json)
 - SDKs and ecosystem: [Python](https://github.com/JacobiusMakes/parlay-api-python), [JS](https://github.com/JacobiusMakes/parlay-api-js), [R](https://github.com/JacobiusMakes/parlayapiR), [Google Sheets](https://github.com/JacobiusMakes/parlayapi-sheets), [Raycast](https://github.com/JacobiusMakes/parlayapi-raycast), [MCP server](https://github.com/JacobiusMakes/parlay-api-mcp), [Discord bot](https://github.com/JacobiusMakes/parlayapi-discord-bot)
 
