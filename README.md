@@ -20,6 +20,8 @@ For live data, [get a free API key](https://parlay-api.com/signup?utm_source=git
 
 | Tool | File | Import |
 |---|---|---|
+| Hurl (CI) | [Fictional NFL contract](hurl/) | Run one request and write a JUnit test report |
+| IDE HTTP clients | [Basketball research requests](http/basketball-research.http) | Open the file and send either request individually. Compare a current NBA sample with a sport/source archive lookup. |
 | n8n | [Coverage workflow](n8n/) | Import the fictional response and inspect two priced outcomes before connecting a private credential |
 | Hoppscotch | [First-response collection](hoppscotch/first-response.json) | [Import the two requests and read the saved example](hoppscotch/README.md) |
 | OpenAPI clients and GPT Actions | [Two public sports data operations](openapi/) | Import the schema URL and run a moneyline or historical coverage check without a key |
