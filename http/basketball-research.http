@@ -1,0 +1,15 @@
+@base = https://parlay-api.com
+@sport = basketball_nba
+@archiveSource = draftkings_an
+
+### Current moneyline sample for the chosen sport
+# Inspect events_returned and the events array. Up to five fixtures can appear.
+# On HTTP 429 stop here and check Retry-After before another attempt.
+GET {{base}}/v1/try/{{sport}}/odds
+Accept: application/json
+
+### Independently inspect the archive for an exact sport and source
+# Check filters_applied and coverage_scope.counts_and_dates before using summary.
+# Date bounds can include gaps and result-only rows.
+GET {{base}}/v1/historical/coverage?sport_key={{sport}}&source={{archiveSource}}
+Accept: application/json
