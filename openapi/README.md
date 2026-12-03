@@ -9,6 +9,8 @@ Use the [OpenAPI schema](https://raw.githubusercontent.com/JacobiusMakes/parlaya
 
 ## Import and test
 
+Open the [interactive browser console](https://jacobiusmakes.github.io/parlayapi-collections/) to execute either operation and inspect the response before connecting a client.
+
 In an OpenAPI client, import the schema URL above and use the production server listed in the file. For an existing GPT that you have permission to edit and that supports Actions, open its action settings, import the URL, select **None** for authentication and try the first question in Preview. Workspace settings must allow requests to `parlay-api.com`. [OpenAI action configuration](https://help.openai.com/en/articles/9442513-configuring-actions-in-gpts)
 
 You can inspect the same requests directly.

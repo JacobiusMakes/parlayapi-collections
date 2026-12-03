@@ -2,6 +2,8 @@
 
 Explore sports odds, inspect a player prop or rehearse a request against fictional NFL fixtures. The sandbox works without a key.
 
+[Run the NBA preview in your browser](https://jacobiusmakes.github.io/parlayapi-collections/). Select a sport, execute the GET and inspect both team prices from one bookmaker. You can also look up archive rows by sport and source.
+
 ## Read your first response
 
 1. In Postman, choose **Import** and paste the [single-request collection URL](https://raw.githubusercontent.com/JacobiusMakes/parlayapi-collections/main/postman/first-response.postman_collection.json). You can also [open the sample JSON in a browser](https://parlay-api.com/v1/sandbox/sports/americanfootball_nfl/odds?regions=us&markets=h2h).
