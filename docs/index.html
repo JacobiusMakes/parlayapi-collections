@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Try a sports odds API in your browser | ParlayAPI</title>
+  <meta name="description" content="Inspect a public NBA moneyline or look up archive rows by sport and source. Run two read-only ParlayAPI requests in your browser without an API key.">
+  <link rel="canonical" href="https://jacobiusmakes.github.io/parlayapi-collections/">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swagger-ui-dist@5.36.0/swagger-ui.css" integrity="sha384-z/AtSaOHGn5MJ5auAHXUypohywlIWLBZo1jeGmhdpVIbCnFhxAH92cwdV41oyINc" crossorigin="anonymous">
+  <link rel="stylesheet" href="console.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/swagger-ui-dist@5.36.0/swagger-ui-bundle.js" integrity="sha384-fUpRgC19yPykTqzdrUbdAg8NTiu16NEKf9U12J+IJWCg8/1mEI8f2+PEIz60Wyd+" crossorigin="anonymous"></script>
+  <script defer src="console.js"></script>
+</head>
+<body>
+<header><a class="brand" href="https://parlay-api.com/">ParlayAPI</a><a href="https://github.com/JacobiusMakes/parlayapi-collections/tree/main/openapi">Import the schema ↗</a></header>
+<main>
+  <h1>Read a basketball moneyline.</h1>
+  <p class="intro">What price did one bookmaker quote for each team? Run the NBA preview and inspect the response. You can change the sport or check the historical archive below. Both requests work without an account.</p>
+  <a class="jump" href="#requests">Try the two requests ↓</a>
+  <div class="reads">
+    <section><h2>Game odds</h2><p>Open the preview, choose <code>basketball_nba</code> and select <strong>Execute</strong>. Pick one event and bookmaker. Under its <code>h2h</code> market, look for both team names, their American prices and the market’s update time.</p><a href="https://parlay-api.com/v1/try/basketball_nba/odds">Open the NBA response directly ↗</a></section>
+    <section><h2>Archive coverage</h2><p>Use <code>basketball_nba</code> and <code>draftkings_an</code> to look up the recorded row count and earliest and latest game dates. A date range can contain gaps. Check a priced sample for a specific game or market.</p><a href="https://parlay-api.com/v1/historical/coverage?sport_key=basketball_nba&amp;source=draftkings_an">Open the archive response directly ↗</a></section>
+  </div>
+  <h2 id="requests" class="console-heading">Run a request</h2>
+  <p class="console-help">Open either GET operation. Each execution sends one request. An HTTP 200 preview with an empty events array returned zero events for that request. A failed request leaves the count unknown.</p>
+  <noscript><p>Use either direct response link above to read the JSON with JavaScript disabled.</p></noscript>
+  <p id="status" role="status" hidden></p>
+  <div id="swagger-ui"></div>
+  <section class="next"><h2>Use the result in your project</h2><p>Swagger UI displays the request URL and a curl command after execution. Import the two-operation schema into your own client to repeat the check.</p><a href="https://github.com/JacobiusMakes/parlayapi-collections/tree/main/openapi">OpenAPI import instructions</a> <a href="https://parlay-api.com/signup?utm_source=github_pages&amp;utm_medium=api_reference&amp;utm_campaign=sports_data_preview&amp;utm_content=browser_console">Get a key for your project ↗</a></section>
+</main>
+</body>
+</html>
