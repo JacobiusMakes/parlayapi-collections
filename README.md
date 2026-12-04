@@ -22,6 +22,7 @@ For live data, [get a free API key](https://parlay-api.com/signup?utm_source=git
 
 | Tool | File | Import |
 |---|---|---|
+| Go | [Read a two-team moneyline](go/moneyline/) | [Run the Go Playground](https://go.dev/play/p/7_tNLOjW4Nu) and see why +105 and −125 imply 104.34% combined |
 | Hurl (CI) | [Fictional NFL contract](hurl/) | Run one request and write a JUnit test report |
 | IDE HTTP clients | [Basketball research requests](http/basketball-research.http) | Send either request individually. [Read the fields and use the result](http/README.md). |
 | n8n | [Coverage workflow](n8n/) | Import the fictional response and inspect two priced outcomes before connecting a private credential |
