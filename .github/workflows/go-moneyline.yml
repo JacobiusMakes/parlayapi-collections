@@ -1,0 +1,21 @@
+name: Go moneyline example
+on:
+  pull_request:
+    paths: ['go/moneyline/**', '.github/workflows/go-moneyline.yml']
+  push:
+    branches: [main]
+    paths: ['go/moneyline/**', '.github/workflows/go-moneyline.yml']
+permissions:
+  contents: read
+jobs:
+  example:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: go/moneyline
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - run: test -z "$(gofmt -l main.go main_test.go)"
+      - run: go test main.go main_test.go
+      - run: go run main.go
