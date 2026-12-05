@@ -1,0 +1,20 @@
+{
+  "sport_key": "basketball_nba",
+  "events_returned": 2,
+  "events": [
+    {
+      "id": "fictional-comets-owls",
+      "sport_key": "basketball_nba",
+      "away_team": "Owls",
+      "home_team": "Comets",
+      "commence_time": "2026-12-05T00:30:00Z"
+    },
+    {
+      "id": "fictional-falcons-stars",
+      "sport_key": "basketball_nba",
+      "away_team": "Falcons",
+      "home_team": "Stars",
+      "commence_time": null
+    }
+  ]
+}

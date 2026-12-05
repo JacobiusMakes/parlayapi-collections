@@ -1,0 +1,31 @@
+name: Windows NBA schedule
+on:
+  pull_request:
+    paths: ['powershell/**', '.github/workflows/windows-schedule.yml']
+  push:
+    branches: [main]
+    paths: ['powershell/**', '.github/workflows/windows-schedule.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  read-schedule:
+    runs-on: windows-2022
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Windows PowerShell 5.1
+        shell: powershell
+        run: .\powershell\Test-NbaSchedule.ps1
+      - name: PowerShell 7
+        shell: pwsh
+        run: .\powershell\Test-NbaSchedule.ps1
+      - name: Read the public preview once on manual runs
+        if: github.event_name == 'workflow_dispatch'
+        shell: pwsh
+        run: |
+          $rows = @(.\powershell\Read-NbaSchedule.ps1 -PublicPreview -TimeZoneId 'Eastern Standard Time')
+          Write-Output "Public NBA preview returned $($rows.Count) events."
+          $rows | Select-Object Away,Home,ScheduledUtc,ScheduledLocal | Format-Table
