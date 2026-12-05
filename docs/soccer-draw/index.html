@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Is the draw missing? Check a soccer moneyline with jq | ParlayAPI</title>
+<meta name="description" content="Read a fictional three-way soccer market in jq. Add, remove or duplicate a draw quote and see how many bookmakers returned all three prices. Download the JSON and filter.">
+<link rel="canonical" href="https://jacobiusmakes.github.io/parlayapi-collections/soccer-draw/">
+<link rel="stylesheet" href="../console.css"><link rel="stylesheet" href="exercise.css">
+<script type="importmap">{"imports":{"jq-engine":"https://cdn.jsdelivr.net/npm/jq-wasm@3.0.0-jq-1.8.2/dist/inline.mjs"},"integrity":{"https://cdn.jsdelivr.net/npm/jq-wasm@3.0.0-jq-1.8.2/dist/inline.mjs":"sha384-4P1QT8uIax/diZ17+/tS3Z/etSCPFAfy9j96QssZ3cBl+hHhhrLvz89OpfxuReIH"}}</script>
+<script type="module" src="exercise.js"></script></head>
+<body><header><a class="brand" href="../">ParlayAPI</a><a href="#terminal">Run with jq</a></header>
+<main><h1>Where’s the draw?</h1>
+<p class="intro">Two bookmakers quote Harbour FC against Athletic Vale. Both price a winner. Only one prices a tie. Can you spot which one?</p>
+<section aria-labelledby="board"><h2 id="board">Harbour FC vs Athletic Vale</h2>
+<p>Fictional full-time soccer match · American prices</p>
+<table><thead><tr><th scope="col">Book</th><th scope="col">Home</th><th scope="col">Draw</th><th scope="col">Away</th></tr></thead>
+<tbody id="prices"><tr><th scope="row">North</th><td>+130</td><td>+240</td><td>+210</td></tr><tr><th scope="row">South</th><td>+125</td><td>Missing</td><td>+215</td></tr></tbody></table>
+<p id="summary" role="status">1 of 2 bookmakers returned one American price for each outcome. South is missing Draw.</p>
+<label for="draw">Change South’s draw quote</label>
+<select id="draw" disabled><option value="missing">No draw quote</option><option value="returned">One draw at +250</option><option value="duplicate">Two draw rows at +250 and +260</option><option value="unpriced">Draw named, price missing</option></select>
+<p id="engine" aria-live="polite">The table shows the starting fixture. The selector becomes available when jq loads.</p>
+<noscript><p>JavaScript is off. Use the two downloads below to run the check locally.</p></noscript>
+</section>
+<section id="terminal"><h2>Run the same check in your terminal</h2>
+<p>Save the <a href="fictional-match.json" download>fictional match JSON</a> and <a href="three-way.jq" download>jq filter</a> in one directory. With <a href="https://jqlang.org/download/">jq</a> installed, run this command there.</p>
+<pre><code>jq -f three-way.jq fictional-match.json</code></pre>
+<p>Find South in the output. Its <code>issues</code> list contains <code>"Draw missing"</code>. North’s list is empty. The filter matches outcomes by name inside each bookmaker’s <code>h2h</code> market, so changing their order leaves the result intact.</p>
+<p>Use this filter on one full-time three-way soccer event with American prices and the outcome label <code>Draw</code>. A draw-no-bet market has different terms. The check counts fields in the supplied response. Freshness and whether a quote can be taken require separate checks.</p></section>
+<section class="next"><h2>Compare this with a finished match</h2>
+<p><a href="https://jacobiusmakes.github.io/parlayapi-notebooks/serie-a-draws/">Look up a drawn Serie A fixture</a> in the historical results. The final score records what happened on the pitch. Inspect a dated price response separately to see what a bookmaker quoted.</p>
+<p><a href="https://parlay-api.com/signup?utm_source=github_pages&amp;utm_medium=developer_tutorial&amp;utm_campaign=soccer_draw_jq">Get an API key for your own requests</a></p></section></main></body></html>

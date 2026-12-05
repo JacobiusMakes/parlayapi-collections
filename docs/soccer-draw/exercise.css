@@ -1,0 +1,13 @@
+main { max-width: 760px; }
+h1 { max-width: none; }
+main section { margin-top: 2rem; }
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: .55rem .4rem; border-bottom: 1px solid #abbdb4; }
+thead { background: #e2eee5; }
+td { font-family: ui-monospace, monospace; }
+#summary { font-weight: 650; }
+label { display: block; font-weight: bold; }
+select { padding: .5rem; max-width: 100%; margin-top: .3rem; font: inherit; }
+select:focus-visible { outline: 3px solid #a74417; }
+#engine { font-size: .9rem; }
+pre { white-space: pre-wrap; overflow-wrap: anywhere; padding: .8rem; background: #e2eee5; }
