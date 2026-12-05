@@ -1,6 +1,6 @@
 # Read an NBA tip-off in your time zone
 
-A Saturday start in UTC can still be Friday night in New York. Open PowerShell in this directory and run the fictional two-game example. It uses the JSON file next to the script.
+A Saturday start in UTC can still be Friday night in New York. [Download the Windows starter ZIP](https://github.com/JacobiusMakes/parlayapi-collections/releases/download/windows-nba-clock-v1/windows-nba-clock.zip), extract it, and open PowerShell in the extracted directory. Run the fictional two-game example. It uses the JSON file next to the script.
 
 ```powershell
 .\Read-NbaSchedule.ps1 -TimeZoneId 'Eastern Standard Time' |
