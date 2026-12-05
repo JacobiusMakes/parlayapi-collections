@@ -25,6 +25,10 @@
 <pre><code>jq -f three-way.jq fictional-match.json</code></pre>
 <p>Find South in the output. Its <code>issues</code> list contains <code>"Draw missing"</code>. North’s list is empty. The filter matches outcomes by name inside each bookmaker’s <code>h2h</code> market, so changing their order leaves the result intact.</p>
 <p>Use this filter on one full-time three-way soccer event with American prices and the outcome label <code>Draw</code>. A draw-no-bet market has different terms. The check counts fields in the supplied response. Freshness and whether a quote can be taken require separate checks.</p></section>
+<section id="compare-in-python"><h2>Take your match into Python</h2>
+<p><a id="selected-match" href="fictional-match.json" download="my-soccer-match.json">Download the displayed match (JSON)</a> and save <a href="https://github.com/JacobiusMakes/parlayapi-line-shopper/releases/download/v1.1.0/line_shopper.py">the Python comparison script</a> in the same folder. With Python 3.9 or newer, run this command.</p>
+<pre><code>python3 line_shopper.py --input my-soccer-match.json</code></pre>
+<p>On the starting board, only North has all three prices. The script reports that it needs two complete books. Choose “One draw at +250” above, download the changed match, then run the command with the new filename. Compare North’s +240 with South’s +250 in the Draw column. The script reads the file offline.</p></section>
 <section class="next"><h2>Compare this with a finished match</h2>
 <p><a href="https://jacobiusmakes.github.io/parlayapi-notebooks/serie-a-draws/">Look up a drawn Serie A fixture</a> in the historical results. The final score records what happened on the pitch. Inspect a dated price response separately to see what a bookmaker quoted.</p>
 <p><a href="https://parlay-api.com/signup?utm_source=github_pages&amp;utm_medium=developer_tutorial&amp;utm_campaign=soccer_draw_jq">Get an API key for your own requests</a></p></section></main></body></html>
