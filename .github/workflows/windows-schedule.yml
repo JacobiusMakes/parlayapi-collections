@@ -30,9 +30,13 @@ jobs:
           Invoke-WebRequest -Uri 'https://github.com/JacobiusMakes/parlayapi-collections/releases/download/windows-nba-clock-v1/windows-nba-clock.zip' -OutFile $archive
           $bundle = Join-Path $env:RUNNER_TEMP 'published-nba-clock'
           Expand-Archive $archive $bundle
-          foreach ($name in @('Read-NbaSchedule.ps1', 'nba-schedule.json', 'README.md')) {
-            if ((Get-FileHash "$bundle/$name").Hash -ne (Get-FileHash "powershell/$name").Hash) {
-              throw "Released file differs from this checkout: $name"
+          foreach ($name in @('Read-NbaSchedule.ps1', 'nba-schedule.json', 'README.md', 'LICENSE')) {
+            $source = if ($name -eq 'LICENSE') { 'LICENSE' } else { "powershell/$name" }
+            $expected = git rev-parse "HEAD:$source"
+            if ($LASTEXITCODE -ne 0) { throw "Missing committed file: $source" }
+            $actual = git hash-object --no-filters "$bundle/$name"
+            if ($LASTEXITCODE -ne 0 -or $actual -ne $expected) {
+              throw "Released file differs from the Git blob: $name"
             }
           }
           $sample = @(& "$bundle/Read-NbaSchedule.ps1" -TimeZoneId 'Eastern Standard Time')
