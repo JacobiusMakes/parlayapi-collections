@@ -16,6 +16,8 @@ async function start() {
   ]);
   const jq = await module.loadJq();
   const original = JSON.parse(input);
+  const download = document.querySelector('#selected-match');
+  let objectUrl;
   function render() {
     const event = structuredClone(original);
     const south = event.bookmakers.find(book => book.key === 'South');
@@ -39,6 +41,12 @@ async function start() {
     });
     const count = report.filter(book => !book.issues.length).length;
     const notes = report.flatMap(book => book.issues.map(issue => book.book + ' — ' + issue + '.'));
+    const file = new Blob([JSON.stringify(event, null, 2) + '\n'], {type:'application/json'});
+    const nextUrl = URL.createObjectURL(file);
+    download.href = nextUrl;
+    download.download = selector.value === 'missing' ? 'my-soccer-match.json' : 'my-soccer-match-' + selector.value + '.json';
+    if (objectUrl) URL.revokeObjectURL(objectUrl);
+    objectUrl = nextUrl;
     table.replaceChildren(...rows);
     summary.textContent = count + ' of ' + report.length + ' bookmakers returned one American price for each outcome. ' + notes.join(' ');
   }
