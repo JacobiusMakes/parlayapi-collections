@@ -32,7 +32,7 @@ For live data, [get a free API key](https://parlay-api.com/signup?utm_source=git
 | Bruno | [`bruno/parlayapi/`](bruno/parlayapi/) | git-native, no account needed: clone and open |
 | Postman | [`postman/ParlayAPI.postman_collection.json`](postman/ParlayAPI.postman_collection.json) | Collection v2.1 |
 | Insomnia | [Open the NFL moneyline example](#insomnia) | Import one fictional game-odds request or the full repository collection |
-| HTTPie CLI | [`httpie/keyless.sh`](httpie/keyless.sh) | plain `http` commands, paste and run |
+| HTTPie CLI | [One fictional NFL scoreboard](#httpie) | Read team scores from one public GET. A 429 stops the script. |
 
 Most of the collection needs **no API key at all**. Import it and press send.
 
@@ -98,7 +98,15 @@ To explore the other requests, import [the v4 collection file](insomnia/ParlayAP
 ### HTTPie
 
 - **HTTPie Desktop / Web**: import the Postman collection file (HTTPie's importer accepts Postman v2.1).
-- **HTTPie CLI**: `sh httpie/keyless.sh` runs every keyless request, or copy single commands out of the file.
+With [HTTPie CLI](https://httpie.io/docs/cli) installed, run this from the repository root to read one fictional NFL scoreboard. It needs no account key.
+
+```sh
+sh httpie/keyless.sh --first
+```
+
+Find a game with `is_sandbox: true` and `completed: true`. Match each entry in `scores` to the home or away team by its `name`. The December 5 sample returned three fictional games. One had the string `"0"` for both teams. Keep both zeroes when parsing the score. If a team's score is missing, leave it unknown.
+
+Use `sh httpie/keyless.sh --all` for the full keyless collection. The script stops on an HTTP error, including a 429. The no-argument command also runs the full collection. For account-backed research, [set up your own API key](https://parlay-api.com/signup?utm_source=github&utm_medium=api_client&utm_campaign=httpie_first_score) and check access and request costs for the route you need.
 
 ## Verified against production
 

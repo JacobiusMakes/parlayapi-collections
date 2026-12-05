@@ -350,26 +350,35 @@ def write_insomnia():
 
 # ---------------- HTTPie ----------------
 
+def httpie_get(request):
+    parts = ["http --ignore-stdin --ignore-netrc --check-status --timeout=15 GET", BASE + request["path"]]
+    parts.extend(f"{key}=={value}" for key, value in request.get("query", []))
+    return " ".join(parts)
+
+
 def write_httpie():
+    first = next(req for req in CATALOG if req["path"] == "/v1/sandbox/sports/americanfootball_nfl/scores")
     lines = [
         "#!/bin/sh",
-        "# ParlayAPI keyless requests as HTTPie CLI commands. Every one of these runs",
-        "# with no API key and costs nothing. https://parlay-api.com/docs",
-        "# " + SIGNUP,
+        "# One fictional NFL scoreboard: sh httpie/keyless.sh --first",
+        "# Full keyless collection: sh httpie/keyless.sh --all (also the default).",
         "set +x",
+        "set -e",
+        'if [ "$#" -gt 1 ]; then',
+        '    echo "Usage: sh httpie/keyless.sh [--first|--all]" >&2',
+        "    exit 2",
+        "fi",
+        'case "${1-}" in',
+        "    --first) exec " + httpie_get(first) + " ;;",
+        '    ""|--all) ;;',
+        '    *) echo "Usage: sh httpie/keyless.sh [--first|--all]" >&2; exit 2 ;;',
+        "esac",
         "",
     ]
     for req in CATALOG:
-        if req["folder"] in ("keyed",):
+        if req["folder"] in ("keyed", "mcp"):
             continue
-        if req["folder"] == "mcp":
-            continue
-        parts = [f"http GET {BASE}{req['path']}"]
-        for k, v in req.get("query", []):
-            parts.append(f"{k}=={v}")
-        lines.append("# " + req["name"])
-        lines.append(" ".join(parts))
-        lines.append("")
+        lines.extend(["# " + req["name"], httpie_get(req), ""])
     lines += [
         "# ---- Keyed examples (uncomment and export PARLAYAPI_KEY first) ----",
         "# " + SIGNUP,

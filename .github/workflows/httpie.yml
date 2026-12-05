@@ -1,0 +1,24 @@
+name: HTTPie keyless collection
+on:
+  pull_request:
+    paths: ['httpie/**', 'tools/generate.py', '.github/workflows/httpie.yml']
+  push:
+    branches: [main]
+    paths: ['httpie/**', 'tools/generate.py', '.github/workflows/httpie.yml']
+permissions:
+  contents: read
+jobs:
+  scoreboard:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - name: Check the distributed script against its generator
+        run: |
+          python3 -c 'from tools.generate import write_httpie; write_httpie()'
+          git diff --exit-code -- httpie/keyless.sh
+      - name: Run HTTPie against the loopback scoreboard
+        run: |
+          python3 -m venv "$RUNNER_TEMP/httpie-test"
+          "$RUNNER_TEMP/httpie-test/bin/pip" install httpie==3.2.4
+          PATH="$RUNNER_TEMP/httpie-test/bin:$PATH" python3 httpie/test_keyless.py -v
