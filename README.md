@@ -23,6 +23,7 @@ For live data, [get a free API key](https://parlay-api.com/signup?utm_source=git
 | Tool | File | Import |
 |---|---|---|
 | jq | [Soccer match JSON and filter](docs/soccer-draw/) | [Change one draw quote in your browser](https://jacobiusmakes.github.io/parlayapi-collections/soccer-draw/), then run the same filter locally. |
+| Windows PowerShell | [Read NBA tip-offs in your time zone](powershell/) | Compare the UTC game date with your local evening, then read one public NBA preview. |
 | Go | [Read a two-team moneyline](go/moneyline/) | [Run the Go Playground](https://go.dev/play/p/7_tNLOjW4Nu) and see why +105 and −125 imply 104.34% combined |
 | Hurl (CI) | [Fictional NFL contract](hurl/) | Run one request and write a JUnit test report |
 | IDE HTTP clients | [Basketball research requests](http/basketball-research.http) | Send either request individually. [Read the fields and use the result](http/README.md). |
