@@ -1,7 +1,5 @@
-// Why do two moneyline prices imply more than 100%?
-// Run the fictional NBA-shaped example below. Change the Comets price from 105 to 125 and run it again.
-// With a saved ParlayAPI NBA preview, run: go run main.go board.json
-// Request and field guide: https://github.com/JacobiusMakes/parlayapi-collections/tree/main/go/moneyline
+// Command moneyline reads a saved NBA preview or calculates the overround of
+// two American prices. Run it without arguments for a fictional example.
 package main
 
 import (
@@ -9,6 +7,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"os"
+	"strconv"
 	"strings"
 )
 
@@ -131,7 +130,39 @@ func report(raw []byte) (string, error) {
 	return out.String(), nil
 }
 
+const usage = "Usage: moneyline [board.json] | moneyline --prices PRICE_A PRICE_B"
+
+func comparePrices(args []string) (string, error) {
+	if len(args) != 2 {
+		return "", fmt.Errorf("supply the two sides of one moneyline: moneyline --prices +105 -125")
+	}
+	var prices [2]int64
+	for i, arg := range args {
+		price, err := strconv.ParseInt(arg, 10, 64)
+		if err != nil || (price > -100 && price < 100) {
+			return "", fmt.Errorf("use whole American prices of +100 or higher, or -100 or lower")
+		}
+		prices[i] = price
+	}
+	a, b := 100*implied(float64(prices[0])), 100*implied(float64(prices[1]))
+	return fmt.Sprintf("Side A %+d (%.2f%%), Side B %+d (%.2f%%)\nSum %.2f%% | overround %+.2f percentage points\n",
+		prices[0], a, prices[1], b, a+b, a+b-100), nil
+}
+
 func main() {
+	if len(os.Args) > 1 && os.Args[1] == "--prices" {
+		result, err := comparePrices(os.Args[2:])
+		if err != nil {
+			fmt.Fprintln(os.Stderr, err)
+			os.Exit(2)
+		}
+		fmt.Print(result)
+		return
+	}
+	if len(os.Args) == 2 && (os.Args[1] == "--help" || os.Args[1] == "-h") {
+		fmt.Println(usage)
+		return
+	}
 	raw := []byte(example)
 	switch len(os.Args) {
 	case 1:
@@ -144,7 +175,7 @@ func main() {
 			os.Exit(1)
 		}
 	default:
-		fmt.Fprintln(os.Stderr, "usage: go run main.go [board.json]")
+		fmt.Fprintln(os.Stderr, usage)
 		os.Exit(2)
 	}
 	result, err := report(raw)

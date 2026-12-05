@@ -13,6 +13,19 @@ For positive American odds, divide 100 by the price plus 100. For negative odds,
 
 The second fictional bookmaker lists only the Comets. The program leaves its overround unknown. It matches teams by name inside one event, one bookmaker and one head-to-head market (`h2h`), even when the home team appears first.
 
+## Compare your own two prices
+
+Download the build for your computer, unzip it and run the command from that folder. These command-line builds work offline and need no Go installation. The [Go Playground exercise](https://go.dev/play/p/7_tNLOjW4Nu) also runs in a browser.
+
+| Computer | Download | Example |
+| --- | --- | --- |
+| Windows x64 | [Windows ZIP](https://github.com/JacobiusMakes/parlayapi-collections/releases/download/moneyline-cli-v1/moneyline-windows-amd64.zip) | `.\moneyline.exe --prices +105 -125` |
+| Mac with Apple silicon | [Apple silicon ZIP](https://github.com/JacobiusMakes/parlayapi-collections/releases/download/moneyline-cli-v1/moneyline-darwin-arm64.zip) | `./moneyline --prices +105 -125` |
+| Mac with Intel | [Intel Mac ZIP](https://github.com/JacobiusMakes/parlayapi-collections/releases/download/moneyline-cli-v1/moneyline-darwin-amd64.zip) | `./moneyline --prices +105 -125` |
+| Linux x64 | [Linux ZIP](https://github.com/JacobiusMakes/parlayapi-collections/releases/download/moneyline-cli-v1/moneyline-linux-amd64.zip) | `./moneyline --prices +105 -125` |
+
+Use two whole American prices from opposite sides of the same two-outcome market at one bookmaker. Try `--prices +125 -125` for a 100.00% sum, or `--prices -110 -110` for 104.76%. A market with a draw needs a third outcome. The downloads include a local guide. If your device requires signed releases, run the source in this directory with `go run . --prices +105 -125`.
+
 ## Try a published NBA preview
 
 With Go installed, open a terminal in this directory. The first command saves one public response to `board.json`. The second reads that file locally.
