@@ -1,0 +1,9 @@
+{
+  "sport_key": "basketball_nba",
+  "events_returned": 3,
+  "events": [
+    {"id":"fixture-1","sport_key":"basketball_nba","away_team":"Bay Comets","home_team":"Lake Owls","bookmakers":[{"key":"fanduel","markets":[{"key":"h2h","last_update":"2026-01-10T19:02:11Z","outcomes":[{"name":"Bay Comets","price":125},{"name":"Lake Owls","price":-145}]}]}]},
+    {"id":"fixture-2","sport_key":"basketball_nba","away_team":"Vale Foxes","home_team":"Metro Stars","bookmakers":[{"key":"fanduel","markets":[{"key":"h2h","outcomes":[{"name":"Vale Foxes","price":110}]}]}]},
+    {"id":"fixture-3","sport_key":"basketball_nba","away_team":"Ridge Hawks","home_team":"Port Waves","bookmakers":[{"key":"fanatics","markets":[{"key":"h2h","outcomes":[{"name":"Ridge Hawks","price":-120},{"name":"Port Waves","price":105}]}]}]}
+  ]
+}
