@@ -6,6 +6,12 @@ Explore sports odds, inspect a player prop or rehearse a request against fiction
 
 [Check FanDuel in one NBA response](https://jacobiusmakes.github.io/parlayapi-collections/fanduel-nba/). Compare both team prices from one market, then download the result and inspect it in Python. The worked example includes a missing book and a one-sided market. To run the same check in Postman, import the [FanDuel sample collection](https://jacobiusmakes.github.io/parlayapi-collections/fanduel-nba/fanduel.postman_collection.json).
 
+## Did the sportsbook quote the whole slip?
+
+Two legs at +100 each give an independent baseline of **4.00 decimal (+300)**. To reproduce it, choose **Import** in Postman, paste the [one-request calculator collection URL](https://raw.githubusercontent.com/JacobiusMakes/parlayapi-collections/main/postman/sgp-baseline.postman_collection.json), and send the request. It uses two fictional leg prices and requires no key. The tests compare the returned decimal price and implied percentage with the product of the inputs.
+
+A sportsbook can price those same-game selections differently. To document its offer, capture the book, the exact selections, the price it returned for that combination and the observation time. A link that opens a betslip establishes a destination. The price displayed for the complete slip is separate evidence. [Work through the correlation example in Python](https://github.com/JacobiusMakes/parlayapi-notebooks/blob/main/05-parlay-pricing.ipynb).
+
 ## Read your first response
 
 1. In Postman, choose **Import** and paste the [single-request collection URL](https://raw.githubusercontent.com/JacobiusMakes/parlayapi-collections/main/postman/first-response.postman_collection.json). You can also [open the sample JSON in a browser](https://parlay-api.com/v1/sandbox/sports/americanfootball_nfl/odds?regions=us&markets=h2h).
