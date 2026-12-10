@@ -1,0 +1,41 @@
+{
+  "sport_key": "basketball_nba",
+  "bookmaker_key": "fanduel",
+  "returned_events": 3,
+  "events_with_pairs": 1,
+  "rows": [
+    {
+      "id": "fixture-1",
+      "home": "Lake Owls",
+      "away": "Bay Comets",
+      "state": "pair",
+      "detail": "Both team prices in the same FanDuel h2h market.",
+      "home_price": -145,
+      "away_price": 125,
+      "market_last_update": "2026-01-10T19:02:11Z"
+    },
+    {
+      "id": "fixture-2",
+      "home": "Metro Stars",
+      "away": "Vale Foxes",
+      "state": "incomplete",
+      "detail": "Expected two named outcomes with integer American prices.",
+      "home_price": null,
+      "away_price": null,
+      "market_last_update": null
+    },
+    {
+      "id": "fixture-3",
+      "home": "Port Waves",
+      "away": "Ridge Hawks",
+      "state": "absent",
+      "detail": "No fanduel key in this event.",
+      "home_price": null,
+      "away_price": null,
+      "market_last_update": null
+    }
+  ],
+  "mode": "fictional",
+  "endpoint": null,
+  "received_at": null
+}

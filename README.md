@@ -4,6 +4,8 @@ Explore sports odds, inspect a player prop or rehearse a request against fiction
 
 [Run the NBA preview in your browser](https://jacobiusmakes.github.io/parlayapi-collections/). Select a sport, execute the GET and inspect both team prices from one bookmaker. You can also look up archive rows by sport and source.
 
+[Check FanDuel in one NBA response](https://jacobiusmakes.github.io/parlayapi-collections/fanduel-nba/). Compare both team prices from one market, then download the result and inspect it in Python. The worked example includes a missing book and a one-sided market. To run the same check in Postman, import the [FanDuel sample collection](https://jacobiusmakes.github.io/parlayapi-collections/fanduel-nba/fanduel.postman_collection.json).
+
 ## Read your first response
 
 1. In Postman, choose **Import** and paste the [single-request collection URL](https://raw.githubusercontent.com/JacobiusMakes/parlayapi-collections/main/postman/first-response.postman_collection.json). You can also [open the sample JSON in a browser](https://parlay-api.com/v1/sandbox/sports/americanfootball_nfl/odds?regions=us&markets=h2h).

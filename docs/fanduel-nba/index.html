@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Check FanDuel NBA moneylines in a public API sample | ParlayAPI</title>
+<meta name="description" content="Check one NBA preview for FanDuel. See which games have both team prices in one moneyline market, which have incomplete records, and where the book is absent.">
+<link rel="canonical" href="https://jacobiusmakes.github.io/parlayapi-collections/fanduel-nba/">
+<link rel="stylesheet" href="style.css"><script type="module" src="app.mjs"></script>
+</head>
+<body>
+<header><div class="wrap brand"><a href="../">ParlayAPI</a><span>Developer samples</span></div></header>
+<main>
+<section class="hero"><div class="wrap hero-grid"><div><p class="eyebrow">Basketball / NBA moneyline</p>
+<h1>Does this sample have both FanDuel prices?</h1>
+<p>An NBA game can appear in a feed with only one team priced. Check whether the same FanDuel market contains a price for both the home team and the away team.</p>
+<a href="#check" class="jump">Check the board ↓</a></div>
+<div class="ticket"><div class="ticket-top">Fictional example <span>Moneyline</span></div><p>Bay Comets <b>+125</b></p><p>Lake Owls <b>−145</b></p><div class="ticket-foot">One game · One bookmaker · Two outcomes</div></div></div></section>
+<section id="check" class="wrap"><h2>Check one NBA response</h2>
+<p>Start with the three fictional games below, or request the public ParlayAPI preview. Each click on the preview button reads up to five NBA events and checks the exact <code>fanduel</code> bookmaker key in each game. No API key is required.</p>
+<div class="buttons"><button id="fetch-board" disabled type="button">Read public NBA preview</button><button id="show-example" class="secondary" disabled type="button">Show fictional example</button></div>
+<p class="raw">Prefer the raw data? <a href="https://parlay-api.com/v1/try/basketball_nba/odds">Open the public NBA JSON</a> or <a href="example.json">inspect the fictional fixture</a>.</p>
+<noscript><p>The interactive reader requires JavaScript. The raw responses and Python example also work on their own.</p></noscript>
+<div class="report" aria-live="polite"><p id="status">Fictional example</p><p id="summary">1 of 3 returned games show both team prices.</p></div>
+<div id="result-table" class="scroll" role="region" aria-label="Moneyline results" tabindex="0"><table><thead><tr><th>Game</th><th>FanDuel record</th><th>Away price</th><th>Home price</th><th>Market update as supplied</th></tr></thead><tbody id="results">
+<tr><td>Bay Comets at Lake Owls</td><td><strong>Two prices</strong><small>Both team prices in the same FanDuel h2h market.</small></td><td>+125</td><td>-145</td><td>2026-01-10T19:02:11Z</td></tr>
+<tr><td>Vale Foxes at Metro Stars</td><td><strong>Incomplete</strong><small>Expected two named outcomes with integer American prices.</small></td><td>—</td><td>—</td><td>—</td></tr>
+<tr><td>Ridge Hawks at Port Waves</td><td><strong>Absent</strong><small>No fanduel key in this event.</small></td><td>—</td><td>—</td><td>—</td></tr>
+</tbody></table></div>
+<p><button type="button" id="download" class="secondary" disabled>Download this report as JSON</button></p>
+<p>“Absent” applies only to that game in that response. A blank update field means no market clock was supplied for a qualifying pair. The receipt time records when this browser read the response. The sample does not establish quote freshness, bet acceptance or league-wide coverage.</p></section>
+<section class="wrap resources"><h2>Inspect it in Python</h2>
+<p>Download the <a href="read-report.py" download>standard-library Python reader</a> and a report from the button above. From that folder, run the command with the name of your downloaded file.</p>
+<pre><code>python3 read-report.py fanduel-nba-public.json</code></pre>
+<p>To run it offline first, <a href="fanduel-nba-fictional.json" download>download the worked fictional report</a> and use <code>fanduel-nba-fictional.json</code>. The command prints the sample type, number of pairs and the two team prices for each qualifying game. It reads the saved report locally.</p>
+<h2>Run the same check in Postman</h2>
+<p>Download the <a href="fanduel.postman_collection.json" download>single-request Postman collection</a>. In Postman, choose <strong>Import</strong>, open the file and send <strong>Check both NBA team prices</strong>. The test results show the pair count. Open the Postman Console for each game’s classification and available market timestamp.</p>
+<h2>Evaluate a private project</h2><p>The preview contains team moneylines. A player-prop evaluation needs its own response with the player, market, period, selection, line and available price. <a href="https://jacobiusmakes.github.io/parlayapi-notebooks/player-props-checklist/">Check a player-prop sample</a>.</p>
+<p>For a keyed request, review the <a href="https://parlay-api.com/bookmakers/fanduel">FanDuel endpoint example</a> and the <a href="https://parlay-api.com/pricing">current plan terms</a>. If the scope fits, <a href="https://parlay-api.com/signup?utm_source=api_collections&amp;utm_medium=sample_reader&amp;utm_campaign=fanduel_nba_sample">create a project account</a>.</p>
+</section></main></body></html>
