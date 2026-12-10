@@ -1,3 +1,13 @@
+(() => {
+  const entries = new URLSearchParams(location.search).getAll('via');
+  const signup = document.getElementById('exercise-signup');
+  if (signup && entries.length === 1 && entries[0] === 'line-shopper') {
+    const target = new URL(signup.href);
+    target.searchParams.set('utm_content', 'line_shopper_about');
+    signup.href = target.href;
+  }
+})();
+
 const selector = document.querySelector('#draw');
 const table = document.querySelector('#prices');
 const summary = document.querySelector('#summary');
@@ -45,6 +55,8 @@ async function start() {
     const nextUrl = URL.createObjectURL(file);
     download.href = nextUrl;
     download.download = selector.value === 'missing' ? 'my-soccer-match.json' : 'my-soccer-match-' + selector.value + '.json';
+    const command = document.getElementById('python-command');
+    if (command) command.textContent = 'python3 line_shopper.py --input ' + download.download;
     if (objectUrl) URL.revokeObjectURL(objectUrl);
     objectUrl = nextUrl;
     table.replaceChildren(...rows);
