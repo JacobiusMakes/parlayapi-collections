@@ -1,0 +1,5 @@
+[
+  {"id":"harbor-at-north","bookmakers":[{"key":"draftkings"},{"key":"fanduel"}]},
+  {"id":"valley-at-east","bookmakers":[{"key":"draftkings"}]},
+  {"id":"river-at-west","bookmakers":[]}
+]

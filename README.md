@@ -6,6 +6,8 @@ Explore sports odds, inspect a player prop or rehearse a request against fiction
 
 [Check FanDuel in one NBA response](https://jacobiusmakes.github.io/parlayapi-collections/fanduel-nba/). Compare both team prices from one market, then download the result and inspect it in Python. The worked example includes a missing book and a one-sided market. To run the same check in Postman, import the [FanDuel sample collection](https://jacobiusmakes.github.io/parlayapi-collections/fanduel-nba/fanduel.postman_collection.json).
 
+[Check the game a PostgreSQL import can drop](https://jacobiusmakes.github.io/parlayapi-collections/postgres-books/). Run three fictional fixtures against two required books. The SQL keeps a row for each missing book.
+
 ## Did the sportsbook quote the whole slip?
 
 Two legs at +100 each give an independent baseline of **4.00 decimal (+300)**. To reproduce it, choose **Import** in Postman, paste the [one-request calculator collection URL](https://raw.githubusercontent.com/JacobiusMakes/parlayapi-collections/main/postman/sgp-baseline.postman_collection.json), and send the request. It uses two fictional leg prices and requires no key. The tests compare the returned decimal price and implied percentage with the product of the inputs.
