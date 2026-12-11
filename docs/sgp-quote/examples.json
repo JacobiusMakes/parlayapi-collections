@@ -1,0 +1,90 @@
+{
+  "target": {
+    "league": "Harbor Basketball League",
+    "book": "North Desk",
+    "event": "Harbor Owls vs Valley Foxes · exhibition 17",
+    "legs": [
+      {
+        "market": "moneyline",
+        "period": "full_game",
+        "team": "Harbor Owls",
+        "side": "win"
+      },
+      {
+        "market": "player_points",
+        "period": "full_game",
+        "player": "Jules Reed",
+        "side": "over",
+        "line": 20.5
+      }
+    ]
+  },
+  "calculator": {
+    "legs": [
+      {
+        "price": 100,
+        "implied_prob_pct": 50.0,
+        "label": "Leg 1"
+      },
+      {
+        "price": 100,
+        "implied_prob_pct": 50.0,
+        "label": "Leg 2"
+      }
+    ],
+    "independent_baseline": {
+      "product_implied_prob_pct": 25.0,
+      "american_price": 300,
+      "decimal_price": 4.0
+    },
+    "method": "independent_marginal_product (no correlation modeling)"
+  },
+  "slip": {
+    "league": "Harbor Basketball League",
+    "book": "North Desk",
+    "event": "Harbor Owls vs Valley Foxes · exhibition 17",
+    "legs": [
+      {
+        "market": "moneyline",
+        "period": "full_game",
+        "team": "Harbor Owls",
+        "side": "win"
+      },
+      {
+        "market": "player_points",
+        "period": "full_game",
+        "player": "Jules Reed",
+        "side": "over",
+        "line": 20.5
+      }
+    ],
+    "slip_link": "https://north-desk.invalid/slip/17",
+    "leg_american_prices": [
+      100,
+      100
+    ]
+  },
+  "offer": {
+    "league": "Harbor Basketball League",
+    "book": "North Desk",
+    "event": "Harbor Owls vs Valley Foxes · exhibition 17",
+    "legs": [
+      {
+        "market": "moneyline",
+        "period": "full_game",
+        "team": "Harbor Owls",
+        "side": "win"
+      },
+      {
+        "market": "player_points",
+        "period": "full_game",
+        "player": "Jules Reed",
+        "side": "over",
+        "line": 20.5
+      }
+    ],
+    "offer_id": "example-17A",
+    "observed_at": "2026-01-10T18:03:00Z",
+    "combined_american_price": 260
+  }
+}

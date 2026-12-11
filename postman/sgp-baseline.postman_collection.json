@@ -2,7 +2,7 @@
   "info": {
     "name": "ParlayAPI | Check an independent parlay baseline",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-    "description": "One public calculator request using illustrative American prices. Two +100 inputs produce a 4.00 decimal baseline and 25% product-implied probability. A sportsbook quote requires direct evidence of its price for the complete set of selections."
+    "description": "One public calculator request using illustrative American prices. Two +100 inputs produce a 4.00 decimal baseline and 25% product-implied probability. A sportsbook quote requires direct evidence of its price for the complete set of selections. Open the saved example to inspect the three returned fields offline. Compare it with a fictional book offer at https://jacobiusmakes.github.io/parlayapi-collections/sgp-quote/."
   },
   "auth": {
     "type": "noauth"
@@ -57,6 +57,41 @@
               "});"
             ]
           }
+        }
+      ],
+      "response": [
+        {
+          "name": "Saved independent baseline · selected response fields, December 10, 2026",
+          "originalRequest": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "https://parlay-api.com/v1/try/sgp/price",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"legs\": [\n    {\n      \"price\": 100\n    },\n    {\n      \"price\": 100\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Run once and inspect independent_baseline. The body contains prices alone. It identifies no bookmaker, fixture or selection."
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"legs\": [\n    {\n      \"price\": 100,\n      \"implied_prob_pct\": 50.0,\n      \"label\": \"Leg 1\"\n    },\n    {\n      \"price\": 100,\n      \"implied_prob_pct\": 50.0,\n      \"label\": \"Leg 2\"\n    }\n  ],\n  \"independent_baseline\": {\n    \"product_implied_prob_pct\": 25.0,\n    \"american_price\": 300,\n    \"decimal_price\": 4.0\n  },\n  \"method\": \"independent_marginal_product (no correlation modeling)\"\n}"
         }
       ]
     }

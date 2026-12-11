@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Did the book offer +300 for this same-game parlay? | ParlayAPI</title>
+<meta name="description" content="Compare a saved +300 independent baseline with a slip link and a fictional two-leg sportsbook quote. Download the evidence for your selected basketball line.">
+<link rel="canonical" href="https://jacobiusmakes.github.io/parlayapi-collections/sgp-quote/">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><a href="../">ParlayAPI request collections</a></header>
+<main>
+<section class="intro"><h1>Did the book offer +300?</h1>
+<p>Two +100 basketball legs give an independent calculator price of +300. To establish a sportsbook price, look for the book’s combined offer for the exact selections.</p></section>
+<section class="desk" aria-labelledby="check-title">
+<h2 id="check-title">Check the evidence for one parlay</h2>
+<p>In the fictional Harbor Basketball League, the Harbor Owls play the Valley Foxes. You want the Owls to win and Jules Reed to go over a points line, both for the full game at North Desk.</p>
+<div id="workbench" hidden>
+<div class="controls"><label>Record to inspect<select id="record"><option value="calculator">Saved calculator response</option><option value="slip">Fictional betslip link</option><option value="offer">Fictional combined offer</option></select></label>
+<label>Requested player line<select id="line"><option value="20.5">Over 20.5 points</option><option value="21.5">Over 21.5 points</option></select></label></div>
+<div class="result" role="status" aria-live="polite" aria-atomic="true"><h3 id="finding"></h3><p id="why"></p></div>
+<p class="source" id="source"></p>
+<details><summary>Inspect the fields in this record</summary><pre id="fields"></pre></details>
+<button type="button" id="download">Download this evidence brief</button>
+</div>
+<p id="load-status">The saved calculator result and both teaching examples are described below.</p>
+</section>
+<section aria-labelledby="proof"><h2 id="proof">What each record establishes</h2>
+<dl><dt>Calculator response · observed December 10, 2026</dt><dd>The public calculator returned 25% and 4.00 decimal (+300 American) for two +100 inputs. Its request identified neither a book nor a game. The output describes the product of the two implied probabilities under independence. <a href="https://github.com/JacobiusMakes/parlayapi-collections/blob/main/postman/sgp-baseline.postman_collection.json">Inspect the saved Postman example</a>.</dd>
+<dt>Betslip link · fictional</dt><dd>The record identifies the two selections and their individual prices. A link can open those legs in a slip. The combined price still needs to be observed.</dd>
+<dt>Book offer · fictional</dt><dd>North Desk’s example quotes +260 for Owls to win and Reed over 20.5 at 18:03 UTC on January 10, 2026. That snapshot gives no price for over 21.5, a different operator or a later request.</dd></dl>
+</section>
+<section><h2>What to request from a provider</h2><p>Ask for one timestamped response that binds the book, game, exact selections and combined price to the same offer. If your decision depends on a jurisdiction, expiry or betslip destination, verify those fields separately. The fictional records illustrate the evidence to ask for. Actual delivery by a named sportsbook remains a separate check.</p>
+<p>For a private evaluation, <a href="https://parlay-api.com/tools/evaluation-lab">write down the operator, selections and evidence your project requires</a>. If you need confirmation of a specific sportsbook or market, <a href="https://parlay-api.com/support">ask ParlayAPI support about that scope</a>.</p>
+<p><a href="examples.json">Download the worked records</a> · <a href="https://github.com/JacobiusMakes/parlayapi-notebooks/blob/main/05-parlay-pricing.ipynb">Run the correlation example in Python</a></p>
+</section>
+</main>
+<script type="module" src="check.mjs"></script>
+</body></html>
