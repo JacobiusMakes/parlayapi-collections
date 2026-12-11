@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The game your odds import dropped | ParlayAPI</title>
+  <meta name="description" content="Run a PostgreSQL check that keeps every fixture visible when a required bookmaker is absent from an odds response. Includes a fictional replay and a reusable parameterized query.">
+  <link rel="canonical" href="https://jacobiusmakes.github.io/parlayapi-collections/postgres-books/">
+  <link rel="stylesheet" href="../console.css">
+  <style>
+    main {max-width:48rem}
+    table {width:100%;border-collapse:collapse;margin:1.4rem 0}
+    th,td {text-align:left;padding:.55rem .3rem;border-bottom:1px solid #bdc9c2}
+    pre {padding:.9rem;background:#e6eee8;overflow:auto}
+    #playground[hidden] {display:none}
+  </style>
+</head>
+<body>
+<header><a class="brand" href="../">ParlayAPI</a><a href="https://github.com/JacobiusMakes/parlayapi-collections">Request collections</a></header>
+<main>
+  <h1>The game your odds import dropped.</h1>
+  <p class="intro">Three games. Two requested sportsbooks. Your SQL import returns three rows, and every row looks fine. What happened to River at West?</p>
+  <p>In this fictional board, River at West has an empty bookmaker list. Expanding only the returned books drops that game entirely. Start with every fixture paired with each requested book, then check what the response contains.</p>
+  <a id="playground" class="jump" hidden>Open the fictional board in PG Sandbox ↗</a>
+  <script type="module" src="playground.mjs"></script>
+  <p id="fallback">Choose <strong>Run</strong> in the playground. The query returns six rows. Change <code>ARRAY['draftkings','fanduel']</code> to <code>ARRAY['draftkings']</code> and rerun it to get three.</p>
+  <table>
+    <caption>Expected results from the fictional board</caption>
+    <thead><tr><th scope="col">Fixture</th><th scope="col">DraftKings</th><th scope="col">FanDuel</th></tr></thead>
+    <tbody><tr><th scope="row">Harbor at North</th><td>Listed</td><td>Listed</td></tr>
+    <tr><th scope="row">Valley at East</th><td>Listed</td><td>Absent</td></tr>
+    <tr><th scope="row">River at West</th><td>Absent</td><td>Absent</td></tr></tbody>
+  </table>
+  <h2>Check a saved response in your own database</h2>
+  <p>Download the <a href="required-books.sql" download>PostgreSQL query</a> and <a href="fictional-events.json" download>fictional events</a>. Bind the events array as parameter one and your list of required bookmaker keys as parameter two. For example, with a connected Node <code>pg</code> client:</p>
+  <pre><code>const { rows } = await client.query(sql, [
+  JSON.stringify(events), ["draftkings", "fanduel"]
+]);</code></pre>
+  <p>For a saved API response, first confirm HTTP 200, the requested sport, an <code>events</code> array and a matching <code>events_returned</code> count. Pass that array to the query. A successful empty board gives zero fixture rows. Inspect unknown and duplicate states before joining results to another table.</p>
+  <p>A listed bookmaker can still have no priced selection for the market you need. <a href="../fanduel-nba/">Check the two moneyline outcomes separately</a>.</p>
+  <h2>What happened in the NBA sample?</h2>
+  <p>At 22:12 UTC on December 11, 2026, one NBA preview returned five games. Filtering the expanded bookmaker rows to the two requested keys produced eight rows across four games. The fixture-first query returned all ten checks. DraftKings and FanDuel were both absent from the fifth fixture in that response.</p>
+  <p><a href="https://parlay-api.com/try?utm_source=github&amp;utm_medium=api_client&amp;utm_campaign=api_client_research&amp;utm_content=postgres_required_books">Try a current basketball preview</a> or <a href="https://github.com/JacobiusMakes/parlayapi-collections/blob/main/http/basketball-research.http">save the request for a client evaluation</a>.</p>
+  <p>Evaluating a feed for a client? Agree on the fixture, market and two required books first. <a href="https://parlay-api.com/signup?utm_source=github&amp;utm_medium=api_client&amp;utm_campaign=api_client_research&amp;utm_content=postgres_agency_project">Create an account for the project</a> when you need to test keyed requests.</p>
+</main>
+</body></html>
