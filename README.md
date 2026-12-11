@@ -10,7 +10,7 @@ Explore sports odds, inspect a player prop or rehearse a request against fiction
 
 Two legs at +100 each give an independent baseline of **4.00 decimal (+300)**. To reproduce it, choose **Import** in Postman, paste the [one-request calculator collection URL](https://raw.githubusercontent.com/JacobiusMakes/parlayapi-collections/main/postman/sgp-baseline.postman_collection.json), and send the request. It uses two fictional leg prices and requires no key. The tests compare the returned decimal price and implied percentage with the product of the inputs.
 
-A sportsbook can price those same-game selections differently. To document its offer, capture the book, the exact selections, the price it returned for that combination and the observation time. A link that opens a betslip establishes a destination. The price displayed for the complete slip is separate evidence. [Work through the correlation example in Python](https://github.com/JacobiusMakes/parlayapi-notebooks/blob/main/05-parlay-pricing.ipynb).
+A sportsbook can price those same-game selections differently. To document its offer, capture the book, the exact selections, the price it returned for that combination and the observation time. A link that opens a betslip establishes a destination. The price displayed for the complete slip is separate evidence. [Check a calculator result, a slip link and a recorded offer side by side](https://jacobiusmakes.github.io/parlayapi-collections/sgp-quote/). [Work through the correlation example in Python](https://github.com/JacobiusMakes/parlayapi-notebooks/blob/main/05-parlay-pricing.ipynb).
 
 ## Read your first response
 

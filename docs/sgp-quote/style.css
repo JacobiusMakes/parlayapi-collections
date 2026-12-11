@@ -1,0 +1,27 @@
+:root { color-scheme:light; font:17px/1.5 "Atkinson Hyperlegible Next",system-ui,sans-serif; color:#182c36; background:#f9f7f1; }
+* { box-sizing:border-box; }
+body { margin:0; }
+header,main { width:min(100% - 2.4rem,49rem); margin:auto; }
+header { padding:1.25rem 0; border-bottom:1px solid #aab4af; }
+a { color:#135560; text-underline-offset:.18em; }
+section { margin-block:2.3rem; }
+.intro { margin:2.6rem 0 2rem; max-width:43rem; }
+h1,h2,h3 { line-height:1.13; }
+h1 { font:750 clamp(2.5rem,6.5vw,4.65rem)/1.03 "Barlow Semi Condensed",system-ui,sans-serif; letter-spacing:-.05em; margin:.4rem 0 .7rem; }
+h2 { font-size:clamp(1.4rem,3.6vw,1.9rem); margin:0 0 .75rem; }
+p { max-width:70ch; }
+.intro p {font-size:1.12rem;}
+.desk { background:white; border:1px solid #aebdb5; padding:clamp(1rem,4vw,1.8rem); border-top:5px solid #20665c; }
+.controls {display:grid;grid-template-columns:1.4fr 1fr; gap:1rem; margin:1.4rem 0 1rem;}
+label {font-weight:650;} select,button {font:inherit;padding:.6rem .7rem;border:1px solid #728981;border-radius:.25rem;}
+select {display:block;width:100%;color:inherit;background:white;margin-top:.2rem;}
+button {background:#174e4b;color:white;cursor:pointer;font-weight:650;margin-top:1rem;}
+summary {cursor:pointer;font-weight:650;} details {margin-block:1rem .5rem;}
+.result {padding:.85rem 1rem;background:#edf4ee;border-left:.3rem solid #367968;}
+h3 {margin:0 0 .45rem;font-size:1.25rem;}
+.result p,.source {margin:.3rem 0;}
+.source {font-size:.9rem;color:#4c5a59;padding-top:.4rem;}
+pre {background:#172f36;color:#f8fbfa;padding:.85rem;white-space:pre-wrap;overflow-wrap:anywhere;}
+dt {font-weight:750;margin-top:1.1rem;} dd {margin:.2rem 0 0;}
+:focus-visible {outline:3px solid #9b5a09;outline-offset:3px;}
+@media(max-width:540px){.controls {grid-template-columns:1fr;}section {margin-block:1.6rem;}}
