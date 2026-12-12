@@ -20,6 +20,12 @@
 <p id="engine" aria-live="polite">The table shows the starting fixture. The selector becomes available when jq loads.</p>
 <noscript><p>JavaScript is off. Use the two downloads below to run the check locally.</p></noscript>
 </section>
+<section id="premier-league" aria-labelledby="preview-heading">
+<h2 id="preview-heading">Can one book match all three best prices?</h2>
+<p>Try this on a Premier League match. The best home, away and draw prices can come from different books. Select the book count beside a match and check whether all three green prices appear in the same row.</p>
+<a class="jump" id="epl-preview" href="https://parlay-api.com/try?sport=soccer_epl&amp;utm_source=github_pages&amp;utm_medium=developer_tutorial&amp;utm_campaign=soccer_draw_jq&amp;utm_content=epl_three_way_preview">Compare Premier League prices</a>
+<p>No key needed. The interactive preview requires JavaScript and shows up to five matches. If a comparison is unavailable, keep practicing on the fictional match above.</p>
+</section>
 <section id="terminal"><h2>Run the same check in your terminal</h2>
 <p>Save the <a href="fictional-match.json" download>fictional match JSON</a> and <a href="three-way.jq" download>jq filter</a> in one directory. With <a href="https://jqlang.org/download/">jq</a> installed, run this command there.</p>
 <pre><code>jq -f three-way.jq fictional-match.json</code></pre>
@@ -31,4 +37,4 @@
 <p>On the starting board, only North has all three prices. The script reports that it needs two complete books. Choose “One draw at +250” above, download the changed match, then run the command shown above. Compare North’s +240 with South’s +250 in the Draw column. The script reads the file offline.</p></section>
 <section class="next"><h2>Compare this with a finished match</h2>
 <p><a href="https://jacobiusmakes.github.io/parlayapi-notebooks/serie-a-draws/">Look up a drawn Serie A fixture</a> in the historical results. The final score records what happened on the pitch. Inspect a dated price response separately to see what a bookmaker quoted.</p>
-<p><a id="exercise-signup" href="https://parlay-api.com/signup?utm_source=github_pages&amp;utm_medium=developer_tutorial&amp;utm_campaign=soccer_draw_jq">Get an API key for your own requests</a></p></section></main></body></html>
+<p><a id="exercise-signup" href="https://parlay-api.com/signup?next=%2Fplayground%3Fsport%3Dsoccer_epl%26markets%3Dh2h%23project&amp;utm_source=github_pages&amp;utm_medium=developer_tutorial&amp;utm_campaign=soccer_draw_jq">Get a free key for a Premier League moneyline request</a></p></section></main></body></html>
