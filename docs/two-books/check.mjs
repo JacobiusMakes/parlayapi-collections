@@ -1,0 +1,56 @@
+export const endpoint='https://parlay-api.com/v1/try/basketball_nba/odds';
+export const books=['draftkings','fanduel'];
+const sport='basketball_nba';
+const text=v=>typeof v==='string' && v.trim().length>0;
+const list=a=>Array.isArray(a) && a.every(v=>text(v?.key));
+function clock(s) {
+  if(typeof s!=='string') return null;
+  const m=/^(\d{4}-\d\d-\d\d)T(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|[+-](?:0\d|1[0-4]):[0-5]\d)$/.exec(s);
+  if(!m || !Number.isFinite(Date.parse(s)) || new Date(m[1]).toISOString().slice(0,10)!==m[1]) return null;
+  return new Date(s).toISOString();
+}
+
+function quote(event,key) {
+  const unknown={state:'Unknown'};
+  if (!list(event.bookmakers)) return unknown;
+  const found=event.bookmakers.filter(b=>b.key===key);
+  if (!found.length) return {state:'Book absent'};
+  if (found.length!==1 || !list(found[0].markets)) return unknown;
+  const lines=found[0].markets.filter(m=>m.key==='h2h');
+  if (!lines.length) return {state:'No moneyline'};
+  if (lines.length!==1) return unknown;
+  const {outcomes,last_update}=lines[0];
+  if (!Array.isArray(outcomes)) return unknown;
+  if (outcomes.length!==2 || !outcomes.every(o=>Number.isSafeInteger(o?.price) && Math.abs(o.price)>=100))
+    return {state:'Incomplete'};
+  const away=outcomes.find(o=>o.name===event.away_team);
+  const home=outcomes.find(o=>o.name===event.home_team);
+  if (!home || !away) return {state:'Unmatched sides'};
+  const updated=clock(last_update);
+  return updated ? {state:'Pair', away:away.price, home:home.price, updated} : {state:'Check clock'};
+}
+
+export function inspect(board) {
+  if (board?.sport_key!==sport || !Array.isArray(board.events) || board.events.length>5 ||
+     ('events_returned' in board && board.events_returned!==board.events.length))
+    throw Error('Unexpected NBA response.');
+  const seen=new Set();
+  const rows=board.events.map(e=>{
+    if(e?.sport_key!==sport || !text(e.id) || seen.has(e.id.trim()) || !text(e.home_team) ||
+       !text(e.away_team) || e.home_team.trim().toLowerCase()===e.away_team.trim().toLowerCase())
+      throw Error('Ambiguous NBA game.');
+    seen.add(e.id.trim());
+    const quotes=books.map(key=>quote(e,key));
+    return {id:e.id,away:e.away_team,home:e.home_team,quotes,complete:quotes.every(q=>q.state==='Pair')};
+  });
+  return {rows,complete:rows.filter(r=>r.complete).length};
+}
+
+export const example={
+  sport_key:sport, events_returned:2, events:[
+    {sport_key:sport,id:'fictional-1',away_team:'Bay Comets',home_team:'Lake Owls',
+      bookmakers:books.map((key,i)=>({key,markets:[{key:'h2h',last_update:i?'2026-01-10T19:02:16Z':'2026-01-10T19:02:11Z',
+        outcomes:[{name:'Lake Owls',price:i?-150:-145},{name:'Bay Comets',price:i?130:125}]}]}))},
+    {sport_key:sport,id:'fictional-2',away_team:'Ridge Hawks',home_team:'Port Waves',bookmakers:[]}
+  ]
+};
