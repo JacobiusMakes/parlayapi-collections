@@ -1,0 +1,44 @@
+main {padding-top:28px;max-width:910px}
+h1 {font-size:clamp(2.85rem,6vw,4.7rem)}
+.label {font-size:.77rem;letter-spacing:.12em;font-weight:800;color:#166552;margin:0 0 .65rem}
+.lead,.nextstep,.lines {display:flex;align-items:center;justify-content:space-between;gap:1rem}
+.lead>div:first-child {max-width:32rem}
+.intro {margin-bottom:.5rem}
+.play {max-width:21rem;background:#122f32;color:white;border-radius:16px;padding:1.4rem}
+.play p {margin:.7rem 0;font-size:.96rem}
+.play a {color:#c7ecd7}
+button {font:inherit;cursor:pointer;font-weight:750;padding:.83rem 1rem;background:#d1fa7d;color:#102924;border-radius:7px;border:0}
+button[disabled] {opacity:.65;cursor:wait}
+.plain {background:none;text-decoration:underline;font-size:.9rem;color:#075a4a;padding:.2rem 0}
+#output {margin:1.5rem 0;border-top:1px solid #b6c4bc;padding-top:1rem}
+#summary {font-size:clamp(1.32rem,3.5vw,2rem);margin:0}
+#receipt,.lines {margin:0 0 .6rem}
+#receipt,small,#copied {font-size:.88rem;color:#435c5c}
+.lines .label {margin:0}
+article {border:1px solid #c5d1c9;border-left:5px solid #a55224;border-radius:8px;padding:1rem;background:white;margin:.75rem 0;overflow-wrap:anywhere}
+article.ok {border-left-color:#167158}
+h3 {margin:0 0 .5rem;font-size:1.14rem}
+.split {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.9rem}
+.split div:last-child {border-left:1px solid #ced9d4;padding-left:.95rem}
+strong,small {display:block}
+strong {font-size:1.14rem;font-variant-numeric:tabular-nums}
+.ok strong {color:#075a4a}
+.nextstep {background:#e5efea;padding:1.2rem;border-radius:8px;margin:1rem 0}
+.nextstep p,.jump {margin:0}
+.jump {flex-shrink:0}
+summary {font-weight:700;cursor:pointer;padding:.45rem 0}
+pre {overflow:auto;background:#e5efea;padding:.7rem}
+@media(max-width:720px){
+.lead,.nextstep {align-items:stretch;flex-direction:column}
+.play {max-width:none;padding:1rem}
+.play button,.jump {width:100%;text-align:center}
+.play p,.play a {display:inline;font-size:.87rem}
+.play button {margin-bottom:.4rem}
+.intro {font-size:1.03rem;margin:.65rem 0 0}
+article {padding:.8rem}
+.split {gap:.45rem}
+.split div:last-child {padding-left:.6rem}
+strong {font-size:1rem}
+#output {margin-top:1rem}
+}
+#copied,#receipt {overflow-wrap:anywhere}
