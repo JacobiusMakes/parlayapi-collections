@@ -2,6 +2,8 @@ import {inspect, example, endpoint} from './check.mjs';
 
 const el=id=>document.getElementById(id);
 const campaigns=new Map([
+  ['betsmart',['betsmart','directory','two_book_betsmart','nba_check']],
+  ['toolsforbettors',['toolsforbettors','directory','two_book_tfb','nba_check']],
   ['r',['r_tutorial','referral','two_book_r','point_in_time']],
   ['sql',['partner','email','two_book_sql','importer']],
   ['node',['partner','email','two_book_node','connector']],
