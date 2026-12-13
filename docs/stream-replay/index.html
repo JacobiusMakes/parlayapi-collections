@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>When to hide an odds quote | Python and Node.js WebSocket replay | ParlayAPI</title>
+<meta name="description" content="Replay a fictional basketball moneyline. Test a quiet WebSocket, a price withdrawal and a partial reconnect in Python, Node.js or a browser. No API key required.">
+<link rel="canonical" href="https://jacobiusmakes.github.io/parlayapi-collections/stream-replay/">
+<link rel="stylesheet" href="board.css">
+<script type="module" src="board.mjs"></script>
+</head>
+<body>
+<header><a href="../">ParlayAPI</a><span>Developer replay &nbsp; / &nbsp; Basketball</span></header>
+<main>
+<h1>Would you still show <em>+115?</em></h1>
+<p class="dek">Mesa led by two when the quote arrived. Eight seconds later the socket sends a heartbeat. Is the price still good enough for your screen?</p>
+<div class="layout">
+<section aria-label="Fictional scoreboard" class="board">
+<div class="slim"><span>Fictional game</span><span>Q4 &nbsp; 00:18</span></div>
+<div class="scores"><div><b>Mesa</b><strong>94</strong></div>
+<svg viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="27" fill="#ff985b"/><path d="M6 30h48M30 4v52M12 10q24 20 0 40M48 10q-24 20 0 40" fill="none" stroke="#102720" stroke-width="3"/></svg>
+<div><b>Harbor</b><strong>92</strong></div></div>
+<div class="market"><div>North · Mesa to win<br><small>Home moneyline</small></div><strong id="quote">Hidden</strong></div>
+<div class="slim bottom"><span id="clock">Replay +8s</span><span id="age">Quote seen 8s ago</span></div>
+</section>
+<section aria-label="Replay controls" class="controls">
+<div id="play" hidden>
+<label for="threshold">Maximum time since a price arrived</label>
+<select id="threshold"><option value="5">5 seconds</option><option value="8">8 seconds</option><option value="15">15 seconds</option></select>
+<div class="step"><button id="back" aria-label="Previous frame">←</button><span id="counter"></span><button id="next">Next →</button></div>
+<input id="seek" aria-label="Select a replay frame" type="range" min="0" max="6" value="1">
+</div>
+<div role="status" aria-live="polite" aria-atomic="true">
+<h2 id="event">A heartbeat arrives</h2>
+<p id="decision">The five-second rule hides +115. The heartbeat proves a message arrived. It carries no new price. With a 15-second rule the display would keep +115.</p>
+</div>
+<p id="fallback">The interactive controls need JavaScript and the sample file. The full replay is below.</p>
+</section>
+</div>
+<p class="note">The scoreboard freezes for this replay. Time runs from the first receipt on the client. The age limit is your example display rule. It tells you nothing about the delay between a sportsbook change and delivery.</p>
+<details><summary>Inspect the replay input</summary><pre id="frame">Use possession.json below for all seven events.</pre></details>
+<section class="action">
+<div><h2>Try a real NBA moneyline</h2><p>Compare the fields in a <a href="https://parlay-api.com/try">public preview</a>. For a personal REST project, open signup with the NBA and moneyline already selected. Streaming requires separate access.</p></div>
+<a class="cta" href="https://parlay-api.com/signup?next=%2Fplayground%3Fsport%3Dbasketball_nba%26markets%3Dh2h%23project&amp;utm_source=github_pages&amp;utm_medium=api_client&amp;utm_campaign=api_client_research&amp;utm_content=stream_replay_nba">Start my NBA project →</a>
+</section>
+<section>
+<h2>Replay all 14 seconds locally</h2>
+<p>Save <a href="possession.json" download>possession.json</a> and either <a href="replay.py" download>replay.py</a> or <a href="replay.mjs" download>replay.mjs</a> in one folder. Run the matching command there. No packages, credentials or live requests are involved.</p>
+<pre>python3 replay.py 5
+node replay.mjs 5</pre>
+<p>Each program prints seven decisions. Change <code>5</code> to <code>15</code>. Only the heartbeat decision should change. The file uses simplified local events for one book and one game.</p>
+<table><caption>Expected display with a five-second limit</caption>
+<thead><tr><th>Elapsed</th><th>Event</th><th>Display</th></tr></thead>
+<tbody>
+<tr><td>0s</td><td>Complete starting view</td><td>+115</td></tr>
+<tr><td>8s</td><td>Heartbeat only</td><td>Hidden</td></tr>
+<tr><td>9s</td><td>Replacement price</td><td>−105</td></tr>
+<tr><td>10s</td><td>Withdrawal with price attached</td><td>Hidden</td></tr>
+<tr><td>11s</td><td>Connection lost</td><td>Hidden</td></tr>
+<tr><td>13s</td><td>Partial snapshot after reconnect</td><td>Hidden</td></tr>
+<tr><td>14s</td><td>Complete view for this scope</td><td>−110</td></tr>
+</tbody></table>
+</section>
+<section>
+<h2>Connect a server-side client</h2>
+<p>Choose your stream first. The <a href="https://parlay-api.com/docs/websocket">standard WebSocket reference</a> describes <code>connected</code> and <code>initial_state</code>. Check the actual scope, completion, truncation and resume information before you replace local state. A recent sample can leave rows out even when it fits in one frame.</p>
+<p>The <a href="https://parlay-api.com/static/examples/ws_reference_client.py">Python download</a> and <a href="https://parlay-api.com/static/examples/ws_reference_client.js">Node.js download</a> target the separate <code>odds-fast</code> pilot. Confirm access with <a href="https://parlay-api.com/support">Support</a> before connecting. The replay does not promise either route will send these seven events.</p>
+<ul>
+<li><b>Read the rows.</b> The transport examples log top-level fields. For a batched <code>odds_update</code>, inspect <code>data[]</code> and match the event, book, market and side. Drop withdrawn selections even if a price remains. Measure actual quote freshness from an identified row timestamp when available.</li>
+<li><b>Protect the key.</b> Both downloads use <code>PARLAYAPI_KEY</code> and <code>SPORT_KEY</code>. Use a private server process. Keep connection URLs, error strings and keys out of public code, browser bundles and logs.</li>
+<li><b>Stop on purpose.</b> In Python, cancel and await the ping and watchdog tasks during cleanup. Preserve cancellation of the parent session. In Node, clear both timers and check a stop flag before scheduling another connection.</li>
+<li><b>Test a normal close.</b> Check your downloaded version. In the Python copy reviewed December 13, 2026, cancelling a child task can end the outer loop. In Node, a close can trigger another attempt after one second even after a refusal. Test both before leaving a client unattended.</li>
+<li><b>Bound retries.</b> Use one owner for each connection. Check your <a href="https://parlay-api.com/pricing">plan limits</a> before opening another socket or issuing REST requests to fill a gap. Cap retries, back off after a transient failure, honor any retry delay and stop on access refusal. A quiet market alone is no reason to reconnect.</li>
+</ul>
+<p><a href="https://parlay-api.com/docs/websocket/examples">Review the stream examples</a> · <a href="https://parlay-api.com/docs/websocket/troubleshooting">Troubleshoot a connection</a></p>
+</section>
+</main>
+<footer><a href="../">Back to the request console</a><span>ParlayAPI</span></footer>
+</body>
+</html>

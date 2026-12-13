@@ -38,6 +38,7 @@ For live data, [get a free API key](https://parlay-api.com/signup?utm_source=git
 
 | Tool | File | Import |
 |---|---|---|
+| WebSocket handling | [Python and Node.js replay](docs/stream-replay/) | [Try a 14-second basketball replay](https://jacobiusmakes.github.io/parlayapi-collections/stream-replay/). Change a quote expiry rule, handle a withdrawal and recover from a partial snapshot. |
 | jq | [Soccer match JSON and filter](docs/soccer-draw/) | [Change one draw quote in your browser](https://jacobiusmakes.github.io/parlayapi-collections/soccer-draw/), then run the same filter locally. |
 | Windows PowerShell | [Read NBA tip-offs in your time zone](powershell/) | Compare the UTC game date with your local evening, then read one public NBA preview. |
 | Go | [Download the moneyline calculator for Windows, Mac or Linux](go/moneyline/README.md#compare-your-own-two-prices) | [Run the Go Playground](https://go.dev/play/p/7_tNLOjW4Nu) and see why +105 and −125 imply 104.34% combined |
