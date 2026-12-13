@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>API do Brasileirão | Compare a cobertura histórica por período</title>
+<meta name="description" content="Antes do seu backtest do Brasileirão, confira quantas fontes têm datas que abrangem o período escolhido. Consulte o arquivo da ParlayAPI em JSON, sem chave.">
+<link rel="canonical" href="https://jacobiusmakes.github.io/parlayapi-collections/brasileirao/">
+<link rel="stylesheet" href="campo.css">
+<script type="module" src="consulta.mjs"></script>
+</head>
+<body>
+<header><a href="../" lang="en">ParlayAPI</a><span>Futebol brasileiro</span></header>
+<main>
+<section class="hero">
+<div class="tag">Brasileirão <span>/</span> Dados históricos</div>
+<h1>Quais datas<br>entram em jogo?</h1>
+<p>Seu estudo começa em 2019. Uma fonte só tem registros a partir de 2024. Vale a pena pedir os dados dela para 2019?</p>
+<div class="pitch" aria-hidden="true"><div></div></div>
+</section>
+<div class="layout">
+<section class="box" aria-labelledby="lookup">
+<h2 id="lookup">Teste seu período</h2>
+<p>A consulta pública traz as datas mais antiga e mais recente por fonte. O navegador compara esses limites com o intervalo que você escolher.</p>
+<div id="live" hidden>
+<div class="pair">
+<label>Início<input type="date" id="start" value="2019-05-01" min="1900-01-01" max="2100-12-31"></label>
+<label>Fim<input type="date" id="end" value="2025-11-30" min="1900-01-01" max="2100-12-31"></label>
+</div>
+<button id="load" type="button">Consultar sem chave</button>
+<p class="note" id="note">As datas ficam neste navegador. Uma consulta busca os totais da liga. Depois, mude as datas sem chamar a API de novo.</p>
+</div>
+<p id="status" role="status">Para comparar datas na página, ative o JavaScript. Você também pode abrir a resposta em JSON.</p>
+<a id="raw" href="https://parlay-api.com/v1/historical/coverage?sport_key=soccer_brazil_campeonato">Abrir JSON do Brasileirão ↗</a>
+</section>
+<section class="result" aria-labelledby="label">
+<div class="tag" id="label">Exemplo de 13/12/2026</div>
+<p id="dates">1 de maio de 2019 a 30 de novembro de 2025</p>
+<div id="report">
+<h2><b id="n">2</b> de <b id="total">27</b> fontes</h2>
+<p>com datas extremas que abrangem o intervalo. Pode haver lacunas.</p>
+<div class="bar" aria-hidden="true"><span></span><span></span><span></span></div>
+<ul>
+<li>Intervalo dentro dos limites <strong id="full">2</strong></li>
+<li>Sobreposição parcial <strong id="part">4</strong></li>
+<li>Fora dos limites <strong id="out">21</strong></li>
+</ul>
+<p class="fine" id="foot">14.244 registros no arquivo da liga, somando todas as datas.</p>
+</div>
+<a class="cta" id="signup" href="https://parlay-api.com/signup?next=%2Fdocs%23historical&amp;utm_source=github_pages&amp;utm_medium=api_client&amp;utm_campaign=brasileirao_archive&amp;utm_content=periodo_fontes">Criar conta para testar a API ↗</a>
+</section>
+</div>
+<section class="story">
+<div>
+<h2>De 2 para 4</h2>
+<p>Na consulta de 13/12/2026, duas fontes passavam no teste de maio de 2019 a novembro de 2025. Mudando o início para 1º de maio de 2025 e mantendo o fim em 30 de novembro, quatro passaram.</p>
+<p>Use esse filtro para descartar períodos impossíveis. Uma fonte pode ter lacunas entre os extremos. Um jogo pode gerar muitos registros, inclusive só de resultado.</p>
+</div>
+<div>
+<h2>Vai usar no seu modelo?</h2>
+<p>Confira <code>known_gaps</code> no JSON. Na <a href="https://parlay-api.com/historical-coverage">consulta por fonte</a>, use <code>soccer_brazil_campeonato</code> e um identificador de <code>by_source</code>.</p>
+<p>Para conferir preços, escolha uma partida e verifique mercado, lado e horário. Confira o <a href="https://parlay-api.com/pricing">plano</a> e o custo antes de consultar com chave. Uma resposta vazia pode consumir créditos.</p>
+</div>
+</section>
+<footer><a href="https://parlay-api.com/docs#historical">Documentação em inglês</a><a href="https://github.com/JacobiusMakes/parlayapi-collections/tree/main/docs/brasileirao">Código do exemplo</a></footer>
+</main>
+</body>
+</html>
