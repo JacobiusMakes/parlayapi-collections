@@ -2,6 +2,8 @@
 
 Explore sports odds, inspect a player prop or rehearse a request against fictional NFL fixtures. The sandbox works without a key.
 
+**Em português** · [Compare as datas do arquivo do Brasileirão](https://jacobiusmakes.github.io/parlayapi-collections/brasileirao/) antes de escolher um período para estudar. A consulta de cobertura dispensa chave.
+
 [Run the NBA preview in your browser](https://jacobiusmakes.github.io/parlayapi-collections/). Select a sport, execute the GET and inspect both team prices from one bookmaker. You can also look up archive rows by sport and source.
 
 [Compare DraftKings and FanDuel in one NBA request](https://jacobiusmakes.github.io/parlayapi-collections/two-books/). Check both team prices and update times. Missing books stay visible. Download the same check to inspect a saved response in Node.js.
