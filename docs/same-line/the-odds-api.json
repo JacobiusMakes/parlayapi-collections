@@ -1,0 +1,81 @@
+[
+  {
+    "id": "fixture-a1",
+    "sport_key": "basketball_nba",
+    "home_team": "Austin Rush",
+    "away_team": "Seattle Tide",
+    "commence_time": "2026-11-12T01:00:00Z",
+    "bookmakers": [
+      {
+        "key": "north_demo",
+        "markets": [
+          {
+            "key": "h2h",
+            "last_update": "2026-11-12T00:42:19Z",
+            "outcomes": [
+              {
+                "name": "Austin Rush",
+                "price": 1.59
+              },
+              {
+                "name": "Seattle Tide",
+                "price": 2.45
+              }
+            ]
+          },
+          {
+            "key": "spreads",
+            "last_update": "2026-11-12T00:42:19Z",
+            "outcomes": [
+              {
+                "name": "Austin Rush",
+                "price": 1.91,
+                "point": -4.5
+              },
+              {
+                "name": "Seattle Tide",
+                "price": 1.91,
+                "point": 4.5
+              }
+            ]
+          },
+          {
+            "key": "totals",
+            "last_update": "2026-11-12T00:42:19Z",
+            "outcomes": [
+              {
+                "name": "Over",
+                "price": 1.93,
+                "point": 219.5
+              },
+              {
+                "name": "Under",
+                "price": 1.89,
+                "point": 219.5
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "key": "court_demo",
+        "markets": [
+          {
+            "key": "h2h",
+            "last_update": "2026-11-12T00:42:19Z",
+            "outcomes": [
+              {
+                "name": "Austin Rush",
+                "price": 1.58
+              },
+              {
+                "name": "Seattle Tide",
+                "price": 2.5
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+]

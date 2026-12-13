@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; base-uri 'none'; form-action 'none'; script-src 'sha256-QqWjarDKkJqSXMYIbWf+hDOcMn5FPc+UU23+H85yJ3c='; style-src 'unsafe-inline'; img-src data:">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Odds API vs ParlayAPI | Compare NBA odds JSON locally</title>
+<meta name="description" content="Do two odds feeds quote the same line? Compare The Odds API and ParlayAPI NBA response files by game, book, market, side and point. Free example and local Node checker.">
+<link rel="canonical" href="https://jacobiusmakes.github.io/parlayapi-collections/same-line/">
+<meta property="og:title" content="Same price, different spread. Can you spot it?">
+<meta property="og:description" content="Try a five-point finish. Then check saved odds from The Odds API and ParlayAPI without uploading either file.">
+<meta property="og:type" content="website">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f5ef;color:#122139;font:16px/1.53 system-ui,sans-serif}main,header,footer{max-width:1140px;margin:auto;padding:0 28px}
+a{color:#154eac;text-underline-offset:.19em}button,select,input{font:inherit;color:inherit;max-width:100%;min-width:0}
+a,button,summary,select{touch-action:manipulation}a:focus-visible,button:focus-visible,summary:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #3176ee;outline-offset:3px}
+header,.bar,.links,.nav,.line{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+header{padding-block:20px;border-bottom:1px solid #c4c8cd}header a{font-weight:850;text-decoration:none;color:inherit;font-size:1.15rem}header b{color:#164dbf}
+.tag,.label,small{font:700 .78rem/1.4 ui-monospace,monospace;letter-spacing:.045em;text-transform:uppercase}
+h1,h2,h3,p{margin:0}h1,h2{line-height:1.05;letter-spacing:-.045em;text-wrap:balance}
+h1{font-size:clamp(2.35rem,5.2vw,4.15rem);margin:10px 0 14px}h2{font-size:clamp(1.5rem,3.2vw,2.13rem)}p{max-width:70ch}
+.hero{display:grid;grid-template-columns:1fr .91fr;gap:4.5%;align-items:center;padding-block:36px}.tag{color:#1b55b6}.links,.nav{justify-content:flex-start;gap:10px}
+.btn,button,select{border:1px solid #b7bfcc;padding:11px 14px;border-radius:7px;background:white;cursor:pointer;font-weight:650;text-decoration:none;color:#122139;display:inline-block;font-size:.92rem}
+.btn:hover,button:hover{box-shadow:0 2px 0 #44556b}.primary{background:#134cb9;color:white;border-color:#134cb9}.hero .links{margin-top:21px}
+.board{background:#11233f;color:white;padding:23px;border-radius:15px;border-bottom:5px solid #ed7337}.board .label{color:#ffc78a}
+.teams{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;text-align:center;gap:6px;padding:14px 0 16px}
+.teams b{display:block;font:800 clamp(2.3rem,5.3vw,4rem)/1.05 ui-monospace,monospace;color:#fff}
+.teams span{font-size:.88rem}.board .btn{font-size:.85rem}
+.nav button{padding:7px 10px;color:#e1ebff;border-color:#6c7b93;background:transparent;flex:1}
+.nav button[aria-pressed=true]{background:#ffb373;color:#182132;border-color:#ffb373}
+.board p{margin:13px 0 0;font-size:.94rem;min-height:3em}
+.panel,details{padding:22px 25px;background:white;border-radius:12px;border:1px solid #d5d9db;margin-bottom:20px}
+summary{cursor:pointer;font-weight:750}summary::marker{color:#164dbf}details p,details ul{margin:12px 0}
+.load{background:#edf1fb;padding:16px 20px}label{display:block;font-size:.92rem;font-weight:700}.files{display:grid;gap:15px;grid-template-columns:1fr 1fr;margin:18px 0}
+input{display:block;width:100%;font-weight:400;padding-top:6px}input::file-selector-button{padding:9px;background:white;border:1px solid #b7bfcc;border-radius:6px}
+#status{font-weight:630;margin-top:9px;overflow-wrap:anywhere}#status:empty{display:none}
+.kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;padding:20px 0}.kpi div{background:#f1f3f7;border-radius:8px;padding:12px}.kpi b{font:800 1.8rem ui-monospace,monospace;display:block}.kpi div:first-child{background:#e1f4eb;color:#11503c}.kpi div:nth-child(2){background:#ffe9d9;color:#863500}
+.small,.kpi span{font-size:.86rem}#note,.small,footer{color:#47566b}#note{margin:7px 0}.bar label{display:flex;align-items:center;gap:8px}
+select{padding:8px;max-width:215px}
+.result{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;padding:18px 0;border-top:1px solid #d5d9db;font-variant-numeric:tabular-nums}
+.result>*{min-width:0;overflow-wrap:anywhere}.result b{display:block}.result small{display:block;color:#56657a;margin-bottom:5px}
+.result span{display:block;font-size:.83rem;color:#48596e;margin-top:5px}.result em{display:inline-block;font-size:.8rem;font-weight:750;font-style:normal;background:#e9eef7;color:#234b87;border-radius:5px;padding:3px 7px;margin-bottom:5px}
+.result .line,.result .invalid{background:#ffe6d3;color:#903300}.result .matched{background:#e1f4eb;color:#11503c}
+.next{padding:28px;background:#132643;color:white;border-radius:12px;margin-bottom:22px}.next p{margin:12px 0 16px}.next a{color:#d4e2ff}.next .btn{color:#122139;background:#ffb373;border-color:#ffb373}
+code{overflow-wrap:anywhere;background:#f1f3f7;padding:.08em .2em;font-size:.9em}
+footer{font-size:.85rem;padding-block:4px 30px}.footer-links{margin-top:12px}button:disabled{opacity:.55;cursor:wait}#more{margin-top:12px}
+[hidden]{display:none!important}
+@media(max-width:780px){.hero{grid-template-columns:1fr;gap:22px;padding-block:23px}.files{grid-template-columns:1fr}.kpi{grid-template-columns:1fr 1fr;gap:7px}.result{grid-template-columns:1fr 1fr}.result div:first-child{grid-column:1/-1}.panel,.next,details{padding:16px}header,main,footer{padding-inline:15px}.board{padding:16px}.board p{min-height:0}header{gap:7px}select{max-width:175px}.tag,.label,small{font-size:.71rem}.nav button{font-size:.8rem}.kpi div{padding:9px}.result{font-size:.9rem}.btn{font-size:.86rem}.links{gap:7px}}
+</style>
+<header><a href="https://jacobiusmakes.github.io/parlayapi-collections/">Parlay<b>API</b> / Lab</a><span class="label">Developer tools &nbsp; / &nbsp; NBA</span></header>
+<main>
+<section class="hero">
+<div><div class="tag">The Odds API vs ParlayAPI</div>
+<h1>Same price.<br>Same bet?</h1>
+<p>Both feeds show 1.91 on Austin. One says −4.5 and the other says −5.5. Try a five-point win, then compare two saved NBA responses before switching providers.</p>
+<div class="links"><a class="btn primary" href="#compare">Inspect the example ↓</a><a class="btn" href="#files" id="open">Use my files</a></div></div>
+<div class="board">
+<div class="bar"><span class="label">Fictional game</span><small>Final</small></div>
+<div class="teams"><span>Austin Rush<b id="home">105</b></span><small>vs</small><span>Seattle Tide<b>100</b></span></div>
+<div class="nav" aria-label="Austin winning margin"><button type="button" data-margin="4" aria-pressed="false">Win by 4</button><button type="button" data-margin="5" aria-pressed="true">Win by 5</button><button type="button" data-margin="6" aria-pressed="false">Win by 6</button></div>
+<p id="answer" aria-live="polite">Austin covers −4.5 and misses −5.5. The same price buys two different outcomes.</p>
+</div></section>
+<noscript><p>Enable JavaScript to compare files, or download this folder and run the Node command below. The example has two matched markets and one changed spread.</p></noscript>
+<details id="files" class="load"><summary>Compare private JSON files on this device</summary>
+<p>Save two authorized response bodies as JSON. Use the same game window, books, region and markets. Check your plan first. Keyed requests can use credits. Never include a key, headers, an account export or request URLs.</p>
+<p><b>The Odds API</b> <code>/v4/sports/basketball_nba/odds</code><br><b>ParlayAPI</b> <code>/v1/sports/basketball_nba/odds</code></p>
+<p>For example, set <code>regions=us&amp;markets=h2h,spreads,totals&amp;oddsFormat=decimal&amp;dateFormat=iso</code> in each provider’s client. Use successful, unwrapped arrays only. Review <a href="#rules">the limits</a> before interpreting a match.</p>
+<div class="files"><label>The Odds API · JSON<input id="left" type="file" accept=".json,application/json"></label><label>ParlayAPI · JSON<input id="right" type="file" accept=".json,application/json"></label></div>
+<p class="small">2 MiB per file. The comparison runs locally. There are no analytics or uploads. The links to other sites are separate. <a id="save" href="./" download="same-line.html">Save this page for offline use</a>.</p>
+<div class="links"><button type="button" id="check" class="primary">Compare files</button><button type="button" id="reset">Restore example</button></div>
+<p id="status" role="status"></p>
+</details>
+<section class="panel" id="compare" hidden>
+<div class="bar"><h2 id="mode">Fictional comparison</h2><label>Filter<select id="filter"><option value="all">All markets</option><option value="matched">Same lines</option><option value="line">Different lines</option><option value="onlyA">Only The Odds API</option><option value="onlyB">Only ParlayAPI</option><option value="invalid">Needs review</option></select></label></div>
+<p id="note" aria-live="polite"></p>
+<div class="kpi"></div>
+<div id="rows"></div>
+<button type="button" id="more" hidden>Show 30 more</button>
+</section>
+<section class="next"><h2>Check your games on ParlayAPI</h2>
+<p>Try a public NBA moneyline sample without a key. To check spreads or totals for your own integration, create an account and open the odds documentation. Book coverage varies by game.</p>
+<div class="links"><a class="btn" href="https://parlay-api.com/try?utm_source=github_pages&amp;utm_medium=migration_lab&amp;utm_campaign=same_line_nba&amp;utm_content=preview">Try the public sample ↗</a><a href="https://parlay-api.com/signup?next=%2Fdocs%23odds&amp;utm_source=github_pages&amp;utm_medium=migration_lab&amp;utm_campaign=same_line_nba&amp;utm_content=signup">Create a free account ↗</a></div>
+</section>
+<details id="rules"><summary>What counts as a match?</summary>
+<p>One row is one game, bookmaker key and full-game market. We join NBA games by exact home and away team names and the same start instant in UTC. We trim surrounding spaces. Event IDs can differ. An alias or reschedule can split a game into two rows. Check them manually.</p>
+<p>We require both team prices for moneyline, opposite points for spreads and the same point for Over and Under on totals. We check the line before comparing price. A match allows different prices and times. Verify the same book identity, overtime rules and observation time separately.</p>
+<p>Only markets seen in at least one file are counted. One-sided rows describe these two captures. They cannot establish a permanent coverage gap. Incomplete pairs, explicit suspensions and out-of-range prices go to review. Empty arrays do not establish a match. We never rank a feed by this example.</p>
+<p>This narrow checker accepts decimal prices above 1 and below 100. It rejects alternate markets, duplicate keys, timestamps without a time zone and ambiguous fixtures. Use ISO timestamps with seconds and up to three fractional digits. Each file can have up to 100 games and 1,500 book markets. A missing market clock stays unknown.</p>
+<p>Compare the provider references for <a href="https://the-odds-api.com/liveapi/guides/v4/#get-odds">The Odds API v4</a> and <a href="https://parlay-api.com/docs#odds">ParlayAPI odds</a>. Before changing services check <a href="https://parlay-api.com/tools/cost-calculator">request costs</a>, <a href="https://parlay-api.com/terms">usage rights</a> and <a href="https://parlay-api.com/migrate-from-the-odds-api">the migration guide</a>. Keep your existing integration if the books, terms or markets you need do not match.</p>
+</details>
+<details id="node"><summary>Run the same check in Node.js</summary>
+<p>Download the <a href="https://jacobiusmakes.github.io/parlayapi-collections/same-line/compare.cjs" download>checker</a> and both fictional inputs for <a href="https://jacobiusmakes.github.io/parlayapi-collections/same-line/the-odds-api.json" download>The Odds API</a> and <a href="https://jacobiusmakes.github.io/parlayapi-collections/same-line/parlayapi.json" download>ParlayAPI</a> into one folder. With Node.js 18 or later, run the following in that folder.</p>
+<p><code>node compare.cjs the-odds-api.json parlayapi.json</code></p>
+<p>The command prints JSON with prices, event IDs and timestamps. It makes no requests. Keep real outputs private. A completed run can contain differences. Check <code>totals</code> and <code>rows</code> before deciding what to change.</p></details>
+</main><footer>Published by ParlayAPI. This is a first-party tool. All sample teams, books, quotes and times are fictional. Neither provider was queried for the example. <a href="https://github.com/JacobiusMakes/parlayapi-collections/tree/main/docs/same-line">Inspect the source</a>.</footer>
+<script>/* Same Line · ParlayAPI. Run with Node 18+ or use inside the offline HTML. */
+function compareBoards(left, right) {
+  'use strict';
+  const markets = ['h2h','spreads','totals'];
+  const requireThat = (ok, msg) => { if (!ok) throw new Error(msg); };
+  function label(x) {
+    requireThat(typeof x === 'string' && x.trim().length && x.length <= 180 &&
+      !/[\x00-\x1f\x7f]/.test(x),'Expected a short, nonempty team, key or event ID.');
+    return x.trim();
+  }
+  function clock(s) {
+    requireThat(typeof s === 'string' && /^\d{4}-\d\d-\d\dT(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d{1,3})?(?:Z|[+-](?:0\d|1[0-3]):[0-5]\d|[+-]14:00)$/.test(s),
+      'Use ISO dates with seconds, a time zone and at most millisecond precision.');
+    const noon = new Date(s.slice(0,10)+'T12:00:00Z');
+    requireThat(Number.isFinite(+noon) && noon.toISOString().slice(0,10) === s.slice(0,10) &&
+      Number.isFinite(Date.parse(s)), 'Invalid calendar date.');
+    return new Date(s).toISOString();
+  }
+  function inactive(x) {
+    return x.suspended===true || x.active===false || x.removed===true ||
+      (typeof x.status==='string' && /^(?:suspended|removed|closed|inactive|withdrawn)$/i.test(x.status.trim()));
+  }
+  function board(input) {
+    requireThat(Array.isArray(input) && input.length <= 100,'Expected a JSON array of up to 100 NBA events. Use the unwrapped odds response.');
+    const fixtures=new Set(), ids=new Set(), slots=new Map();
+    for (const event of input) {
+      requireThat(event && event.sport_key === 'basketball_nba', 'Choose NBA responses on both sides.');
+      const home=label(event.home_team), away=label(event.away_team), id=label(event.id);
+      const start=clock(event.commence_time);
+      const game=JSON.stringify([home,away,start]);
+      requireThat(home.toLowerCase() !== away.toLowerCase() && !fixtures.has(game) && !ids.has(id),
+        'A game, team or event ID is ambiguous. Keep a single snapshot per provider.');
+      fixtures.add(game); ids.add(id);
+      requireThat(Array.isArray(event.bookmakers),'A game is missing its bookmakers array.');
+      const books=new Set();
+      for (const b of event.bookmakers) {
+        const book=label(b?.key);
+        requireThat(!books.has(book) && Array.isArray(b.markets),'Duplicate book or missing markets array.');
+        books.add(book);
+        for (const m of b.markets) {
+          const key=label(m?.key);
+          requireThat(markets.includes(key),'Use only full-game h2h, spreads or totals. Remove all other markets.');
+          const slot=JSON.stringify([game,book,key]);
+          requireThat(slots.size<1500 && !slots.has(slot),'Duplicate market or more than 1,500 book markets.');
+          const names=key==='totals'?['Over','Under']:[home,away];
+          const quote={game,home,away,id,start,book,key,names,updated:m.last_update==null?null:clock(m.last_update),valid:false};
+          slots.set(slot,quote);
+          const xs=m.outcomes;
+          if ([event,b,m].some(inactive) || !Array.isArray(xs) || xs.length!==2 || xs.some(o=>!o || o.description!=null ||
+            !Number.isFinite(o.price) || o.price<=1 || o.price>=100 || inactive(o))) continue;
+          const pair=names.map(n=>xs.find(o=>o.name===n));
+          if (pair.some(o=>!o)) continue;
+          const [a,z]=pair;
+          if (key==='h2h' ? (a.point!=null || z.point!=null) :
+             (!Number.isFinite(a.point) || !Number.isFinite(z.point) ||
+             (key==='spreads' ? a.point!==-z.point : a.point!==z.point || a.point<=0))) continue;
+          quote.points=pair.map(o=>o.point??null);
+          quote.prices=pair.map(o=>o.price);
+          quote.valid=true;
+        }
+      }
+    }
+    return {fixtures,slots};
+  }
+  const a=board(left),b=board(right),rows=[];
+  const totals={matched:0,line:0,onlyA:0,onlyB:0,invalid:0};
+  for (const key of new Set([...a.slots.keys(),...b.slots.keys()])) {
+    const u=a.slots.get(key),v=b.slots.get(key),x=u||v;
+    const state=(u&&!u.valid)||(v&&!v.valid)?'invalid':!v?'onlyA':!u?'onlyB':
+      u.points.some((t,i)=>t!==v.points[i])?'line':'matched';
+    totals[state]++;
+    rows.push({state,start:x.start,home:x.home,away:x.away,book:x.book,market:x.key,names:x.names,
+      fixtureMatched:a.fixtures.has(x.game)&&b.fixtures.has(x.game),
+      left:u||null,right:v||null});
+  }
+  return {fixtures:[a.fixtures.size,b.fixtures.size],common:[...a.fixtures].filter(k=>b.fixtures.has(k)).length,totals,rows};
+}
+const $=id=>document.getElementById(id);
+const demo=[[{"id":"fixture-a1","sport_key":"basketball_nba","home_team":"Austin Rush","away_team":"Seattle Tide","commence_time":"2026-11-12T01:00:00Z","bookmakers":[{"key":"north_demo","markets":[{"key":"h2h","last_update":"2026-11-12T00:42:19Z","outcomes":[{"name":"Austin Rush","price":1.59},{"name":"Seattle Tide","price":2.45}]},{"key":"spreads","last_update":"2026-11-12T00:42:19Z","outcomes":[{"name":"Austin Rush","price":1.91,"point":-4.5},{"name":"Seattle Tide","price":1.91,"point":4.5}]},{"key":"totals","last_update":"2026-11-12T00:42:19Z","outcomes":[{"name":"Over","price":1.93,"point":219.5},{"name":"Under","price":1.89,"point":219.5}]}]},{"key":"court_demo","markets":[{"key":"h2h","last_update":"2026-11-12T00:42:19Z","outcomes":[{"name":"Austin Rush","price":1.58},{"name":"Seattle Tide","price":2.5}]}]}]}],[{"id":"fixture-b9","sport_key":"basketball_nba","home_team":"Austin Rush","away_team":"Seattle Tide","commence_time":"2026-11-12T01:00:00Z","bookmakers":[{"key":"north_demo","markets":[{"key":"h2h","last_update":"2026-11-12T00:42:31Z","outcomes":[{"name":"Seattle Tide","price":2.4},{"name":"Austin Rush","price":1.61}]},{"key":"spreads","last_update":"2026-11-12T00:42:31Z","outcomes":[{"name":"Seattle Tide","price":1.91,"point":5.5},{"name":"Austin Rush","price":1.91,"point":-5.5}]},{"key":"totals","last_update":"2026-11-12T00:42:31Z","outcomes":[{"name":"Under","price":1.89,"point":219.5},{"name":"Over","price":1.93,"point":219.5}]}]},{"key":"lake_demo","markets":[{"key":"h2h","last_update":"2026-11-12T00:42:31Z","outcomes":[{"name":"Seattle Tide","price":2.5},{"name":"Austin Rush","price":1.58}]}]}]}]];
+const states={matched:'Same line',line:'Different lines',onlyA:'Only The Odds API',onlyB:'Only ParlayAPI',invalid:'Needs review'};
+const names={h2h:'Moneyline',spreads:'Spread',totals:'Total'};
+function el(t,text,cls){
+  const e=document.createElement(t);
+  e.textContent=text;
+  if(cls)e.className=cls;
+  return e;
+}
+function cell(q,provider){
+  const c=el('div','');
+  c.append(el('small',provider));
+  if(!q){ c.append(el('b','No row here'));return c; }
+  if(!q.valid)c.append(el('b','Check pair or price'));
+  else q.names.forEach((who,i)=>{
+    const p=q.points[i];
+    const line=p===null?'':' '+(p>0 && q.key==='spreads'?'+':'')+p;
+    c.append(el('b',who+line+'  @ '+q.prices[i]));
+  });
+  c.append(el('span',q.updated?'Market '+q.updated.replace('T',' ').replace('.000Z',' UTC'):'Market time unknown'),el('span','Event '+q.id));
+  return c;
+}
+let current=null,limit=30,epoch=0;
+function show(){
+  if(!current)return;
+  const view=$('filter').value;
+  const rows=current.rows.filter(r=>view==='all'||view===r.state);
+  $('rows').replaceChildren();
+  for(const r of rows.slice(0,limit)){
+    const row=el('div','','result');
+    const label=el('div','');
+    label.append(el('em',states[r.state],r.state),el('b',r.book+' · '+names[r.market]),
+      el('span',r.away+' at '+r.home),el('span',r.start.replace('T',' ').replace('.000Z',' UTC')));
+    if(!r.fixtureMatched)label.append(el('b','No exact fixture match'));
+    row.append(label,cell(r.left,'The Odds API'),cell(r.right,'ParlayAPI'));
+    $('rows').append(row);
+  }
+  if(!rows.length)$('rows').append(el('p',current.rows.length?'No rows in this filter.':'No market rows to compare. No conclusion about coverage.'));
+  $('more').hidden=rows.length<=limit;
+}
+function render(pair,example){
+  current=compareBoards(...pair);
+  const {totals:t,fixtures:f,common}=current;
+  $('mode').textContent=example?'Fictional comparison':'Your local comparison';
+  $('note').textContent='Games in each file, The Odds API '+f[0]+' and ParlayAPI '+f[1]+'. Exact fixture matches '+common+'. Each row counts one game, book and market. Check the clocks separately.';
+  const metrics=document.querySelector('.kpi');metrics.replaceChildren();
+  for(const [value,text] of [[t.matched,'Same line'],[t.line,'Different lines'],[t.onlyA+t.onlyB,'One file only'],[t.invalid,'Needs review']]){
+    const d=el('div','');d.append(el('b',value),el('span',text));metrics.append(d);
+  }
+  limit=30;$('filter').value='all';show();$('compare').hidden=false;
+}
+function clearResult(){
+  epoch++;current=null;$('check').disabled=false;
+  $('compare').hidden=true;$('rows').replaceChildren();$('note').textContent='';
+  document.querySelector('.kpi').replaceChildren();
+}
+function reset(){
+  clearResult();$('left').value='';$('right').value='';$('status').textContent='';render(demo,true);
+}
+for (const btn of document.querySelectorAll('[data-margin]')){
+  btn.addEventListener('click',()=>{
+    document.querySelectorAll('[data-margin]').forEach(x=>x.setAttribute('aria-pressed',String(btn===x)));
+    const n=Number(btn.dataset.margin);
+    $('home').textContent=String(100+n);
+    $('answer').textContent=n===4?'Austin wins by four. Neither spread covers.':n===5?'Austin covers −4.5 and misses −5.5. The same price buys two different outcomes.':'Austin wins by six. Both spreads cover.';
+  });
+}
+$('open').onclick=()=>{$('files').open=true;};
+if(location.protocol==='file:')$('save').hidden=true;
+$('reset').onclick=reset;
+for(const id of ['left','right'])$(id).onchange=()=>{
+  clearResult();
+  $('status').textContent='Choose both responses and press Compare files.';
+};
+$('check').onclick=async()=>{
+  clearResult();
+  const seq=epoch;
+  const files=[$('left').files[0],$('right').files[0]];
+  if(files.some(f=>!f||f.size>2097152)){ $('status').textContent='Select two JSON files up to 2 MiB each.';return; }
+  $('check').disabled=true;$('status').textContent='Reading two local files…';
+  let values;
+  try{values=(await Promise.all(files.map(f=>f.text()))).map(s=>JSON.parse(s));}
+  catch{
+    if(seq===epoch){$('status').textContent='Could not read valid JSON in both files.';$('check').disabled=false;}
+    return;
+  }
+  if(seq!==epoch)return;
+  $('check').disabled=false;
+  try{render(values,false);$('status').textContent='Local check complete. See the rows below.'}
+  catch(e){clearResult();$('status').textContent=e.message;}
+};
+$('filter').onchange=()=>{limit=30;show()};
+$('more').onclick=()=>{limit+=30;show()};
+reset();
+</script>
+</html>
