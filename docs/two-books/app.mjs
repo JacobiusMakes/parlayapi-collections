@@ -17,6 +17,27 @@ if(via.length===1 && campaigns.has(via[0])) {
   ['source','medium','campaign','content'].forEach((key,i)=>signup.searchParams.set('utm_'+key,params[i]));
   el('signup').href=signup;
 }
+// Keep the incoming campaign. Only the position of the signup link changes.
+const pairedURL=new URL(el('signup').href);
+pairedURL.searchParams.set('utm_content','pair_'+pairedURL.searchParams.get('utm_content'));
+
+let savedSample=null;
+function clearSample() {
+  savedSample=null;
+  el('save').hidden=true;
+  el('games').replaceChildren();
+}
+el('save').onclick=()=>{
+  if(!savedSample) return;
+  const file=new Blob([JSON.stringify(savedSample,null,2)],{type:'application/json'});
+  const url=URL.createObjectURL(file);
+  const download=document.createElement('a');
+  download.href=url;
+  download.download='board.json';
+  download.click();
+  setTimeout(()=>URL.revokeObjectURL(url),10000);
+};
+
 const link=el('share');
 if(navigator.clipboard?.writeText) {
   link.textContent='Copy link for a teammate';
@@ -40,7 +61,9 @@ function add(parent,tag,content) {
 function render(board, time) {
   const {rows,complete}=inspect(board);
   const list=document.createDocumentFragment();
-  for(const row of rows){
+  // Keep every incomplete game visible. The download preserves response order.
+  const ordered=time && complete ? [...rows].sort((a,b)=>Number(b.complete)-Number(a.complete)) : rows;
+  for(const row of ordered){
     const item=add(list,'article','');
     if(row.complete) item.className='ok';
     add(item,'h3',row.away+' at '+row.home);
@@ -51,6 +74,11 @@ function render(board, time) {
       add(box,'strong',q.state==='Pair'?price(q.away)+' / '+price(q.home):q.state);
       if(q.updated) add(box,'small',q.updated.replace('T',' ').replace('.000Z','Z').replace('Z',' UTC'));
     });
+    if(time && row===ordered[0] && row.complete) {
+      const prompt=el('continue').content.cloneNode(true);
+      prompt.querySelector('a').href=pairedURL.href;
+      list.append(prompt);
+    }
   }
   el('games').replaceChildren(list);
   el('mode').textContent=time?'Public NBA sample':'Fictional example';
@@ -59,7 +87,9 @@ function render(board, time) {
     : 'The sample returned zero games. No comparison possible.';
   el('receipt').textContent=(time?'Read at '+time+' · ':'')+(rows.length?'Away / home · American odds · Market update times':'');
   el('reset').hidden=!time;
-  el('jump').hidden=!time;
+  if(time && complete) el('receipt').textContent+=' · Paired games first';
+  savedSample=time ? board : null;
+  el('save').hidden=!savedSample;
   el('output').hidden=false;
 }
 
@@ -75,16 +105,16 @@ el('check').onclick=async()=>{
   active=request;
   el('check').disabled=true;
   el('reset').hidden=false;
-  el('jump').hidden=true;
+  clearSample();
   el('mode').textContent='NBA sample';
   el('summary').textContent='Checking both books…';
   el('receipt').textContent='';
-  el('games').replaceChildren();
   const timer=setTimeout(()=>request.abort(),15000);
   try {
     const res=await fetch(endpoint,{credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer',signal:request.signal});
-    if(!res.ok) throw Error('HTTP '+res.status);
+    if(res.status!==200) throw Error('HTTP '+res.status);
     const board=await res.json();
+    if(board?.demo!==true || request.signal.aborted) throw Error('Unexpected sample');
     if(active===request) render(board,new Date().toISOString());
   } catch(err) {
     if(active!==request) return;

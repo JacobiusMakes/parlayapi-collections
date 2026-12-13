@@ -8,8 +8,8 @@
 <meta name="description" content="Check up to five NBA games in one public request. Compare team prices, see both market clocks and catch missing books before you import the feed.">
 <link rel="canonical" href="https://jacobiusmakes.github.io/parlayapi-collections/two-books/">
 <link rel="stylesheet" href="../console.css">
-<link rel="stylesheet" href="court.css">
-<script type="module" src="./app.mjs"></script>
+<link rel="stylesheet" href="court.css?v=pair1">
+<script type="module" src="./app.mjs?v=pair1"></script>
 </head>
 <body>
 <header><a class="brand" href="../">ParlayAPI</a><a href="../postgres-books/">Run the SQL check ↗</a></header>
@@ -28,19 +28,26 @@
 <div class="lines"><span id="mode" class="label"></span><button class="plain" id="reset">Show fictional example</button></div>
 <h2 id="summary" role="status"></h2>
 <p id="receipt"></p>
-<a id="jump" hidden href="#project">Check your own fixture with a project key ↓</a>
+<button class="plain" id="save" type="button" hidden>Save this sample as board.json</button>
+<template id="continue">
+  <aside class="handoff">
+    <div><h3>Build your own NBA feed</h3>
+    <p>Start with NBA moneylines in the request builder. Choose the books and games to check in your code. Availability varies by game.</p></div>
+    <a class="jump" id="paired-signup">Get a free API key ↗</a>
+  </aside>
+</template>
 <div id="games"></div>
 </section>
 <section id="project" class="nextstep">
 <div><h2>Need a specific game?</h2>
-<p>Get a project key to test your fixture and required books. Check <a href="https://parlay-api.com/pricing">plan limits</a> and <a href="https://parlay-api.com/getting-started">the first request</a> before running a metered call.</p></div>
-<a id="signup" class="jump" href="https://parlay-api.com/signup?utm_source=github&amp;utm_medium=api_client&amp;utm_campaign=two_book_sample&amp;utm_content=collections">Create a ParlayAPI account ↗</a>
+<p>Start with NBA moneylines, then match your event and check for the books you need. Check <a href="https://parlay-api.com/pricing">plan limits</a> and <a href="https://parlay-api.com/getting-started">the first request</a> before running a metered call.</p></div>
+<a id="signup" class="jump" href="https://parlay-api.com/signup?next=%2Fplayground%3Fsport%3Dbasketball_nba%26markets%3Dh2h%23project&amp;utm_source=github&amp;utm_medium=api_client&amp;utm_campaign=two_book_sample&amp;utm_content=collections">Get a free API key ↗</a>
 </section>
 <details open><summary>What qualifies as a pair?</summary>
 <p>For each event ID, each book needs one <code>h2h</code> market with both named teams, two integer American prices and a market timestamp with a time zone. Prices appear in away / home order. The two quotes can be from different times. Browser receipt time and market update time measure different things.</p>
 <p>“Book absent” means its key was missing for that game in this response. Unknown or incomplete rows stay in view. One sample cannot establish league coverage, freshness or the availability of a price for betting.</p></details>
 <details><summary>Check the same response in Node.js</summary>
-<p>Download <a href="./check.mjs" download>check.mjs</a> into an empty folder and save your NBA response there as <code>board.json</code>. Run this command from that folder with Node 20 or later. It reads your local file.</p>
+<p>Download <a href="./check.mjs" download>check.mjs</a> into an empty folder and place the downloaded <code>board.json</code> beside it. Run this command from that folder with Node 20 or later. It reads your local file.</p>
 <pre><code>node --input-type=module -e '
 import {readFileSync} from "node:fs"
 import {inspect} from "./check.mjs"

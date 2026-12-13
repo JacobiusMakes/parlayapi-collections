@@ -42,3 +42,15 @@ strong {font-size:1rem}
 #output {margin-top:1rem}
 }
 #copied,#receipt {overflow-wrap:anywhere}
+
+.handoff {display:flex;align-items:center;gap:1.25rem;padding:1.15rem 1.35rem;margin:.85rem 0;background:#123536;color:#fff;border-radius:10px}
+.handoff p {margin:0;color:#d5ece7;font-size:.94rem}
+.handoff h3 {margin-bottom:.22rem}
+.handoff .jump {color:#122f32;background:#d1fa7d;border-radius:7px;padding:.82rem 1rem}
+.handoff .jump:hover {background:#edffc7}
+.handoff .jump:focus-visible {outline-color:#fff}
+#save {padding:.35rem 0}
+#save[hidden] {display:none}
+@media(max-width:680px) {
+  .handoff {flex-direction:column;align-items:stretch;gap:.8rem;padding:1rem}
+}
