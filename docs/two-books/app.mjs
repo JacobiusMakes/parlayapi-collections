@@ -1,7 +1,10 @@
-import {inspect, example, endpoint, comparePair} from './check.mjs?v=pair2';
+import {inspect, example, endpoint, comparePair, compareClocks} from './check.mjs?v=clocks3';
 
 const el=id=>document.getElementById(id);
 const campaigns=new Map([
+  ['instagram',['instagram','organic_social','odds_watch','nba_check']],
+  ['threads',['threads','organic_social','odds_watch','nba_check']],
+  ['x',['x','organic_social','odds_watch','nba_check']],
   ['betsmart',['betsmart','directory','two_book_betsmart','nba_check']],
   ['toolsforbettors',['toolsforbettors','directory','two_book_tfb','nba_check']],
   ['r',['r_tutorial','referral','two_book_r','point_in_time']],
@@ -90,7 +93,7 @@ function render(board, time) {
       delta.className='delta';
       const points=pair.gapPoints > 0 && pair.gapPoints < 0.01 ? '<0.01' : pair.gapPoints.toFixed(2);
       add(delta,'span',points+' pp gap');
-      add(delta,'span',pair.clockGapMs ? 'Updates '+pair.clockGapMs/1000+' s apart' : 'Matching update times');
+      add(delta,'span',compareClocks(row));
       add(delta,'a','How it works').href='#no-vig';
     }
     if(time && row===ordered[0] && row.complete) {
@@ -104,7 +107,7 @@ function render(board, time) {
   el('summary').textContent=rows.length
     ? 'Both prices and clocks at both books in '+complete+' of '+rows.length+(rows.length===1?' game.':' games.')
     : 'The sample returned zero games. No comparison possible.';
-  el('receipt').textContent=(time?'Read at '+time+' · ':'')+(rows.length?'Away / home · American odds · Market update times':'');
+  el('receipt').textContent=(time?'Read at '+time+' · ':'')+(rows.length?'Away / home · American odds · One market timestamp per book':'');
   el('reset').hidden=!time;
   if(time && complete) el('receipt').textContent+=' · Paired games first';
   savedSample=time ? board : null;

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {example,inspect,comparePair} from '../docs/two-books/check.mjs';
+import {example,inspect,comparePair,compareClocks} from '../docs/two-books/check.mjs';
 test('book order, outcome order, timestamps and absent books',()=>{
   const b=structuredClone(example);
   b.events[0].bookmakers.reverse();
@@ -83,4 +83,32 @@ test('do not compute a gap with a missing side or a third outcome',()=>{
   assert.equal(comparePair(inspect(board).rows[0]),null);
   sides.length=1;
   assert.equal(comparePair(inspect(board).rows[0]),null);
+});
+
+test('the labels refer to two books even if bookmaker order is reversed', () => {
+  const board = structuredClone(example);
+  board.events[0].bookmakers.reverse();
+  const {rows} = inspect(board);
+  assert.equal(compareClocks(rows[0]), 'DraftKings market timestamp is 5 s earlier than the one from FanDuel.');
+  assert.equal(compareClocks(rows[1]), null);
+});
+
+test('the earlier book can change, with minutes and seconds labelled explicitly', () => {
+  const board = structuredClone(example);
+  const [dk, fd] = board.events[0].bookmakers;
+  dk.markets[0].last_update = '2026-01-10T20:40:42Z';
+  fd.markets[0].last_update = '2026-01-10T19:58:57Z';
+  assert.equal(compareClocks(inspect(board).rows[0]), 'FanDuel market timestamp is 41 min 45 s earlier than the one from DraftKings.');
+  fd.markets[0].last_update = '2026-01-10T18:40:42Z';
+  assert.match(compareClocks(inspect(board).rows[0]), /2 h earlier/);
+});
+
+test('compare exact instants across dates, offset zones and matching clocks', () => {
+  const board = structuredClone(example);
+  const [dk, fd] = board.events[0].bookmakers;
+  dk.markets[0].last_update = '2026-01-10T23:59:59.990Z';
+  fd.markets[0].last_update = '2026-01-11T01:00:00+01:00';
+  assert.match(compareClocks(inspect(board).rows[0]), /0.01 s earlier/);
+  dk.markets[0].last_update = '2026-01-11T00:00:00Z';
+  assert.equal(compareClocks(inspect(board).rows[0]), 'Both books report the same market timestamp.');
 });
