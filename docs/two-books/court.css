@@ -19,7 +19,7 @@ article {border:1px solid #c5d1c9;border-left:5px solid #a55224;border-radius:8p
 article.ok {border-left-color:#167158}
 h3 {margin:0 0 .5rem;font-size:1.14rem}
 .split {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.9rem}
-.split div:last-child {border-left:1px solid #ced9d4;padding-left:.95rem}
+.split > div:last-child {border-left:1px solid #ced9d4;padding-left:.95rem}
 strong,small {display:block}
 strong {font-size:1.14rem;font-variant-numeric:tabular-nums}
 .ok strong {color:#075a4a}
@@ -37,7 +37,7 @@ pre {overflow:auto;background:#e5efea;padding:.7rem}
 .intro {font-size:1.03rem;margin:.65rem 0 0}
 article {padding:.8rem}
 .split {gap:.45rem}
-.split div:last-child {padding-left:.6rem}
+.split > div:last-child {padding-left:.6rem}
 strong {font-size:1rem}
 #output {margin-top:1rem}
 }
@@ -53,4 +53,25 @@ strong {font-size:1rem}
 #save[hidden] {display:none}
 @media(max-width:680px) {
   .handoff {flex-direction:column;align-items:stretch;gap:.8rem;padding:1rem}
+}
+
+.split small span {display:inline-block}
+.split small span:first-child {margin-right:.28rem}
+@media(max-width:520px) {
+  .split small span {display:block}
+  header {padding:12px 0}
+  main {padding-top:18px}
+  .lead {gap:.7rem}
+  .intro {margin:.5rem 0 0;line-height:1.4}
+}
+.estimate {font-size:.84rem;color:#435c5c;margin-top:.7rem}
+.estimate b {display:block;font-size:1.55rem;line-height:1.18;letter-spacing:-.025em;color:#123536;font-variant-numeric:tabular-nums}
+.delta {display:flex;align-items:center;flex-wrap:wrap;gap:.3rem 1rem;border-top:1px solid #d9e6df;margin-top:.9rem;padding-top:.65rem;font-size:.9rem;font-variant-numeric:tabular-nums}
+.delta span:first-child {font-weight:750;color:#075a4a}
+.delta a {margin-left:auto}
+#no-vig {scroll-margin-top:1.25rem;max-width:72ch;margin:1.75rem 0}
+#no-vig p {margin:.6rem 0}
+@media(max-width:520px) {
+  .delta {gap:.25rem .7rem}
+  .delta a {margin-left:0}
 }

@@ -1,4 +1,4 @@
-import {inspect, example, endpoint} from './check.mjs';
+import {inspect, example, endpoint, comparePair} from './check.mjs?v=pair2';
 
 const el=id=>document.getElementById(id);
 const campaigns=new Map([
@@ -69,11 +69,30 @@ function render(board, time) {
     add(item,'h3',row.away+' at '+row.home);
     const split=add(item,'div','');
     split.className='split';
+    const pair = comparePair(row);
     row.quotes.forEach((q,i)=>{
       const box=add(split,'div',i?'FanDuel':'DraftKings');
       add(box,'strong',q.state==='Pair'?price(q.away)+' / '+price(q.home):q.state);
-      if(q.updated) add(box,'small',q.updated.replace('T',' ').replace('.000Z','Z').replace('Z',' UTC'));
+      if(q.updated) {
+        const stamp=add(box,'small','');
+        const [day,utc]=q.updated.split('T');
+        add(stamp,'span',day+' ');
+        add(stamp,'span',utc.replace('.000Z','Z').replace('Z',' UTC'));
+      }
+      if(pair) {
+        const estimate = add(box,'div','Home · no-vig');
+        estimate.className='estimate';
+        add(estimate,'b',(100 * pair.homeShares[i]).toFixed(2)+'%');
+      }
     });
+    if(pair) {
+      const delta=add(item,'div','');
+      delta.className='delta';
+      const points=pair.gapPoints > 0 && pair.gapPoints < 0.01 ? '<0.01' : pair.gapPoints.toFixed(2);
+      add(delta,'span',points+' pp gap');
+      add(delta,'span',pair.clockGapMs ? 'Updates '+pair.clockGapMs/1000+' s apart' : 'Matching update times');
+      add(delta,'a','How it works').href='#no-vig';
+    }
     if(time && row===ordered[0] && row.complete) {
       const prompt=el('continue').content.cloneNode(true);
       prompt.querySelector('a').href=pairedURL.href;

@@ -46,6 +46,25 @@ export function inspect(board) {
   return {rows,complete:rows.filter(r=>r.complete).length};
 }
 
+// Only compare complete rows produced by inspect(). Normalize within each book.
+function implied(price) {
+  return price < 0 ? -price / (100 - price) : 100 / (100 + price);
+}
+
+export function comparePair(row) {
+  if (!row.complete) return null;
+  const homeShares = row.quotes.map(({away, home}) => {
+    const raw = implied(home);
+    return raw / (raw + implied(away));
+  });
+  const [first, second] = row.quotes.map(q => Date.parse(q.updated));
+  return {
+    homeShares,
+    gapPoints: 100 * Math.abs(homeShares[0] - homeShares[1]),
+    clockGapMs: Math.abs(first - second)
+  };
+}
+
 export const example={
   sport_key:sport, events_returned:2, events:[
     {sport_key:sport,id:'fictional-1',away_team:'Bay Comets',home_team:'Lake Owls',

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {example,inspect} from '../docs/two-books/check.mjs';
+import {example,inspect,comparePair} from '../docs/two-books/check.mjs';
 test('book order, outcome order, timestamps and absent books',()=>{
   const b=structuredClone(example);
   b.events[0].bookmakers.reverse();
@@ -38,3 +38,49 @@ for(const [name,change] of Object.entries({
     assert.equal(report.rows.length,2);
   });
 }
+
+test('normalize the home share separately at each book, then compare',()=>{
+  const [game,missing] = inspect(example).rows;
+  const pair=comparePair(game);
+  assert.equal(comparePair(missing),null);
+  assert.equal(pair.clockGapMs,5000);
+  assert.deepEqual(pair.homeShares.map(v=>(v*100).toFixed(2)),['57.11','57.98']);
+  assert.equal(pair.gapPoints.toFixed(2),'0.87');
+  assert.ok(Math.abs(pair.homeShares[0]-261/457)<1e-12);
+  assert.ok(Math.abs(pair.homeShares[1]-69/119)<1e-12);
+});
+test('compare instants with offsets and fractional seconds, ignoring book clocks',()=>{
+  const board=structuredClone(example);
+  const [a,b]=board.events[0].bookmakers;
+  a.last_update=b.last_update='2026-01-10T19:02:12Z';
+  b.markets[0].last_update='2026-01-10T14:02:10.990-05:00';
+  assert.equal(comparePair(inspect(board).rows[0]).clockGapMs,10);
+  b.markets[0].last_update='2026-01-10T14:02:11-05:00';
+  assert.equal(comparePair(inspect(board).rows[0]).clockGapMs,0);
+});
+test('book and outcome order, equal payouts, underdog at home',()=>{
+  const board=structuredClone(example);
+  const [a,b]=board.events[0].bookmakers;
+  for(const book of [a,b]) {
+    const [home,away]=book.markets[0].outcomes;
+    home.price=book===a?100:-100;
+    away.price=-100;
+  }
+  const calc=()=>comparePair(inspect(board).rows[0]);
+  assert.equal(calc().gapPoints,0);
+  assert.deepEqual(calc().homeShares,[.5,.5]);
+  a.markets[0].outcomes[0].price=200;
+  a.markets[0].outcomes[1].price=-200;
+  a.markets[0].outcomes.reverse();
+  board.events[0].bookmakers.reverse();
+  assert.ok(Math.abs(calc().homeShares[0]-1/3)<1e-12);
+  assert.ok(Math.abs(calc().gapPoints-100/6)<1e-12);
+});
+test('do not compute a gap with a missing side or a third outcome',()=>{
+  const board=structuredClone(example);
+  const sides=board.events[0].bookmakers[0].markets[0].outcomes;
+  sides.push({name:'Draw',price:300});
+  assert.equal(comparePair(inspect(board).rows[0]),null);
+  sides.length=1;
+  assert.equal(comparePair(inspect(board).rows[0]),null);
+});
