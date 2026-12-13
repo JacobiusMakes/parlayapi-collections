@@ -1,0 +1,9 @@
+[
+  {"second":0,"kind":"seed","complete":true,"rows":[{"event_id":"game-7","bookmaker":"North","home_team":"Mesa","away_team":"Harbor","home_ml":115}]},
+  {"second":8,"kind":"heartbeat"},
+  {"second":9,"kind":"update","rows":[{"event_id":"game-7","bookmaker":"North","home_team":"Mesa","away_team":"Harbor","home_ml":-105}]},
+  {"second":10,"kind":"update","rows":[{"event_id":"game-7","bookmaker":"North","home_team":"Mesa","away_team":"Harbor","home_ml":-105,"action":"remove","available":false}]},
+  {"second":11,"kind":"disconnect"},
+  {"second":13,"kind":"seed","complete":false,"rows":[{"event_id":"game-7","bookmaker":"North","home_team":"Mesa","away_team":"Harbor","home_ml":-120}]},
+  {"second":14,"kind":"seed","complete":true,"rows":[{"event_id":"game-7","bookmaker":"North","home_team":"Mesa","away_team":"Harbor","home_ml":-110}]}
+]
