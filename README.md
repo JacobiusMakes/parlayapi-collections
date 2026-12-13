@@ -8,7 +8,7 @@ Explore sports odds, inspect a player prop or rehearse a request against fiction
 
 [Run the NBA preview in your browser](https://jacobiusmakes.github.io/parlayapi-collections/). Select a sport, execute the GET and inspect both team prices from one bookmaker. You can also look up archive rows by sport and source.
 
-[Compare DraftKings and FanDuel in one NBA request](https://jacobiusmakes.github.io/parlayapi-collections/two-books/). Check both team prices and update times. Missing books stay visible. Download the same check to inspect a saved response in Node.js.
+[Compare DraftKings and FanDuel in one NBA request](https://jacobiusmakes.github.io/parlayapi-collections/two-books/). See the home team’s no-vig probability at each book and how far apart the market updates were. [Work through the 0.87 percentage point gap](https://jacobiusmakes.github.io/parlayapi-collections/two-books/#no-vig) in a fictional game. Missing books stay visible. Download the checker to inspect a saved response in Node.js.
 
 [Check FanDuel in one NBA response](https://jacobiusmakes.github.io/parlayapi-collections/fanduel-nba/). Compare both team prices from one market, then download the result and inspect it in Python. The worked example includes a missing book and a one-sided market. To run the same check in Postman, import the [FanDuel sample collection](https://jacobiusmakes.github.io/parlayapi-collections/fanduel-nba/fanduel.postman_collection.json).
 
