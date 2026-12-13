@@ -5,11 +5,11 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <title>Do DraftKings and FanDuel both price this NBA game? | ParlayAPI</title>
-<meta name="description" content="Compare NBA moneylines and no-vig home probabilities at DraftKings and FanDuel. See how far apart the market updates were. Check up to five games without a key.">
+<meta name="description" content="Compare NBA moneylines and no-vig home probabilities at DraftKings and FanDuel. See which book reported the earlier market timestamp. Check up to five games without a key.">
 <link rel="canonical" href="https://jacobiusmakes.github.io/parlayapi-collections/two-books/">
 <link rel="stylesheet" href="../console.css">
 <link rel="stylesheet" href="court.css?v=pair2">
-<script type="module" src="./app.mjs?v=pair2"></script>
+<script type="module" src="./app.mjs?v=clocks3"></script>
 </head>
 <body>
 <header><a class="brand" href="../">ParlayAPI</a><a href="../postgres-books/">Run the SQL check ↗</a></header>
@@ -17,7 +17,7 @@
 <div class="lead"><div>
 <p class="label">NBA &nbsp; / &nbsp; MONEYLINE</p>
 <h1>Same game.<br>Both books?</h1>
-<p class="intro">How far apart are DraftKings and FanDuel on the home team? Compare no-vig estimates from both NBA moneylines and see the gap between updates.</p>
+<p class="intro">How far apart are DraftKings and FanDuel on the home team? Compare the no-vig estimates and see which book’s moneyline was timestamped earlier.</p>
 </div><div class="play">
 <button disabled id="check">Check the NBA sample →</button>
 <p>One public request. Up to five games. No key or account required.</p>
@@ -48,7 +48,7 @@
 <h2 id="method-title">Why does −145 become 57.11%?</h2>
 <p>At −145, the Lake Owls’ implied probability is 145 ÷ 245, or 59.18%. At +125, the Bay Comets’ is 100 ÷ 225, or 44.44%. Their unrounded values add up to about 103.63%.</p>
 <p>Divide the Owls’ share by that total using the unrounded values. This proportional no-vig estimate is <b>57.11%</b>. At the second book, −150 and +130 give <b>57.98%</b>. The gap is 0.87 percentage points (pp).</p>
-<p>The two market updates were five seconds apart. That difference measures the gap between reported market timestamps. Feed delay and the exact moment a price changed remain unknown.</p>
+<p>DraftKings reported 19:02:11 UTC and FanDuel reported 19:02:16 UTC. The DraftKings timestamp was five seconds earlier. Both come from the same response. Measuring how often one book updates requires repeated observations. Feed delay and the exact moment a price changed remain unknown.</p>
 <p>Using a prediction market as a reference? Match the game, team, overtime rules and observation time first. This calculation assumes a two-way market and proportional margin removal. It gives an estimate, with no guarantee of the outcome.</p>
 </section>
 <details open><summary>What qualifies as a pair?</summary>

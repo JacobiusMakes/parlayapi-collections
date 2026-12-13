@@ -65,6 +65,24 @@ export function comparePair(row) {
   };
 }
 
+// Compare two market timestamps in one response. Never infer a refresh rate.
+export function compareClocks(row) {
+  if (!row.complete) return null;
+  const [dk, fd] = row.quotes.map(q => Date.parse(q.updated));
+  if (!Number.isFinite(dk) || !Number.isFinite(fd)) return null;
+  if (dk === fd) return 'Both books report the same market timestamp.';
+  const [first, second] = dk < fd ? ['DraftKings', 'FanDuel'] : ['FanDuel', 'DraftKings'];
+  const ms = Math.abs(dk - fd);
+  const hours = Math.floor(ms / 3600000);
+  const minutes = Math.floor(ms / 60000) % 60;
+  const seconds = (ms % 60000) / 1000;
+  const units = [];
+  if (hours) units.push(hours + ' h');
+  if (minutes) units.push(minutes + ' min');
+  if (seconds) units.push(seconds + ' s');
+  return first + ' market timestamp is ' + units.join(' ') + ' earlier than the one from ' + second + '.';
+}
+
 export const example={
   sport_key:sport, events_returned:2, events:[
     {sport_key:sport,id:'fictional-1',away_team:'Bay Comets',home_team:'Lake Owls',
