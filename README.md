@@ -10,6 +10,10 @@ Explore sports odds, inspect a player prop or rehearse a request against fiction
 
 [Check the game a PostgreSQL import can drop](https://jacobiusmakes.github.io/parlayapi-collections/postgres-books/). Run three fictional fixtures against two required books. The SQL keeps a row for each missing book.
 
+## Planning an integration for a client?
+
+[Run the agency trial and print a one-page brief](https://jacobiusmakes.github.io/parlayapi-collections/agency-trial/). Try a client dashboard, an exhausted budget and a missing source without credentials. The [runnable example](docs/agency-trial/trial.mjs) uses only fictional data. Review [section 4 of the API terms](https://parlay-api.com/terms) before using any real data on a client’s behalf.
+
 ## Did the sportsbook quote the whole slip?
 
 Two legs at +100 each give an independent baseline of **4.00 decimal (+300)**. To reproduce it, choose **Import** in Postman, paste the [one-request calculator collection URL](https://raw.githubusercontent.com/JacobiusMakes/parlayapi-collections/main/postman/sgp-baseline.postman_collection.json), and send the request. It uses two fictional leg prices and requires no key. The tests compare the returned decimal price and implied percentage with the product of the inputs.

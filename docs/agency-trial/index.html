@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sports odds API integration checklist for agencies | ParlayAPI</title>
+<meta name="description" content="Scope an odds feed for a client. Rehearse a missing bookmaker, run a private budget check and print a one-page brief before using real data.">
+<link rel="canonical" href="https://jacobiusmakes.github.io/parlayapi-collections/agency-trial/">
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light;--navy:#10243c;--blue:#144989;--border:#cbd4dd;--muted:#45586c;--accent:#fcbd55}
+body{margin:0;background:#f8f8f4;color:var(--navy);font:16px/1.48 system-ui,sans-serif}
+main{margin:auto;max-width:1024px;padding:0 clamp(15px,5vw,48px) 40px}
+nav,.run,.links,.heading{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+nav{border-bottom:2px solid var(--navy);padding:18px 0}
+a{color:var(--blue);text-underline-offset:3px}
+nav a:first-child{font-weight:850;font-size:21px;letter-spacing:-.05em;text-decoration:none;color:inherit}
+h1,h2,h3,p,ol,ul{margin:0}
+h1{text-wrap:balance;margin:14px 0;font-size:clamp(2.2rem,5.9vw,4.5rem);line-height:1.04;letter-spacing:-.058em;max-width:790px}
+h2{font-size:1.53rem;line-height:1.14;letter-spacing:-.04em}
+h3{font-size:1.08rem;line-height:1.28}
+p{margin:9px 0}
+.k{font:700 .81rem/1.4 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.065em}
+header{margin:29px 0 24px}
+header p:last-child{font-size:1.14rem;max-width:730px;color:var(--muted)}
+button,select,.primary{font:inherit;border-radius:6px;padding:11px 14px;cursor:pointer;font-weight:700}
+button,.primary{background:var(--blue);color:white;text-decoration:none;border:0}
+:focus-visible{outline:3px solid #307ddf;outline-offset:3px}
+.sim{background:var(--navy);border-radius:14px;color:white;padding:clamp(16px,3vw,29px)}
+.sim .k{color:var(--accent)}
+.sim a{color:white}
+select{width:100%;max-width:100%;font-size:1rem;background:white;color:var(--navy);border:1px solid white;margin-top:5px}
+label{max-width:100%;font-size:.9rem}
+.run{align-items:flex-end}
+.stats{display:flex;gap:26px}
+.stats span{font-size:.86rem;color:#c2d2e4}
+.stats b{display:block;color:white;font-size:1.8rem;font-variant-numeric:tabular-nums;line-height:1.25}
+#reason{margin:19px 0 14px;padding:13px 15px;color:#152432;background:#ffdfab;border-radius:7px;font-weight:650}
+#reason.pass{background:#c7efdc}
+details{font-size:.92rem}
+summary{cursor:pointer;text-decoration:underline;text-underline-offset:4px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere}
+.foot{font-size:.9rem;color:var(--muted)}
+.columns{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin:25px 0}
+section{min-width:0}
+ul,ol{padding-left:1.25rem}
+li{margin:9px 0}
+.check{padding-left:0;list-style:none}
+.check li{padding-left:23px;position:relative}
+.check li::before{content:"";position:absolute;left:0;top:6px;height:11px;width:11px;border:1.5px solid var(--muted)}
+.flow{display:grid;list-style:none;padding:0;grid-template-columns:repeat(4,1fr);gap:12px}
+.flow li{border-top:3px solid var(--navy);padding-top:10px;font-size:.95rem}
+.flow li:not(:last-child)::after{content:"";position:absolute;right:0;top:-6px;width:7px;height:7px;transform:rotate(45deg);border-top:2px solid currentColor;border-right:2px solid currentColor}
+.flow li{position:relative}
+.flow strong{display:block;margin-bottom:5px;font-size:1.03rem}
+.panel{border-block:1px solid var(--border);padding:22px 0 14px;margin:26px 0 0}
+.scope{padding:19px;border:1px solid var(--border);border-radius:8px;background:white}
+.sample{padding:14px 17px;border-left:4px solid #287364;background:#e7f2eb;margin:13px 0 21px}
+.links{justify-content:flex-start}
+footer{border-top:1px solid var(--border);margin-top:26px;padding-top:12px}
+[hidden]{display:none!important}
+@media(max-width:730px){.flow li:not(:last-child)::after{display:none}.flow{grid-template-columns:1fr 1fr}.columns{grid-template-columns:1fr}.run label{width:100%}.stats{gap:18px}.primary{text-align:center}}
+@media(max-width:420px){.flow{grid-template-columns:1fr}.flow li{margin:0}.flow{margin-top:15px}.stats{justify-content:space-between;width:100%}}
+.print-only{display:none}
+@page{margin:13mm}
+@media print{
+body{font:10pt/1.32 Arial,sans-serif;background:white;color:black}
+main{padding:0}.print-only{display:block;margin-top:14pt}.print-only p{border-bottom:1px solid #888;padding-bottom:5pt;margin-top:11pt}nav,.sim,.screen,footer,.links{display:none}
+header{margin:0 0 12pt}header p:last-child{font-size:11pt}
+h1{font-size:24pt;margin:6pt 0}h2{font-size:13pt}
+p,li{margin:5pt 0}.columns{grid-template-columns:1fr 1fr;gap:18pt;margin:10pt 0}
+.flow{grid-template-columns:repeat(4,1fr);margin-top:8pt}
+.flow strong{font-size:10pt}.flow li,.foot{font-size:9pt}
+.scope{padding:9pt}.sample{padding:7pt;margin:7pt 0}
+.panel{padding:9pt 0;margin:8pt 0 0}.foot,a{color:inherit}
+}
+</style>
+</head>
+<body>
+<main>
+<nav><a href="../">ParlayAPI</a><a href="#brief">Client brief ↓</a><button id="print" hidden>Print one page</button></nav>
+<header>
+<div class="k">ParlayAPI / Agency field guide</div>
+<h1>Can we show these odds to a client?</h1>
+<p>A client wants a dashboard comparing two sources for one basketball game. Before you quote the job, check who can see the output and what happens if a source disappears.</p>
+</header>
+<section class="sim" aria-label="Fictional integration rehearsal">
+<div class="k">Fictional trial · No API calls</div>
+<div id="controls" class="run" hidden>
+<label>Choose a test case<select id="case"></select></label>
+<div class="stats"><span>Requests<b id="calls">0</b></span><span>Units left<b id="left">5</b></span><span>Sources counted<b id="count">—</b></span></div>
+</div>
+<p id="reason" role="status">Client work needs a separate signed agreement. Stop before requesting data.</p>
+<p>For the missing source case, one request spends three fictional units and the comparison stays hidden. Each case starts fresh. No real credits are used.</p>
+<p class="route"><a href="#intro">How to request a scope review ↓</a></p>
+<details><summary>Run all six cases on your computer</summary>
+<p><a href="./trial.mjs" download>Download trial.mjs</a> and run it with Node.js 20 or later in the download folder.</p>
+<pre>node trial.mjs</pre>
+<p>The trial uses fictional inputs on your device. It simulates a session and permissions. Replace both with verified server-side controls before connecting any service.</p>
+</details>
+</section>
+<section class="panel">
+<h2>One request, four checks</h2>
+<ol class="flow" aria-label="Server-side request flow">
+<li><strong>1 / Verify the user</strong>Match the signed-in user to the organization that owns the project.</li>
+<li><strong>2 / Check rights</strong>Check the data, audience, use, delivery channel and dates against the agreement.</li>
+<li><strong>3 / Fetch privately</strong>Reserve the cost before each attempt. Keep credentials and raw responses on the server.</li>
+<li><strong>4 / Limit the view</strong>Check both team prices at both sources. Return only an authorized view. Withhold incomplete pairs.</li>
+</ol>
+</section>
+<div id="brief" class="columns">
+<section>
+<h2>Agree on the test</h2>
+<ul class="check">
+<li>Name the buyer, project owner, intended audience and display surface.</li>
+<li>Pick one fixture, its UTC start, the two required sources and the exact market period.</li>
+<li>Set a maximum age for each market timestamp and decide what to show when a price or clock is missing.</li>
+<li>Count calls, extra pages and retries by request type. Apply the cost of each type and set a stop limit.</li>
+<li>Record who can approve the scope and what evidence would rule out the feed.</li>
+</ul>
+</section>
+<section class="scope">
+<h2>Check the permitted use</h2>
+<p><strong>Personal evaluation.</strong> Free access covers personal, non-commercial research.</p>
+<p><strong>Internal business analysis.</strong> Paid self-service allows internal analysis within the subscribing legal entity.</p>
+<p><strong>Client work.</strong> Before using data on behalf of another business, or sharing data or derived products with customers, get a separate agreement signed by ParlayAPI covering that use. A paid plan alone does not grant those rights.</p>
+<p class="foot">Review <a href="https://parlay-api.com/terms">parlay-api.com/terms</a>, section 4, and any signed terms for your project. Checked December 13, 2026.</p>
+</section>
+</div>
+<section>
+<h2 id="intro">Ask for an introduction</h2>
+<p>Get the buyer’s permission first. Have the project owner open an Integration / API request at <a href="https://parlay-api.com/support">parlay-api.com/support</a>. Use an anonymous project label and describe the work in the message. Leave out keys, response data and client identities.</p>
+<p class="sample">“We’re evaluating a private dashboard for one client’s analysts. We need pregame NBA moneylines from two sources, checked once every five minutes for an hour. Can you review the proposed use, coverage and costs before testing?”</p>
+<p>Use one private project log. Record permission, introduction, acknowledgement, signed scope and trial result separately. An acknowledgement gives no permission to display data.</p>
+<div class="print-only">
+<p>Project alias / owner role</p>
+<p>Minimum acceptable result</p>
+<p>Decision / next review date</p>
+</div>
+<div class="links">
+<a class="primary" href="https://parlay-api.com/support">Ask about client use ↗</a>
+<a href="./stages.csv" download>Download a blank project log</a>
+<a href="https://jacobiusmakes.github.io/parlayapi-notebooks/downloads/sports-data-purchase-review.pdf">Buyer checklist (PDF)</a>
+</div>
+</section>
+<footer>
+<p><a href="../postgres-books/">Test a missing source in PostgreSQL</a> using fictional fixtures. <a href="https://parlay-api.com/pricing">Check current plan limits</a> before a paid evaluation.</p>
+<p>Evaluating for yourself? <a id="personal" href="https://parlay-api.com/signup?next=%2Fplayground%3Fsport%3Dbasketball_nba%26markets%3Dh2h%23project&amp;utm_source=github_pages&amp;utm_medium=api_client&amp;utm_campaign=api_client_research&amp;utm_content=agency_personal_nba">Get a free key for a personal NBA project</a>.</p>
+</footer>
+</main>
+<script type="module">
+import {examples,replay} from './trial.mjs';
+const el=id=>document.getElementById(id);
+const select=el('case');
+for (const [key,title] of Object.entries(examples)) select.add(new Option(title,key));
+function draw() {
+ const {attempts,remaining,view,reason}=replay(select.value);
+ el('calls').textContent=attempts;
+ el('left').textContent=remaining;
+ el('count').textContent=view?view.completeSources:'—';
+ el('reason').textContent=reason;
+ el('reason').classList.toggle('pass',!!view);
+}
+select.addEventListener('change',draw);
+draw();
+el('controls').hidden=false;
+el('print').onclick=()=>window.print();
+el('print').hidden=false;
+</script>
+</body>
+</html>
