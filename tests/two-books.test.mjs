@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {example,inspect,selection,initialLeague,endpoint,comparePair,compareClocks,payouts} from '../docs/two-books/check.mjs';
+import {example,inspect,linkedGame,selection,initialLeague,endpoint,comparePair,compareClocks,payouts} from '../docs/two-books/check.mjs';
 test('book order, outcome order, timestamps and absent books',()=>{
   const b=structuredClone(example);
   b.events[0].bookmakers.reverse();
@@ -201,5 +201,17 @@ test('withhold totals for out-of-range, missing, or non-comparable data',()=>{
     const sample=structuredClone(example);
     Object.assign(sample.events[0].bookmakers[0].markets[0],change);
     assert.equal(payouts(inspect(sample).rows[0]),null);
+  }
+});
+
+test('an exact linked game needs one supported league and a complete local ID',()=>{
+  const id='0123456789abcdef'.repeat(2);
+  for(const league of ['nba','nfl','nhl']) {
+    const q='?via=instagram&league='+league;
+    assert.equal(linkedGame(q,'#game='+id),id);
+    for(const hash of ['#no-vig','','#game='+id.slice(1),'#game='+id+'0','#game='+id+'&game='+id,'#game=bad','#!game='+id])
+      assert.equal(linkedGame(q,hash),null);
+    for(const query of ['','?league=other',q+'&league='+league,'?game='+id])
+      assert.equal(linkedGame(query,'#game='+id),null);
   }
 });

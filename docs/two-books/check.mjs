@@ -19,6 +19,14 @@ export function initialLeague(query) {
   return selection(values.length===1 && leagues.has(values[0]) ? values[0] : 'nba');
 }
 
+// The browser uses a local fragment to find an exact event in the selected league.
+// Do not send the identifier to the public endpoint, a signup form or the share link.
+export function linkedGame(query, hash) {
+  const chosen=new URLSearchParams(query).getAll('league');
+  if(chosen.length!==1 || !leagues.has(chosen[0])) return null;
+  return /^#game=([a-f0-9]{32})$/.exec(hash)?.[1] ?? null;
+}
+
 export const endpoint=selection('nba').endpoint;
 export const books=['draftkings','fanduel'];
 const sport='basketball_nba';
