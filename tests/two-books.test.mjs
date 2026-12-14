@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {example,inspect,selection,initialLeague,endpoint,comparePair,compareClocks} from '../docs/two-books/check.mjs';
+import {example,inspect,selection,initialLeague,endpoint,comparePair,compareClocks,payouts} from '../docs/two-books/check.mjs';
 test('book order, outcome order, timestamps and absent books',()=>{
   const b=structuredClone(example);
   b.events[0].bookmakers.reverse();
@@ -35,6 +35,7 @@ for(const [name,change] of Object.entries({
     change(bs,bs[0].markets[0],e);
     const report=inspect(b);
     assert.equal(report.complete,0);
+    assert.equal(payouts(report.rows[0]),null);
     assert.equal(report.rows.length,2);
   });
 }
@@ -153,3 +154,52 @@ for (const [key,value] of Object.entries({regulation_only:true,includes_overtime
     }
   });
 }
+
+test('winning totals include the stake and the difference uses rounded cents',()=>{
+  const row=inspect(example).rows[0];
+  const before=structuredClone(row);
+  assert.deepEqual(payouts(row),[
+    {team:'Bay Comets', prices:[125,130], cents:[22500,23000], difference:500},
+    {team:'Lake Owls', prices:[-145,-150], cents:[16897,16667], difference:230}
+  ]);
+  assert.deepEqual(row,before);
+  assert.equal(payouts(inspect(example).rows[1]),null);
+});
+test('use team identity even when the bookmaker and outcome orders change',()=>{
+  const sample=structuredClone(example);
+  const books=sample.events[0].bookmakers.reverse();
+  books[0].markets[0].outcomes.reverse();
+  assert.deepEqual(payouts(inspect(sample).rows[0]),payouts(inspect(example).rows[0]));
+});
+for (const [a,b,first,second,gap] of [
+  [166,150,26600,25000,1600],[-100,100,20000,20000,0],[-120,-250,18333,14000,4333],
+  [-5000,5000,10200,510000,499800],[-110,110,19091,21000,1909]
+]){
+  test('winning $100 at '+a+' and '+b,()=>{
+    const row=inspect(example).rows[0];
+    row.quotes[0].away=a;
+    row.quotes[1].away=b;
+    assert.deepEqual(payouts(row)[0],{team:row.away,prices:[a,b],cents:[first,second],difference:gap});
+  });
+}
+test('withhold totals for mismatched times or an invalid clock',()=>{
+  const row=inspect(example).rows[0];
+  row.quotes[1].updated='2026-01-10T19:04:11.000Z';
+  assert.ok(payouts(row));
+  row.quotes[1].updated='2026-01-10T19:04:11.001Z';
+  assert.equal(payouts(row),null);
+  row.quotes[1].updated='bad';
+  assert.equal(payouts(row),null);
+});
+test('withhold totals for out-of-range, missing, or non-comparable data',()=>{
+  for(const v of [Infinity, -5001, 5001, 99, 0, 100.1, '125', null]){
+    const row=inspect(example).rows[0];
+    row.quotes[1].home=v;
+    assert.equal(payouts(row),null);
+  }
+  for(const change of [{suspended:true},{includes_overtime:false},{regulation_only:true}]){
+    const sample=structuredClone(example);
+    Object.assign(sample.events[0].bookmakers[0].markets[0],change);
+    assert.equal(payouts(inspect(sample).rows[0]),null);
+  }
+});

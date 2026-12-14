@@ -5,19 +5,19 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <title>Compare DraftKings and FanDuel moneylines for NBA, NFL and NHL | ParlayAPI</title>
-<meta name="description" content="Compare NBA, NFL and NHL moneylines and no-vig home probabilities at DraftKings and FanDuel. See which book reported the earlier market timestamp. Check up to five games without a key.">
+<meta name="description" content="See what a winning $100 would return for each team at DraftKings and FanDuel. Check up to five NBA, NFL or NHL games and see when each price was reported.">
 <link rel="canonical" href="https://jacobiusmakes.github.io/parlayapi-collections/two-books/">
 <link rel="stylesheet" href="../console.css">
-<link rel="stylesheet" href="court.css?v=leagues4">
-<script type="module" src="./app.mjs?v=leagues4"></script>
+<link rel="stylesheet" href="court.css?v=returns5">
+<script type="module" src="./app.mjs?v=returns5"></script>
 </head>
 <body>
 <header><a class="brand" href="../">ParlayAPI</a><a href="../postgres-books/">Run the SQL check ↗</a></header>
 <main>
 <div class="lead"><div>
-<p class="label"><span data-league>NBA</span> &nbsp; / &nbsp; MONEYLINE</p>
-<h1>Same game.<br>Both books?</h1>
-<p class="intro">How far apart are DraftKings and FanDuel on the home team? Compare the no-vig estimates and see which book’s moneyline was timestamped earlier.</p>
+<p class="label"><span data-league>NBA</span> &nbsp; / &nbsp; GAME WINNER</p>
+<h1>Same $100.<br>Different payouts?</h1>
+<p class="intro">See how much you’d get back at DraftKings and FanDuel if your team wins. Choose a league and check up to five games.</p>
 </div><div class="play">
 <fieldset id="leagues" hidden>
 <legend>Choose a league</legend>
@@ -28,7 +28,7 @@
 </div>
 </fieldset>
 <button disabled id="check">Check the NBA sample →</button>
-<p>One public request. Up to five games. No key or account required.</p>
+<p>No key or account needed. Each check requests a new sample.</p>
 <a id="raw" href="https://parlay-api.com/v1/try/basketball_nba/odds">Open the NBA JSON</a>
 </div></div>
 <noscript>The comparison runs in JavaScript. Open the NBA JSON above or read the <a href="https://parlay-api.com/v1/try/americanfootball_nfl/odds">NFL</a> and <a href="https://parlay-api.com/v1/try/icehockey_nhl/odds">NHL</a> responses directly.</noscript>
@@ -53,18 +53,20 @@
 </section>
 <section id="no-vig" tabindex="-1" aria-labelledby="method-title">
 <p class="label">Worked example &nbsp; / &nbsp; Fictional game</p>
-<h2 id="method-title">Why does −145 become 57.11%?</h2>
-<p>At −145, the Lake Owls’ implied probability is 145 ÷ 245, or 59.18%. At +125, the Bay Comets’ is 100 ÷ 225, or 44.44%. Their unrounded values add up to about 103.63%.</p>
-<p>Divide the Owls’ share by that total using the unrounded values. This proportional no-vig estimate is <b>57.11%</b>. At the second book, −150 and +130 give <b>57.98%</b>. The gap is 0.87 percentage points (pp).</p>
-<p>DraftKings reported 19:02:11 UTC and FanDuel reported 19:02:16 UTC. The DraftKings timestamp was five seconds earlier. Both come from the same response. Measuring how often one book updates requires repeated observations. Feed delay and the exact moment a price changed remain unknown.</p>
+<h2 id="method-title">Why are the Comets $5 apart?</h2>
+<p>At +125, a winning $100 returns $225. At +130, it returns $230. Both include the $100 you put in. For the Owls at −145, divide $100 by 145 and multiply by 100 to find the winnings. Add the original $100 to get $168.97.</p>
+<h2>How do the odds translate to percentages?</h2>
+<p>At −145, the Lake Owls would need to win 145 ÷ 245, or 59.18% of the time to break even. For the Bay Comets at +125, that figure is 100 ÷ 225, or 44.44%. Together that’s about 103.63% before rounding. The extra 3.63 points represent the sportsbook’s margin.</p>
+<p>To estimate a win probability, divide the Owls’ percentage by the combined total using unrounded values. That gives <b>57.11%</b>. At the second book, −150 and +130 give <b>57.98%</b>. The two estimates differ by 0.87 percentage points.</p>
+<p>In this fictional example the two update times are 19:02:11 UTC and 19:02:16 UTC. The DraftKings timestamp was five seconds earlier. Both come from the same response. Measuring how often one book updates requires repeated observations. Feed delay and the exact moment a price changed remain unknown.</p>
 <p>Using a prediction market as a reference? Match the game, team, overtime rules and observation time first. This calculation assumes a two-way market and proportional margin removal. It gives an estimate, with no guarantee of the outcome.</p>
 </section>
-<details open><summary>What qualifies as a pair?</summary>
-<p>For each event ID, each book needs one <code>h2h</code> market with both named teams, two integer American prices and a market timestamp with a time zone. Prices appear in away / home order. The two quotes can be from different times. Browser receipt time and market update time measure different things.</p>
+<details open><summary>Why do some games have no payout comparison?</summary>
+<p>For each event ID, each book needs one <code>h2h</code> market with both named teams, two integer American prices and a market timestamp with a time zone. The price and time breakdown lists the away team first. The $100 comparison uses prices reported no more than two minutes apart. They may never have been available at the same moment. The calculator covers odds from −5000 to −100 and +100 to +5000. The two quotes can be from different times. Browser receipt time and market update time measure different things.</p>
 <p>“Check terms” flags a restricted or ambiguous quote. For hockey and football, verify overtime and tie rules at both books. Two team prices alone cannot confirm settlement terms.</p>
 <p>“Book absent” means its key was missing for that game in this response. Unknown or incomplete rows stay in view. One sample cannot establish league coverage, freshness or the availability of a price for betting.</p></details>
 <details><summary>Check the same response in Node.js</summary>
-<p>Download <a href="./check.mjs?v=leagues4" download>check.mjs</a> into an empty folder and place the downloaded <code>board.json</code> beside it. Run this command from that folder with Node 20 or later. It reads your local file.</p>
+<p>Download <a href="./check.mjs?v=returns5" download>check.mjs</a> into an empty folder and place the downloaded <code>board.json</code> beside it. Run this command from that folder with Node 20 or later. It reads your local file.</p>
 <pre><code>node --input-type=module -e '
 import {readFileSync} from "node:fs"
 import {inspect} from "./check.mjs"
