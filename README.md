@@ -2,6 +2,8 @@
 
 Explore sports odds, inspect a player prop or rehearse a request against fictional NFL fixtures. The sandbox works without a key.
 
+[NFL odds API example](https://jacobiusmakes.github.io/parlayapi-collections/nfl-odds-api/) · [NHL odds API example](https://jacobiusmakes.github.io/parlayapi-collections/nhl-odds-api/). Check both teams at DraftKings and FanDuel, inspect each market timestamp and try the public sample without a key.
+
 [NBA odds without an API key](https://jacobiusmakes.github.io/parlayapi-collections/nba-odds-api/) · [한국어 가이드](https://jacobiusmakes.github.io/parlayapi-collections/nba-odds-api/ko/). Reproduce a five-game count and compare access requirements for ParlayAPI, The Odds API and SportsGameOdds.
 
 [Did NBA odds move, or did the clock?](https://jacobiusmakes.github.io/parlayapi-collections/nba-odds-api/price-changes/) See how two pregame snapshots compared across 80 markets and test your own pair of public previews. No API key or installation needed.

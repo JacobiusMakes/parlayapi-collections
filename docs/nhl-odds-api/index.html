@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NHL odds API without a key | DraftKings and FanDuel moneylines | ParlayAPI</title>
+<meta name="description" content="Try the ParlayAPI NHL odds API in your browser or with curl. Compare DraftKings and FanDuel moneylines, check market timestamps and see a five-game example.">
+<link rel="canonical" href="https://jacobiusmakes.github.io/parlayapi-collections/nhl-odds-api/">
+<link rel="stylesheet" href="../moneylines/field.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "NHL odds API without a key | DraftKings and FanDuel moneylines | ParlayAPI", "url": "https://jacobiusmakes.github.io/parlayapi-collections/nhl-odds-api/", "datePublished": "2026-12-14", "description": "Try the ParlayAPI NHL odds API in your browser or with curl. Compare DraftKings and FanDuel moneylines, check market timestamps and see a five-game example.", "author": {"@type": "Organization", "name": "ParlayAPI", "url": "https://parlay-api.com/"}}</script>
+<script type="module" src="../moneylines/live.mjs"></script>
+</head>
+<body data-league="nhl">
+<header><a class="brand" href="../">ParlayAPI</a><nav class="nav"><a href="../nfl-odds-api/">NFL odds</a><a href="../nba-odds-api/">NBA odds</a></nav></header>
+<main>
+<div class="hero">
+<div>
+<p class="tag">NHL &nbsp; / &nbsp; Moneylines</p>
+<h1>Try the NHL odds API without a key</h1>
+<p class="intro">Can a hockey team show plus and minus prices at different books and still be the underdog at both books? Read the Panthers and Bruins prices together, then try a new sample.</p>
+<div class="actions"><button id="refresh" hidden>Check the NHL sample</button><a href="#request">See the request</a></div>
+<div id="response" role="status" aria-live="polite"></div>
+<p class="more"><a href="https://parlay-api.com/signup?next=%2Fplayground%3Fsport%3Dicehockey_nhl%26markets%3Dh2h%23project&amp;utm_source=github&amp;utm_medium=field_guide&amp;utm_campaign=two_book_field_notes&amp;utm_content=nhl">Get a free NHL API key</a> to build your own query.</p>
+</div>
+<aside class="demo"><p class="mini">Saved example &nbsp; / &nbsp; Dec 14, 2026</p>
+<h2>Florida Panthers</h2>
+<b>+102 &nbsp; DraftKings</b>
+<b>−102 &nbsp; FanDuel</b>
+<p>At Boston Bruins</p>
+<small>Market times &nbsp; 22:47:22 and 22:47:07 UTC</small>
+</aside></div>
+<div id="current"></div>
+<noscript><p>Open the <a href="https://parlay-api.com/v1/try/icehockey_nhl/odds">public NHL JSON</a> directly to see the current response.</p></noscript>
+<section>
+<h2>Did the favorite actually flip?</h2><p>No. FanDuel listed Florida at −102 and Boston at −118. Both prices are negative, but Boston still pays less on a win. DraftKings also priced Boston as the favorite at −122 against Florida at +102.</p>
+<p><a href="../payout-card/#nhl/10000/102/-102">Change the stake for the Florida Panthers example</a></p>
+</section>
+<section id="request">
+<h2>How do I get NHL odds with curl?</h2>
+<p>ParlayAPI’s public <code>icehockey_nhl</code> preview returns up to five events per response. No account or API key is required. The preview is rate limited. If it returns HTTP 429, stop and check the response headers before trying later.</p>
+<pre><code>curl -fsS 'https://parlay-api.com/v1/try/icehockey_nhl/odds'</code></pre>
+<div class="actions"><a href="https://parlay-api.com/v1/try/icehockey_nhl/odds">Open the raw JSON</a><a href="#project">Build a request with a free key</a></div>
+<p>Start with <code>events[].id</code>. Within that event, look up each <code>bookmakers[].key</code>, then the market with <code>key = h2h</code>. Match each outcome by team name. Use the market’s <code>last_update</code>. A new timestamp alone cannot tell you whether the price changed.</p>
+<p>A two-team moneyline does not establish whether overtime or a shootout counts. Confirm the book’s settlement rules before comparing it with a regulation market. A third outcome for a draw changes the comparison.</p>
+</section>
+<section>
+<h2>What came back on December 14?</h2>
+<p>All five games in this saved response passed the two-book check. Other requests can return fewer games, different books or no rows. These are sample prices from that request.</p>
+<table>
+<caption>Dec 14, 2026 at 22:47:49 UTC · American odds and market times in UTC</caption>
+<thead><tr><th scope="col">Away / home</th><th scope="col">DraftKings</th><th scope="col">FanDuel</th></tr></thead>
+<tbody><tr><th scope="row">Utah Mammoth</th><td>+130<span>22:47:22</span></td><td>+132<span>22:47:21</span></td></tr><tr><th scope="row">Colorado Avalanche</th><td>−155<span>22:47:22</span></td><td>−160<span>22:47:21</span></td></tr></tbody>
+<tbody><tr><th scope="row">Edmonton Oilers</th><td>+100<span>22:47:22</span></td><td>+105<span>22:47:21</span></td></tr><tr><th scope="row">Montreal Canadiens</th><td>−120<span>22:47:22</span></td><td>−126<span>22:47:21</span></td></tr></tbody>
+<tbody><tr><th scope="row">Florida Panthers</th><td>−122<span>22:47:22</span></td><td>−125<span>22:47:02</span></td></tr><tr><th scope="row">Philadelphia Flyers</th><td>+102<span>22:47:22</span></td><td>+104<span>22:47:02</span></td></tr></tbody>
+<tbody><tr><th scope="row">Vancouver Canucks</th><td>+180<span>22:47:22</span></td><td>+180<span>22:47:21</span></td></tr><tr><th scope="row">San Jose Sharks</th><td>−218<span>22:47:22</span></td><td>−220<span>22:47:21</span></td></tr></tbody>
+<tbody><tr><th scope="row">Florida Panthers</th><td>+102<span>22:47:22</span></td><td>−102<span>22:47:07</span></td></tr><tr><th scope="row">Boston Bruins</th><td>−122<span>22:47:22</span></td><td>−118<span>22:47:07</span></td></tr></tbody>
+</table>
+<p>Florida also appeared against Philadelphia in this response. Match the event ID first. Joining only on the team name would mix prices from two games.</p>
+<details><summary>How does the check work?</summary>
+<p>For each event the checker looks for one two-team moneyline at each named book. It requires both team names, integer American prices with absolute values from 100 to 5,000 and valid market times no more than two minutes apart. It excludes explicit restrictions such as suspended quotes. The time limit measures the gap between timestamps. Both quotes could still be old. A failed comparison leaves availability unresolved.</p>
+<a href="https://github.com/JacobiusMakes/parlayapi-collections/blob/main/docs/two-books/check.mjs">Read the comparison code on GitHub</a></details>
+</section>
+<section class="checkout" id="project"><h2>Build your own NHL request</h2>
+<p>Ready to go beyond the public sample? Start with the NHL moneyline selected in the request builder. Review the filters and credit cost before running a keyed request.</p>
+<a class="btn" id="key" href="https://parlay-api.com/signup?next=%2Fplayground%3Fsport%3Dicehockey_nhl%26markets%3Dh2h%23project&amp;utm_source=github&amp;utm_medium=field_guide&amp;utm_campaign=two_book_field_notes&amp;utm_content=nhl">Get a free NHL API key</a>
+</section>
+</main>
+<footer><a href="../two-books/?league=nhl">Compare two books</a><a href="../odds-api-cost/">Estimate monthly usage</a><a href="https://github.com/JacobiusMakes/parlayapi-collections/tree/main/openapi">OpenAPI files</a></footer>
+</body>
+</html>
