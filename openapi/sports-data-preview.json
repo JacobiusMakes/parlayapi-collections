@@ -93,7 +93,7 @@
             "schema": {
               "type": "string",
               "minLength": 1,
-              "example": "draftkings_an"
+              "example": "draftkings"
             }
           }
         ],
