@@ -9,7 +9,7 @@
 <link rel="canonical" href="https://jacobiusmakes.github.io/parlayapi-collections/two-books/">
 <link rel="stylesheet" href="../console.css">
 <link rel="stylesheet" href="court.css?v=returns5">
-<script type="module" src="./app.mjs?v=returns5"></script>
+<script type="module" src="./app.mjs?v=match6"></script>
 </head>
 <body>
 <header><a class="brand" href="../">ParlayAPI</a><a href="../postgres-books/">Run the SQL check ↗</a></header>
@@ -17,7 +17,7 @@
 <div class="lead"><div>
 <p class="label"><span data-league>NBA</span> &nbsp; / &nbsp; GAME WINNER</p>
 <h1>Same $100.<br>Different payouts?</h1>
-<p class="intro">See how much you’d get back at DraftKings and FanDuel if your team wins. Choose a league and check up to five games.</p>
+<p class="intro" id="intro">See how much you’d get back at DraftKings and FanDuel if your team wins. Choose a league and check up to five games.</p>
 </div><div class="play">
 <fieldset id="leagues" hidden>
 <legend>Choose a league</legend>
@@ -66,7 +66,7 @@
 <p>“Check terms” flags a restricted or ambiguous quote. For hockey and football, verify overtime and tie rules at both books. Two team prices alone cannot confirm settlement terms.</p>
 <p>“Book absent” means its key was missing for that game in this response. Unknown or incomplete rows stay in view. One sample cannot establish league coverage, freshness or the availability of a price for betting.</p></details>
 <details><summary>Check the same response in Node.js</summary>
-<p>Download <a href="./check.mjs?v=returns5" download>check.mjs</a> into an empty folder and place the downloaded <code>board.json</code> beside it. Run this command from that folder with Node 20 or later. It reads your local file.</p>
+<p>Download <a href="./check.mjs?v=match6" download>check.mjs</a> into an empty folder and place the downloaded <code>board.json</code> beside it. Run this command from that folder with Node 20 or later. It reads your local file.</p>
 <pre><code>node --input-type=module -e '
 import {readFileSync} from "node:fs"
 import {inspect} from "./check.mjs"

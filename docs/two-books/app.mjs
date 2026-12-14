@@ -1,4 +1,4 @@
-import {inspect, example, selection, initialLeague, comparePair, compareClocks, payouts} from './check.mjs?v=returns5';
+import {inspect, linkedGame, example, selection, initialLeague, comparePair, compareClocks, payouts} from './check.mjs?v=match6';
 
 const el=id=>document.getElementById(id);
 const campaigns=new Map([
@@ -23,6 +23,9 @@ if(via.length===1 && campaigns.has(via[0])) {
 const signupBase=new URL(el('signup').href);
 const content=signupBase.searchParams.get('utm_content');
 let current=initialLeague(location.search);
+let target=linkedGame(location.search,location.hash);
+const intro=el('intro').textContent;
+let fromGame=location.hash.startsWith('#game=');
 let pairedURL;
 function updateLinks() {
   const signup=new URL(signupBase);
@@ -35,7 +38,10 @@ function updateLinks() {
   pairedURL.searchParams.set('utm_content','pair_'+suffix);
   el('raw').href=current.endpoint;
   el('raw').textContent='Open the '+current.label+' JSON';
-  el('check').textContent='Check the '+current.label+' sample →';
+  el('intro').textContent=target
+    ? 'See what a winning $100 would return at DraftKings and FanDuel. We’ll look for your game among up to five '+current.label+' matchups. Prices can change.'
+    : intro;
+  el('check').textContent=target ? 'Check for this '+current.label+' game →' : 'Check the '+current.label+' sample →';
   document.querySelectorAll('[data-league]').forEach(n=>n.textContent=current.label);
   const share=new URL('./?via=share',location.href);
   if(current.code!=='nba') share.searchParams.set('league',current.code);
@@ -123,11 +129,19 @@ function render(board, time) {
   // Keep every incomplete game visible. The download preserves response order.
   const totals=new Map(rows.map(row=>[row,payouts(row)]));
   const rank=row=>totals.get(row) ? 2 : Number(row.complete);
-  const ordered=time && complete ? [...rows].sort((a,b)=>rank(b)-rank(a)) : rows;
+  const ordered=time && complete ? [...rows].sort((a,b)=>rank(b)-rank(a)) : [...rows];
+  const match=time && target ? rows.find(row=>row.id===target) : null;
+  if(match && ordered[0]!==match) {
+    const at=ordered.indexOf(match);
+    ordered.splice(at,1);
+    ordered.unshift(match);
+  }
+  const firstPair=ordered.find(row=>totals.get(row));
   const count=rows.filter(row=>totals.get(row)).length;
   for(const row of ordered){
     const item=add(list,'article','');
     if(row.complete) item.className='ok';
+    if(time && target && row===ordered[match ? 1 : 0]) add(item,'p','Other games in this sample').className='label';
     add(item,'h3',row.away+' at '+row.home);
     const pair=comparePair(row);
     const sides=totals.get(row);
@@ -161,7 +175,7 @@ function render(board, time) {
       add(delta,'span',compareClocks(row));
       add(delta,'a','How it works').href='#no-vig';
     }
-    if(time && row===ordered[0] && sides) {
+    if(time && row===firstPair) {
       const prompt=el('continue').content.cloneNode(true);
       prompt.querySelectorAll('[data-league]').forEach(n=>n.textContent=current.label);
       prompt.querySelector('a').href=pairedURL.href;
@@ -174,32 +188,59 @@ function render(board, time) {
     ? 'Payouts for '+count+' of '+rows.length+(rows.length===1?' game.':' games.')
     : 'The sample returned zero games. No comparison possible.';
   el('receipt').textContent=(time && rows.length?'Checked '+localTime.format(new Date(time))+' · ':'')+(rows.length?'Winning totals include your $100. Prices may have changed. Check overtime and tie rules.':'');
+  if(time && target) {
+    el('summary').textContent=match
+      ? (totals.get(match) ? 'Found your game.' : 'Found your game. No comparable payouts.')
+      : 'No match for your game in this sample.';
+    if(!rows.length) el('receipt').textContent='The check returned zero games.';
+  }
   el('reset').hidden=!time;
 
   if(time && rows.length && !count) el('receipt').textContent+=' · Try another league or check your game in the request builder below.';
   savedSample=time ? board : null;
   el('save').hidden=!savedSample;
   el('output').hidden=false;
+  if(time && target) {
+    // Leave the page alone if a reader scrolled away while the request was running.
+    const button=el('check').getBoundingClientRect();
+    if(button.bottom>0 && button.top<window.innerHeight)
+      el('output').scrollIntoView({block:'start',behavior:'instant'});
+  }
 }
 
 let active;
-function reset(){
+function reset(showExample=false){
   active?.abort();
   active=null;
-  render(example);
+  if(fromGame && !showExample) {
+    clearSample();
+    el('output').hidden=true;
+  } else render(example);
   el('check').disabled=false;
 }
-el('reset').onclick=reset;
+el('reset').onclick=()=>reset(true);
+window.addEventListener('hashchange',()=>{
+  if(location.hash==='#no-vig') return;
+  fromGame ||= location.hash.startsWith('#game=');
+  const next=linkedGame(location.search,location.hash);
+  if(target!==next) {
+    target=next;
+    updateLinks();
+    reset();
+  }
+});
 const choices=el('leagues').querySelectorAll('input');
 choices.forEach(input=>{
   input.checked=input.value===current.code;
   input.onchange=()=>{
     if(!input.checked) return;
     current=selection(input.value);
+    target=null;
     updateLinks();
     reset();
     const url=new URL(location.href);
     url.searchParams.set('league',current.code);
+    if(url.hash.startsWith('#game=')) url.hash='';
     history.replaceState(null,'',url);
   };
 });
@@ -207,6 +248,7 @@ el('check').onclick=async()=>{
   const request=new AbortController();
   active=request;
   el('check').disabled=true;
+  el('output').hidden=false;
   el('reset').hidden=false;
   clearSample();
   el('mode').textContent=current.label+' sample';
@@ -222,7 +264,7 @@ el('check').onclick=async()=>{
   } catch(err) {
     if(active!==request) return;
     const code=/^HTTP \d+$/.test(err.message)?err.message:'Request or data error';
-    el('summary').textContent=code+'. Game count unknown.';
+    el('summary').textContent=code+(target ? '. Could not check this game.' : '. Game count unknown.');
     el('receipt').textContent=code==='HTTP 429'?'Rate limited. Wait before trying again.':'Check the raw response. No automatic retry.';
   } finally {
     clearTimeout(timer);
