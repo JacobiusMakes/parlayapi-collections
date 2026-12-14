@@ -75,3 +75,16 @@ strong {font-size:1rem}
   .delta {gap:.25rem .7rem}
   .delta a {margin-left:0}
 }
+
+#leagues {padding:0;border:0;margin:0 0 .9rem;min-width:0}
+#leagues legend {padding:0;margin:0 0 .45rem;color:#dcf1ed;font-size:.94rem}
+#leagues div {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.35rem}
+#leagues label {position:relative;cursor:pointer}
+#leagues input {position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
+#leagues span {display:grid;place-items:center;min-height:44px;border:1px solid #86ada5;border-radius:6px;font-weight:750}
+#leagues input:checked + span {background:#fcfbf7;color:#123536;border-color:#fcfbf7}
+#leagues input:focus-visible + span {outline:3px solid #d1fa7d;outline-offset:2px}
+.play #check {width:100%;min-height:46px}
+.play #check:focus-visible,.play a:focus-visible {outline-color:#d1fa7d}
+.split>div {overflow-wrap:anywhere}
+@media(forced-colors:active){#leagues input:checked + span {outline:3px solid Highlight}}
