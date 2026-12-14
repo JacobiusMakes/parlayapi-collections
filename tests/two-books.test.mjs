@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {example,inspect,comparePair,compareClocks} from '../docs/two-books/check.mjs';
+import {example,inspect,selection,initialLeague,endpoint,comparePair,compareClocks} from '../docs/two-books/check.mjs';
 test('book order, outcome order, timestamps and absent books',()=>{
   const b=structuredClone(example);
   b.events[0].bookmakers.reverse();
@@ -112,3 +112,44 @@ test('compare exact instants across dates, offset zones and matching clocks', ()
   dk.markets[0].last_update = '2026-01-11T00:00:00Z';
   assert.equal(compareClocks(inspect(board).rows[0]), 'Both books report the same market timestamp.');
 });
+
+test('league selection uses only one literal supported value',()=>{
+  for(const query of ['','?league=','?league=nfl&league=nfl','?league=nhl&league=nfl',
+                       '?league=constructor','?league=__proto__','?league=https://example.org']) {
+    assert.equal(initialLeague(query).code,'nba');
+  }
+  assert.throws(()=>selection('mlb'));
+  assert.equal(endpoint,selection('nba').endpoint);
+  assert.throws(()=>inspect({sport_key:'unknown',events:[]},'unknown'));
+});
+
+for(const [league,sport] of Object.entries({nba:'basketball_nba',nfl:'americanfootball_nfl',nhl:'icehockey_nhl'})) {
+  test(league+' matches the requested board, teams, route and builder',()=>{
+    const picked=initialLeague('?via=instagram&league='+league);
+    assert.equal(picked.endpoint,'https://parlay-api.com/v1/try/'+sport+'/odds');
+    assert.equal(picked.next,'/playground?sport='+sport+'&markets=h2h#project');
+    const b=structuredClone(example);
+    b.sport_key=sport;
+    for (const event of b.events) event.sport_key=sport;
+    if(league!=='nba') assert.throws(()=>inspect(b));
+    assert.equal(inspect(b,picked.key).complete,1);
+    assert.equal(inspect({sport_key:sport,events:[]},picked.key).complete,0);
+    b.events[1].sport_key='wrong';
+    assert.throws(()=>inspect(b,picked.key));
+    b.events[1].sport_key=sport;
+    b.sport_key='other';
+    assert.throws(()=>inspect(b,picked.key));
+  });
+}
+
+for (const [key,value] of Object.entries({regulation_only:true,includes_overtime:false,period:1,
+  market_scope:'regular time',point:0,draw_no_bet:true,withdrawn:true,is_open:false,status:'SUSPENDED'})) {
+  test(key+' at the event, book, market or either outcome prevents a comparison',()=>{
+    for(let i=0;i<5;i++) {
+      const b=structuredClone(example);
+      const e=b.events[0], book=e.bookmakers[1], m=book.markets[0];
+      [e,book,m,...m.outcomes][i][key]=value;
+      assert.equal(comparePair(inspect(b).rows[0]),null);
+    }
+  });
+}

@@ -1,4 +1,25 @@
-export const endpoint='https://parlay-api.com/v1/try/basketball_nba/odds';
+const leagues=new Map([
+  ['nba','basketball_nba'],
+  ['nfl','americanfootball_nfl'],
+  ['nhl','icehockey_nhl']
+]);
+
+export function selection(code) {
+  if(!leagues.has(code)) throw Error('Unsupported league.');
+  const key=leagues.get(code);
+  return {
+    code, label:code.toUpperCase(), key,
+    endpoint:'https://parlay-api.com/v1/try/'+key+'/odds',
+    next:'/playground?sport='+key+'&markets=h2h#project'
+  };
+}
+
+export function initialLeague(query) {
+  const values=new URLSearchParams(query).getAll('league');
+  return selection(values.length===1 && leagues.has(values[0]) ? values[0] : 'nba');
+}
+
+export const endpoint=selection('nba').endpoint;
 export const books=['draftkings','fanduel'];
 const sport='basketball_nba';
 const text=v=>typeof v==='string' && v.trim().length>0;
@@ -8,6 +29,21 @@ function clock(s) {
   const m=/^(\d{4}-\d\d-\d\d)T(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|[+-](?:0\d|1[0-4]):[0-5]\d)$/.exec(s);
   if(!m || !Number.isFinite(Date.parse(s)) || new Date(m[1]).toISOString().slice(0,10)!==m[1]) return null;
   return new Date(s).toISOString();
+}
+
+// Unknown settlement details cannot establish equivalent contracts.
+// Suppress comparisons for explicit exceptions at any level of the quote.
+function comparable(row) {
+  if (!row || typeof row!=='object') return false;
+  if ('includes_overtime' in row && row.includes_overtime!==true) return false;
+  if (['period','period_key','regulation','settlement_type','scope','overtime','market_type',
+       'market_scope','line','point','handicap','player'].some(k=>row[k]!=null)) return false;
+  if (['regulation_only','draw_no_bet','is_alternate','suspended','is_suspended','withdrawn',
+       'cancelled','closed','locked','is_locked','is_closed','removed','inactive','completed',
+       'is_estimate','estimated','synthetic','is_stale','stale','delayed','is_delayed'].some(k=>row[k])) return false;
+  if (['active','available','is_active','is_available','is_open'].some(k=>k in row && row[k]!==true)) return false;
+  return !('status' in row) || ['open','active','scheduled','upcoming','pregame','live','in_play','inplay']
+    .includes(String(row.status).toLowerCase());
 }
 
 function quote(event,key) {
@@ -23,6 +59,7 @@ function quote(event,key) {
   if (!Array.isArray(outcomes)) return unknown;
   if (outcomes.length!==2 || !outcomes.every(o=>Number.isSafeInteger(o?.price) && Math.abs(o.price)>=100))
     return {state:'Incomplete'};
+  if (![event,found[0],lines[0],...outcomes].every(comparable)) return {state:'Check terms'};
   const away=outcomes.find(o=>o.name===event.away_team);
   const home=outcomes.find(o=>o.name===event.home_team);
   if (!home || !away) return {state:'Unmatched sides'};
@@ -30,15 +67,17 @@ function quote(event,key) {
   return updated ? {state:'Pair', away:away.price, home:home.price, updated} : {state:'Check clock'};
 }
 
-export function inspect(board) {
-  if (board?.sport_key!==sport || !Array.isArray(board.events) || board.events.length>5 ||
+// Preserve the original NBA-only default for existing imports.
+export function inspect(board, expected=sport) {
+  if (![...leagues.values()].includes(expected)) throw Error('Unsupported league.');
+  if (board?.sport_key!==expected || !Array.isArray(board.events) || board.events.length>5 ||
      ('events_returned' in board && board.events_returned!==board.events.length))
-    throw Error('Unexpected NBA response.');
+    throw Error('Unexpected league response.');
   const seen=new Set();
   const rows=board.events.map(e=>{
-    if(e?.sport_key!==sport || !text(e.id) || seen.has(e.id.trim()) || !text(e.home_team) ||
+    if(e?.sport_key!==expected || !text(e.id) || seen.has(e.id.trim()) || !text(e.home_team) ||
        !text(e.away_team) || e.home_team.trim().toLowerCase()===e.away_team.trim().toLowerCase())
-      throw Error('Ambiguous NBA game.');
+      throw Error('Ambiguous game.');
     seen.add(e.id.trim());
     const quotes=books.map(key=>quote(e,key));
     return {id:e.id,away:e.away_team,home:e.home_team,quotes,complete:quotes.every(q=>q.state==='Pair')};

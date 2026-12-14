@@ -1,4 +1,4 @@
-import {inspect, example, endpoint, comparePair, compareClocks} from './check.mjs?v=clocks3';
+import {inspect, example, selection, initialLeague, comparePair, compareClocks} from './check.mjs?v=leagues4';
 
 const el=id=>document.getElementById(id);
 const campaigns=new Map([
@@ -20,9 +20,28 @@ if(via.length===1 && campaigns.has(via[0])) {
   ['source','medium','campaign','content'].forEach((key,i)=>signup.searchParams.set('utm_'+key,params[i]));
   el('signup').href=signup;
 }
-// Keep the incoming campaign. Only the position of the signup link changes.
-const pairedURL=new URL(el('signup').href);
-pairedURL.searchParams.set('utm_content','pair_'+pairedURL.searchParams.get('utm_content'));
+const signupBase=new URL(el('signup').href);
+const content=signupBase.searchParams.get('utm_content');
+let current=initialLeague(location.search);
+let pairedURL;
+function updateLinks() {
+  const signup=new URL(signupBase);
+  const suffix=content==='nba_check' ? current.code+'_check'
+    : current.code==='nba' ? content : content+'_'+current.code;
+  signup.searchParams.set('next',current.next);
+  signup.searchParams.set('utm_content',suffix);
+  el('signup').href=signup.href;
+  pairedURL=new URL(signup);
+  pairedURL.searchParams.set('utm_content','pair_'+suffix);
+  el('raw').href=current.endpoint;
+  el('raw').textContent='Open the '+current.label+' JSON';
+  el('check').textContent='Check the '+current.label+' sample →';
+  document.querySelectorAll('[data-league]').forEach(n=>n.textContent=current.label);
+  const share=new URL('./?via=share',location.href);
+  if(current.code!=='nba') share.searchParams.set('league',current.code);
+  el('share').href=share.href;
+  el('copied').textContent='Only the league and test link are shared. Each reader runs a fresh request.';
+}
 
 let savedSample=null;
 function clearSample() {
@@ -46,11 +65,13 @@ if(navigator.clipboard?.writeText) {
   link.textContent='Copy link for a teammate';
   link.addEventListener('click',async e=>{
     e.preventDefault();
+    const target=link.href;
     try {
-      await navigator.clipboard.writeText(link.href);
+      await navigator.clipboard.writeText(target);
+      if(link.href!==target) return;
       el('copied').textContent='Test link copied. No games or prices included.';
     } catch {
-      el('copied').textContent='Copy this address manually: '+link.href;
+      if(link.href===target) el('copied').textContent='Copy this address manually at '+target;
     }
   });
 }
@@ -62,7 +83,7 @@ function add(parent,tag,content) {
   return a;
 }
 function render(board, time) {
-  const {rows,complete}=inspect(board);
+  const {rows,complete}=inspect(board,time ? current.key : example.sport_key);
   const list=document.createDocumentFragment();
   // Keep every incomplete game visible. The download preserves response order.
   const ordered=time && complete ? [...rows].sort((a,b)=>Number(b.complete)-Number(a.complete)) : rows;
@@ -98,42 +119,58 @@ function render(board, time) {
     }
     if(time && row===ordered[0] && row.complete) {
       const prompt=el('continue').content.cloneNode(true);
+      prompt.querySelectorAll('[data-league]').forEach(n=>n.textContent=current.label);
       prompt.querySelector('a').href=pairedURL.href;
       list.append(prompt);
     }
   }
   el('games').replaceChildren(list);
-  el('mode').textContent=time?'Public NBA sample':'Fictional example';
+  el('mode').textContent=time?'Public '+current.label+' sample':'Fictional example';
   el('summary').textContent=rows.length
     ? 'Both prices and clocks at both books in '+complete+' of '+rows.length+(rows.length===1?' game.':' games.')
     : 'The sample returned zero games. No comparison possible.';
   el('receipt').textContent=(time?'Read at '+time+' · ':'')+(rows.length?'Away / home · American odds · One market timestamp per book':'');
   el('reset').hidden=!time;
   if(time && complete) el('receipt').textContent+=' · Paired games first';
+  if(time && !complete) el('receipt').textContent+=' · Try another league or check your game in the request builder below.';
   savedSample=time ? board : null;
   el('save').hidden=!savedSample;
   el('output').hidden=false;
 }
 
 let active;
-el('reset').onclick=()=>{
+function reset(){
   active?.abort();
   active=null;
   render(example);
   el('check').disabled=false;
-};
+}
+el('reset').onclick=reset;
+const choices=el('leagues').querySelectorAll('input');
+choices.forEach(input=>{
+  input.checked=input.value===current.code;
+  input.onchange=()=>{
+    if(!input.checked) return;
+    current=selection(input.value);
+    updateLinks();
+    reset();
+    const url=new URL(location.href);
+    url.searchParams.set('league',current.code);
+    history.replaceState(null,'',url);
+  };
+});
 el('check').onclick=async()=>{
   const request=new AbortController();
   active=request;
   el('check').disabled=true;
   el('reset').hidden=false;
   clearSample();
-  el('mode').textContent='NBA sample';
+  el('mode').textContent=current.label+' sample';
   el('summary').textContent='Checking both books…';
   el('receipt').textContent='';
   const timer=setTimeout(()=>request.abort(),15000);
   try {
-    const res=await fetch(endpoint,{credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer',signal:request.signal});
+    const res=await fetch(current.endpoint,{credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer',signal:request.signal});
     if(res.status!==200) throw Error('HTTP '+res.status);
     const board=await res.json();
     if(board?.demo!==true || request.signal.aborted) throw Error('Unexpected sample');
@@ -148,5 +185,6 @@ el('check').onclick=async()=>{
     if(active===request) { active=null; el('check').disabled=false; }
   }
 };
-render(example);
-el('check').disabled=false;
+updateLinks();
+reset();
+el('leagues').hidden=false;
