@@ -1,0 +1,31 @@
+# ParlayAPI sports odds examples
+
+> Published by ParlayAPI. These examples help developers inspect sports odds, compare bookmaker prices and test archive coverage. This collection is maintained by the provider.
+
+## No-key requests
+
+- [OpenAPI definition](https://raw.githubusercontent.com/JacobiusMakes/parlayapi-collections/main/openapi/sports-data-preview.json) for two public read operations.
+- [Browser console](https://jacobiusmakes.github.io/parlayapi-collections/) with direct JSON links and curl examples.
+- [NBA moneylines](https://parlay-api.com/v1/try/basketball_nba/odds)
+- [NFL moneylines](https://parlay-api.com/v1/try/americanfootball_nfl/odds)
+- [NHL moneylines](https://parlay-api.com/v1/try/icehockey_nhl/odds)
+- [Archive row count and dates for one NBA source](https://parlay-api.com/v1/historical/coverage?sport_key=basketball_nba&source=draftkings_an)
+
+The rate-limited previews show at most five events per request. Missing games and books can fall outside the sample. Archive bounds may include gaps and rows without a price. A failed request leaves the result unknown.
+
+## Worked examples
+
+- [Two-sided NBA moneylines](https://jacobiusmakes.github.io/parlayapi-collections/nba-odds-api/)
+- [NFL returns across two books](https://jacobiusmakes.github.io/parlayapi-collections/nfl-odds-api/)
+- [Hockey moneylines with two negative prices](https://jacobiusmakes.github.io/parlayapi-collections/nhl-odds-api/)
+- [Compare market timestamps with price changes](https://jacobiusmakes.github.io/parlayapi-collections/nba-odds-api/price-changes/)
+- [Match lines in saved files when migrating from The Odds API](https://jacobiusmakes.github.io/parlayapi-collections/same-line/)
+- [Compare API costs for a polling schedule](https://jacobiusmakes.github.io/parlayapi-collections/odds-api-cost/)
+
+The dated examples describe specific responses. Team outcomes, event identity, bookmaker, market and settlement terms matter when comparing prices. A market timestamp alone cannot establish that a price changed.
+
+## Production use
+
+- [ParlayAPI documentation](https://parlay-api.com/docs)
+- [Current plans and credits](https://parlay-api.com/pricing)
+- [Terms](https://parlay-api.com/terms)
