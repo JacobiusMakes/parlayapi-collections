@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#f8f7f1">
+<title>NBA favorite splits • Compare moneylines in a browser or Mac menu bar | ParlayAPI</title>
+<meta name="description" content="See which NBA games have different favorites across sportsbooks. Compare both teams’ prices and update times, or get the free xbar and SwiftBar plugin. No API key needed.">
+<link rel="canonical" href="https://jacobiusmakes.github.io/parlayapi-collections/nba-splits/">
+<link rel="stylesheet" href="court.css">
+<script defer src="nba-splits.10m.js"></script>
+<script defer src="view.js"></script>
+</head>
+<body>
+<header><a href="../" class="brand"><span aria-hidden="true">P</span> ParlayAPI</a>
+<a href="#mac">Get the Mac plugin ↓</a></header>
+<main>
+<section class="intro">
+ <div class="type">
+  <p class="tag"><span aria-hidden="true">◉</span> &nbsp; NBA &nbsp; / &nbsp; GAME WINNER</p>
+  <h1>One game.<br>Two favorites<span>.</span></h1>
+  <p>For Toronto at Charlotte, bet365 favored the Hornets. BetMGM favored the Raptors. FanDuel priced them evenly.</p>
+  <p class="small">Three books from the December 14, 2026 sample. The smaller payout on the same winning stake marks the favorite.</p>
+  <button id="load" hidden>Check the NBA sample <span>↗</span></button>
+  <p class="hint">Up to five games per check. No login. <a href="https://parlay-api.com/v1/try/basketball_nba/odds">View raw JSON</a></p>
+  <p id="notice" role="status" aria-live="polite"></p>
+ </div>
+ <div class="board" id="board" aria-label="Price comparison" tabindex="-1">
+  <div class="eyebrow"><span id="mode">SAVED EXAMPLE</span><span id="asof">14 DEC 2026</span></div>
+  <div id="games" hidden><label for="game">Choose a matchup</label><select id="game"></select></div>
+  <div id="contents">
+   <h2>TOR <i>at</i> CHA <b>Split</b></h2>
+   <div class="scores"><div><strong>1</strong> favor TOR</div><div><strong>1</strong> even</div><div><strong>1</strong> favor CHA</div></div>
+   <div class="bar" aria-hidden="true"><span></span><span></span><span></span></div>
+   <table>
+    <caption>American prices and market updates in UTC</caption>
+    <thead><tr><th>Sportsbook</th><th>TOR</th><th>CHA</th><th>Updated</th></tr></thead>
+    <tbody>
+     <tr><th>bet365</th><td>−109</td><td class="home">−111</td><td>19:23:49</td></tr>
+     <tr><th>BetMGM</th><td class="away">−110</td><td>−108</td><td>19:23:55</td></tr>
+     <tr><th>FanDuel</th><td>−108</td><td>−108</td><td>19:24:17</td></tr>
+    </tbody>
+   </table>
+  </div>
+  <div class="under"><span id="key">Underlined prices mark favorites.</span><button id="reset" hidden>Show example</button></div>
+ </div>
+</section>
+<section class="build">
+ <div><h2>Build your own comparison</h2><p>Open the NBA game-winner request in the playground after signup. Check <a href="https://parlay-api.com/pricing">plan limits</a> before using your key.</p></div>
+ <a class="cta" id="signup" href="https://parlay-api.com/signup?next=%2Fplayground%3Fsport%3Dbasketball_nba%26markets%3Dh2h%23project&amp;utm_source=github&amp;utm_medium=developer_tool&amp;utm_campaign=nba_split_board&amp;utm_content=web">Get a free API key ↗</a>
+</section>
+<section id="mac">
+ <div>
+  <p class="tag">MAC &nbsp; / &nbsp; XBAR + SWIFTBAR</p>
+  <h2>Take the board with you.</h2>
+  <p>Keep a split count in your menu bar. Open a game to see which way each book leans and when it updated its prices.</p>
+  <a class="cta" download="nba-splits.10m.js" href="nba-splits.10m.js">Download the plugin ↓</a>
+  <p class="small"><a href="https://github.com/JacobiusMakes/parlayapi-collections/blob/main/docs/nba-splits/nba-splits.10m.js">Read the source</a> · One JavaScript file · No API key</p>
+ </div>
+ <ol>
+  <li>Install <a href="https://nodejs.org/">Node.js 22 or newer</a>. The plugin host must be able to find <code>node</code> on its PATH.</li>
+  <li>Inspect the downloaded file. In Terminal, run it from your download folder to preview the menu text.<pre><code>node nba-splits.10m.js</code></pre></li>
+  <li>Make it executable, then move it to your <a href="https://github.com/matryer/xbar">xbar</a> or <a href="https://github.com/swiftbar/SwiftBar">SwiftBar</a> plugin folder. Refresh the app.<pre><code>chmod +x nba-splits.10m.js</code></pre></li>
+ </ol>
+</section>
+<section class="rules">
+ <h2>How to read a split</h2>
+ <p>Two books can favor opposite teams even when both prices start with a minus sign. At −111, a winning $100 returns about $190.09 including the stake. At −109, it returns about $191.74. The smaller return made Charlotte the favorite at bet365 in the saved example. Equal payouts count as even.</p>
+ <p>Each check reads the public NBA sample once. The Mac plugin requests a new sample every ten minutes while running. The service can limit requests from a shared network. A failed read shows an error. A dash means no game qualified. Zero splits means at least one game qualified but none had books favoring opposite sides.</p>
+ <details><summary>Which games and books count?</summary>
+ <p>At the time of the check we keep games with a reported future start and at least two eligible books. A book needs a single game-winner market (<code>h2h</code>) and a whole American price of ±100 to ±5000 for each team. We skip duplicate book IDs and rows flagged as suspended, stale, delayed or restricted. The market needs a UTC update time ending in Z within ten minutes of the check and within two minutes of the newest eligible market in that game. Times shown are month-day and UTC. Reported book ages and timestamps can also exclude a row.</p>
+ <p>We check bet365, BetMGM, BetRivers, Caesars, DraftKings, Fanatics, FanDuel, Hard Rock Bet, Parx, BetOnline and Bovada when present. This limited sample can miss games and prices. Quotes may never have been available together. A split describes the prices, without predicting the winner or establishing identical settlement rules.</p>
+ </details>
+ <p><a href="../two-books/">Compare two winning payouts</a> &nbsp;·&nbsp; <a href="https://parlay-api.com/docs">API docs</a></p>
+</section>
+</main>
+<footer>ParlayAPI &nbsp; / &nbsp; Developer tools <a href="../">Try another request →</a></footer>
+</body>
+</html>
