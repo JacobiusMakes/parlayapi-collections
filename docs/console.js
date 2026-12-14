@@ -3,8 +3,8 @@
   status.hidden = false;
   status.textContent = 'Loading the two public operations…';
   try {
-    const schemaURL = 'https://raw.githubusercontent.com/JacobiusMakes/parlayapi-collections/10c52aa304c6764a9a594008a31d31d48864a33a/openapi/sports-data-preview.json';
-    const response = await fetch(schemaURL, {credentials: 'omit'});
+    const schemaURL = './sports-data-preview.json';
+    const response = await fetch(schemaURL, {credentials: 'omit', integrity: 'sha384-2Km+2jMz8YTliZqhwXP9fohgZ8aBp77K4D56myqkOH7UQ/d4wKARn6lnszP9h6C4'});
     if (!response.ok) throw new Error('Schema unavailable');
     const spec = await response.json();
     SwaggerUIBundle({

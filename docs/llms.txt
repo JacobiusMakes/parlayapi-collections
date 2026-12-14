@@ -9,11 +9,14 @@
 - [NBA moneylines](https://parlay-api.com/v1/try/basketball_nba/odds)
 - [NFL moneylines](https://parlay-api.com/v1/try/americanfootball_nfl/odds)
 - [NHL moneylines](https://parlay-api.com/v1/try/icehockey_nhl/odds)
-- [Archive row count and dates for one NBA source](https://parlay-api.com/v1/historical/coverage?sport_key=basketball_nba&source=draftkings_an)
+- [Find the NBA archive source keys](https://parlay-api.com/v1/historical/coverage?sport_key=basketball_nba). Choose an exact by_source key before narrowing the request.
+- [Archive row count and dates for one NBA source](https://parlay-api.com/v1/historical/coverage?sport_key=basketball_nba&source=draftkings)
 
 The rate-limited previews show at most five events per request. Missing games and books can fall outside the sample. Archive bounds may include gaps and rows without a price. A failed request leaves the result unknown.
 
 ## Worked examples
+
+- [Check two-sided sportsbook prices with Codex or Claude Code](https://github.com/JacobiusMakes/parlayapi-agent-tools/tree/main/plugins/odds-check). This provider-maintained plugin can also use a saved file.
 
 - [Two-sided NBA moneylines](https://jacobiusmakes.github.io/parlayapi-collections/nba-odds-api/)
 - [NFL returns across two books](https://jacobiusmakes.github.io/parlayapi-collections/nfl-odds-api/)
