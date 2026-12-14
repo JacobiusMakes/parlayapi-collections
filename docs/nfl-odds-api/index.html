@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NFL odds API without a key | DraftKings and FanDuel moneylines | ParlayAPI</title>
+<meta name="description" content="Try the ParlayAPI NFL odds API in your browser or with curl. Compare DraftKings and FanDuel moneylines, check market timestamps and see a five-game example.">
+<link rel="canonical" href="https://jacobiusmakes.github.io/parlayapi-collections/nfl-odds-api/">
+<link rel="stylesheet" href="../moneylines/field.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "NFL odds API without a key | DraftKings and FanDuel moneylines | ParlayAPI", "url": "https://jacobiusmakes.github.io/parlayapi-collections/nfl-odds-api/", "datePublished": "2026-12-14", "description": "Try the ParlayAPI NFL odds API in your browser or with curl. Compare DraftKings and FanDuel moneylines, check market timestamps and see a five-game example.", "author": {"@type": "Organization", "name": "ParlayAPI", "url": "https://parlay-api.com/"}}</script>
+<script type="module" src="../moneylines/live.mjs"></script>
+</head>
+<body data-league="nfl">
+<header><a class="brand" href="../">ParlayAPI</a><nav class="nav"><a href="../nhl-odds-api/">NHL odds</a><a href="../nba-odds-api/">NBA odds</a></nav></header>
+<main>
+<div class="hero">
+<div>
+<p class="tag">NFL &nbsp; / &nbsp; Moneylines</p>
+<h1>Try the NFL odds API without a key</h1>
+<p class="intro">Which book quoted a bigger return on Pittsburgh? Start with both sides of the Steelers game, then check another NFL sample in one request.</p>
+<div class="actions"><button id="refresh" hidden>Check the NFL sample</button><a href="#request">See the request</a></div>
+<div id="response" role="status" aria-live="polite"></div>
+<p class="more"><a href="https://parlay-api.com/signup?next=%2Fplayground%3Fsport%3Damericanfootball_nfl%26markets%3Dh2h%23project&amp;utm_source=github&amp;utm_medium=field_guide&amp;utm_campaign=two_book_field_notes&amp;utm_content=nfl">Get a free NFL API key</a> to build your own query.</p>
+</div>
+<aside class="demo"><p class="mini">Saved example &nbsp; / &nbsp; Dec 14, 2026</p>
+<h2>Pittsburgh Steelers</h2>
+<b>+211 &nbsp; DraftKings</b>
+<b>+225 &nbsp; FanDuel</b>
+<p>At Jacksonville Jaguars</p>
+<small>Market times &nbsp; 22:47:46 and 22:47:30 UTC</small>
+</aside></div>
+<div id="current"></div>
+<noscript><p>Open the <a href="https://parlay-api.com/v1/try/americanfootball_nfl/odds">public NFL JSON</a> directly to see the current response.</p></noscript>
+<section>
+<h2>What changes on a $100 stake?</h2><p>DraftKings showed +211 for Pittsburgh. FanDuel showed +225. With the stake returned, those prices would pay $311 and $325 if Pittsburgh won. The difference is $14. The two market timestamps were 16 seconds apart.</p>
+<p><a href="../payout-card/#nfl/10000/211/225">Change the stake for the Pittsburgh Steelers example</a></p>
+</section>
+<section id="request">
+<h2>How do I get NFL odds with curl?</h2>
+<p>ParlayAPI’s public <code>americanfootball_nfl</code> preview returns up to five events per response. No account or API key is required. The preview is rate limited. If it returns HTTP 429, stop and check the response headers before trying later.</p>
+<pre><code>curl -fsS 'https://parlay-api.com/v1/try/americanfootball_nfl/odds'</code></pre>
+<div class="actions"><a href="https://parlay-api.com/v1/try/americanfootball_nfl/odds">Open the raw JSON</a><a href="#project">Build a request with a free key</a></div>
+<p>Start with <code>events[].id</code>. Within that event, look up each <code>bookmakers[].key</code>, then the market with <code>key = h2h</code>. Match each outcome by team name. Use the market’s <code>last_update</code>. A new timestamp alone cannot tell you whether the price changed.</p>
+<p>Check how each book settles a tie and whether overtime counts. The absence of a Draw outcome in this two-team example does not answer either question.</p>
+</section>
+<section>
+<h2>What came back on December 14?</h2>
+<p>All five games in this saved response passed the two-book check. Other requests can return fewer games, different books or no rows. These are sample prices from that request.</p>
+<table>
+<caption>Dec 14, 2026 at 22:47:50 UTC · American odds and market times in UTC</caption>
+<thead><tr><th scope="col">Away / home</th><th scope="col">DraftKings</th><th scope="col">FanDuel</th></tr></thead>
+<tbody><tr><th scope="row">Pittsburgh Steelers</th><td>+211<span>22:47:46</span></td><td>+225<span>22:47:30</span></td></tr><tr><th scope="row">Jacksonville Jaguars</th><td>−256<span>22:47:46</span></td><td>−275<span>22:47:30</span></td></tr></tbody>
+<tbody><tr><th scope="row">San Francisco 49ers</th><td>−680<span>22:47:15</span></td><td>−950<span>22:47:30</span></td></tr><tr><th scope="row">Los Angeles Chargers</th><td>+495<span>22:47:15</span></td><td>+640<span>22:47:30</span></td></tr></tbody>
+<tbody><tr><th scope="row">Seattle Seahawks</th><td>−640<span>22:47:46</span></td><td>−800<span>22:47:30</span></td></tr><tr><th scope="row">Philadelphia Eagles</th><td>+472<span>22:47:46</span></td><td>+560<span>22:47:30</span></td></tr></tbody>
+<tbody><tr><th scope="row">New York Jets</th><td>−187<span>22:47:15</span></td><td>−178<span>22:47:30</span></td></tr><tr><th scope="row">Arizona Cardinals</th><td>+157<span>22:47:15</span></td><td>+150<span>22:47:30</span></td></tr></tbody>
+<tbody><tr><th scope="row">Chicago Bears</th><td>+120<span>22:47:15</span></td><td>+120<span>22:47:30</span></td></tr><tr><th scope="row">Buffalo Bills</th><td>−142<span>22:47:15</span></td><td>−142<span>22:47:30</span></td></tr></tbody>
+</table>
+<p>On the same board, both books quoted Chicago at +120 and Buffalo at −142. Equal prices can be a valid result.</p>
+<details><summary>How does the check work?</summary>
+<p>For each event the checker looks for one two-team moneyline at each named book. It requires both team names, integer American prices with absolute values from 100 to 5,000 and valid market times no more than two minutes apart. It excludes explicit restrictions such as suspended quotes. The time limit measures the gap between timestamps. Both quotes could still be old. A failed comparison leaves availability unresolved.</p>
+<a href="https://github.com/JacobiusMakes/parlayapi-collections/blob/main/docs/two-books/check.mjs">Read the comparison code on GitHub</a></details>
+</section>
+<section class="checkout" id="project"><h2>Build your own NFL request</h2>
+<p>Ready to go beyond the public sample? Start with the NFL moneyline selected in the request builder. Review the filters and credit cost before running a keyed request.</p>
+<a class="btn" id="key" href="https://parlay-api.com/signup?next=%2Fplayground%3Fsport%3Damericanfootball_nfl%26markets%3Dh2h%23project&amp;utm_source=github&amp;utm_medium=field_guide&amp;utm_campaign=two_book_field_notes&amp;utm_content=nfl">Get a free NFL API key</a>
+</section>
+</main>
+<footer><a href="../two-books/?league=nfl">Compare two books</a><a href="../odds-api-cost/">Estimate monthly usage</a><a href="https://github.com/JacobiusMakes/parlayapi-collections/tree/main/openapi">OpenAPI files</a></footer>
+</body>
+</html>
