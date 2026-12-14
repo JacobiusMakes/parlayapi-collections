@@ -2,6 +2,8 @@
 
 Explore sports odds, inspect a player prop or rehearse a request against fictional NFL fixtures. The sandbox works without a key.
 
+[Which NBA games split the sportsbooks?](https://jacobiusmakes.github.io/parlayapi-collections/nba-splits/) Check a public sample in the browser or use the [xbar and SwiftBar plugin](docs/nba-splits/nba-splits.10m.js) on your Mac. The same file compares two-sided prices and market updates in both places. No key required.
+
 **Em português** · [Compare as datas do arquivo do Brasileirão](https://jacobiusmakes.github.io/parlayapi-collections/brasileirao/) antes de escolher um período para estudar. A consulta de cobertura dispensa chave.
 
 [Compare monthly API costs](https://jacobiusmakes.github.io/parlayapi-collections/odds-api-cost/) · Price a US odds feed on The Odds API and ParlayAPI. Adjust polling frequency, leagues and markets to see the first plan that fits each credit budget.
