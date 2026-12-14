@@ -4,47 +4,114 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Try a sports odds API in your browser | ParlayAPI</title>
-  <meta name="description" content="Inspect a public NBA moneyline or look up archive rows by sport and source. Run two read-only ParlayAPI requests in your browser without an API key.">
+  <meta name="description" content="Try NBA, NFL or NHL moneylines without a key. Compare two books, read market timestamps and check historical coverage by sport and source in the ParlayAPI browser console.">
   <link rel="canonical" href="https://jacobiusmakes.github.io/parlayapi-collections/">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swagger-ui-dist@5.36.0/swagger-ui.css" integrity="sha384-z/AtSaOHGn5MJ5auAHXUypohywlIWLBZo1jeGmhdpVIbCnFhxAH92cwdV41oyINc" crossorigin="anonymous">
   <link rel="stylesheet" href="console.css">
   <script defer src="https://cdn.jsdelivr.net/npm/swagger-ui-dist@5.36.0/swagger-ui-bundle.js" integrity="sha384-fUpRgC19yPykTqzdrUbdAg8NTiu16NEKf9U12J+IJWCg8/1mEI8f2+PEIz60Wyd+" crossorigin="anonymous"></script>
   <script defer src="console.js"></script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "CollectionPage", "name": "Try a sports odds API in your browser", "url": "https://jacobiusmakes.github.io/parlayapi-collections/", "publisher": {"@type": "Organization", "name": "ParlayAPI", "url": "https://parlay-api.com/"}, "hasPart": [{"@type": "WebPage", "name": "NBA odds API without a key", "url": "https://jacobiusmakes.github.io/parlayapi-collections/nba-odds-api/"}, {"@type": "WebPage", "name": "NFL odds API without a key", "url": "https://jacobiusmakes.github.io/parlayapi-collections/nfl-odds-api/"}, {"@type": "WebPage", "name": "NHL odds API without a key", "url": "https://jacobiusmakes.github.io/parlayapi-collections/nhl-odds-api/"}]}</script>
 </head>
 <body>
-<header><a class="brand" href="https://parlay-api.com/">ParlayAPI</a><a href="https://github.com/JacobiusMakes/parlayapi-collections/tree/main/openapi">Import the schema ↗</a></header>
+<header>
+  <a class="brand" href="https://parlay-api.com/">ParlayAPI</a>
+  <nav aria-label="Project"><a href="https://github.com/JacobiusMakes/parlayapi-collections/tree/main/openapi">Import the schema ↗</a><a class="key" href="https://parlay-api.com/signup?utm_source=github_pages&amp;utm_medium=api_reference&amp;utm_campaign=sports_data_preview&amp;utm_content=browser_console">Get a free API key</a></nav>
+</header>
 <main>
-  <h1>Read a basketball moneyline.</h1>
-  <p class="intro">What price did one bookmaker quote for each team? Run the NBA preview and inspect the response. You can change the sport or check the historical archive below. Both requests work without an account.</p>
-  <a class="jump" href="#requests">Try the two requests ↓</a>
-  <p>Already have two prices? <a href="payout-card/">Calculate the difference on a win and save a shareable card.</a></p>
-  <div class="reads">
-    <section><h2>Game odds</h2><p>Open the preview, choose <code>basketball_nba</code> and select <strong>Execute</strong>. Pick one event and bookmaker. Under its <code>h2h</code> market, look for both team names, their American prices and the market’s update time.</p><a href="https://parlay-api.com/v1/try/basketball_nba/odds">Open the NBA response directly ↗</a> · <a href="fanduel-nba/">Check both FanDuel team prices</a> · <a href="two-books/">Compare what $100 would return at DraftKings and FanDuel for either NBA team</a> or check <a href="two-books/?league=nfl">NFL</a> and <a href="two-books/?league=nhl">NHL</a> moneylines with market timestamps.</section>
-    <section><h2>Archive coverage</h2><p>Use <code>basketball_nba</code> and <code>draftkings_an</code> to look up the recorded row count and earliest and latest game dates. A date range can contain gaps. Check a priced sample for a specific game or market.</p><a href="https://parlay-api.com/v1/historical/coverage?sport_key=basketball_nba&amp;source=draftkings_an">Open the archive response directly ↗</a></section>
+  <div class="hero">
+    <div>
+      <h1>Try a sports odds API without a key</h1>
+      <p class="intro">Compare two books on the same game. See what each team would pay on a win and when each market was updated.</p>
+      <div class="actions"><a class="jump" href="#requests">Run a request ↓</a><a href="#guides">Browse examples</a></div>
+    </div>
+    <aside aria-label="Example prices">
+      <p class="label">NFL · Sample · Dec 14, 2026</p>
+      <h2>Steelers at Jaguars</h2>
+      <p>Pittsburgh to win &nbsp; · &nbsp; American odds</p>
+      <div class="quote"><span>DraftKings<small>22:47:46 UTC</small></span><b>+211</b></div>
+      <div class="quote"><span>FanDuel<small>22:47:30 UTC</small></span><b>+225</b></div>
+      <a href="nfl-odds-api/">Where does the $14 difference on $100 come from?</a>
+    </aside>
   </div>
-  <p>Why do +105 and −125 add up to 104.34% in implied probability? <a href="https://go.dev/play/p/7_tNLOjW4Nu">Change a price in the Go Playground</a> or <a href="https://github.com/JacobiusMakes/parlayapi-collections/blob/main/go/moneyline/README.md#compare-your-own-two-prices">compare your own two prices on Windows, Mac or Linux</a>.</p>
-  <p>Try a keyless moneyline request for <a href="nfl-odds-api/">NFL football</a> or <a href="nhl-odds-api/">NHL hockey</a>. Compare two books and their market timestamps.</p>
-  <p><a href="nba-odds-api/">How much NBA data comes back without a key?</a> Check both prices and the market clock. <a lang="ko" href="nba-odds-api/ko/">한국어 가이드</a></p>
-  <p><a href="nba-splits/">Do the sportsbooks agree on the NBA favorite?</a> See the prices side by side in a browser or your Mac menu bar.</p>
-  <p>Scheduling coverage on Windows? <a href="https://github.com/JacobiusMakes/parlayapi-collections/tree/main/powershell">Read NBA starts in your own time zone with PowerShell</a>. The first example runs offline.</p>
-  <p><a href="odds-api-cost/">The Odds API vs ParlayAPI cost calculator</a> · See how a second market changes your monthly credit budget.</p>
-  <p>Moving from The Odds API? <a href="same-line/">Compare NBA spreads, totals and moneylines in two saved JSON files</a>. The checker runs locally. Start with a fictional five-point finish.</p>
-  <h2 id="requests" class="console-heading">Run a request</h2>
-  <p>Evaluating same-game parlay prices? <a href="sgp-quote/">Check whether a book offered a price for your exact two legs</a> using a saved calculator result and two fictional records.</p>
-  <p>Reading soccer prices? <a href="soccer-draw/">Check which bookmaker returned home, away and draw</a> in a fictional match, then download the jq filter for your own terminal.</p>
-  <p class="console-help">Open either GET operation. Each execution sends one request. An HTTP 200 preview with an empty events array returned zero events for that request. A failed request leaves the count unknown.</p>
-  <noscript><p>Use either direct response link above to read the JSON with JavaScript disabled.</p></noscript>
-  <p id="status" role="status" hidden></p>
-  <div id="swagger-ui"></div>
-  <p><a href="postgres-books/">Check missing bookmakers in PostgreSQL</a> before importing the preview into your own database.</p>
-  <section class="next"><h2>Use the result in your project</h2><p>Swagger UI displays the request URL and a curl command after execution. Import the two-operation schema into your own client to repeat the check.</p><details id="node-preview"><summary>Run the NBA preview from a Node.js terminal</summary>
+
+  <nav class="leagues" aria-label="League previews">
+    <a href="nba-odds-api/"><strong>NBA</strong>Check both team prices</a>
+    <a href="nfl-odds-api/"><strong>NFL</strong>Compare winning returns</a>
+    <a href="nhl-odds-api/"><strong>NHL</strong>Identify the favorite</a>
+  </nav>
+
+  <section id="requests">
+    <h2>Run a request</h2>
+    <p class="console-help">Choose a direct JSON link or open a GET operation below and select <strong>Execute</strong>. Each sends one public request. No login needed.</p>
+    <div class="reads">
+      <section>
+        <h3>Game odds</h3>
+        <p>Try <code>basketball_nba</code>. Look for both named outcomes in one book’s <code>h2h</code> market and read <code>last_update</code>. The preview returns up to five events.</p>
+        <a href="https://parlay-api.com/v1/try/basketball_nba/odds">Open the NBA response ↗</a>
+      </section>
+      <section>
+        <h3>Archive coverage</h3>
+        <p>Try <code>basketball_nba</code> and <code>draftkings_an</code>. Check row counts and the first and last game dates. The range can have gaps or rows without prices.</p>
+        <a href="https://parlay-api.com/v1/historical/coverage?sport_key=basketball_nba&amp;source=draftkings_an">Open the archive response ↗</a>
+      </section>
+    </div>
+    <p class="hint">An empty <code>events</code> array on HTTP 200 means zero events in that preview. A failed request leaves the count unknown.</p>
+    <noscript>Use the direct response links above with JavaScript off.</noscript>
+    <p id="status" role="status" hidden></p>
+    <div id="swagger-ui"></div>
+  </section>
+
+  <section id="guides">
+    <h2>Where are you in your project?</h2>
+    <div class="shelf">
+      <section><h3>Read a price</h3>
+        <ul>
+          <li><a href="two-books/">Compare DraftKings and FanDuel on a $100 stake</a> for the NBA, <a href="two-books/?league=nfl">NFL</a> or <a href="two-books/?league=nhl">NHL</a>.</li>
+          <li><a href="fanduel-nba/">Find both teams at FanDuel</a></li>
+          <li><a href="nba-splits/">Do the books disagree on the NBA favorite?</a></li>
+          <li><a href="nba-odds-api/price-changes/">Did the price change or just the clock?</a></li>
+          <li><a href="payout-card/">Calculate two winning returns for your own stake</a></li>
+        </ul>
+      </section>
+      <section><h3>Evaluate a provider</h3>
+        <ul>
+          <li><a href="odds-api-cost/">Compare monthly usage costs for The Odds API and ParlayAPI</a></li>
+          <li><a href="same-line/">Match NBA spreads, totals and moneylines across saved files</a> before migrating.</li>
+          <li><a href="sgp-quote/">Distinguish a calculator result from a sportsbook’s offer</a></li>
+          <li><a href="agency-trial/">Rehearse a six-case evaluation for a client</a></li>
+        </ul>
+      </section>
+      <section><h3>Handle missing data</h3>
+        <ul>
+          <li><a href="postgres-books/">Find missing books in PostgreSQL</a></li>
+          <li><a href="stream-replay/">When should a scoreboard hide a price?</a> Replay a withdrawal and reconnect.</li>
+          <li><a href="soccer-draw/">Check home, away and draw with jq</a></li>
+        </ul>
+      </section>
+      <section><h3>Try another client</h3>
+        <ul>
+          <li><a href="https://go.dev/play/p/7_tNLOjW4Nu">Change a price in the Go Playground</a> or <a href="https://github.com/JacobiusMakes/parlayapi-collections/blob/main/go/moneyline/README.md#compare-your-own-two-prices">check two prices locally</a>.</li>
+          <li><a href="https://github.com/JacobiusMakes/parlayapi-collections/tree/main/powershell">Display NBA starts in local time with PowerShell</a></li>
+          <li><a href="https://geminicli.com/extensions/?name=JacobiusMakesparlayapi-gemini-extension">Find the ParlayAPI extension in the Gemini CLI gallery</a>. After installing it, run <code>/parlay:leagues</code> to check event counts.</li>
+        </ul>
+      </section>
+    </div>
+  </section>
+
+  <section class="next">
+    <h2>Use the result in your project</h2>
+    <p>Swagger UI displays a request URL and curl command after execution. <a href="https://github.com/JacobiusMakes/parlayapi-collections/tree/main/openapi">Import the two-operation schema</a> to repeat the check in your own client.</p>
+    <details id="node-preview"><summary>Run the NBA preview from a Node.js terminal</summary>
     <p>With Node.js 18 or later, paste this command into an empty directory. It makes one new public request, so the game or price can differ from the browser result.</p>
     <p><code>npm exec --yes --package=https://github.com/JacobiusMakes/parlay-api-js/releases/download/v0.6.0/parlay-api-0.6.0.tgz -- parlay-preview nba</code></p>
     <p>Read the bookmaker, team and American odds together. Add <code>--json</code> to see every event in this sample. <a href="https://github.com/JacobiusMakes/parlay-api-js/releases/tag/v0.6.0">JavaScript SDK release and examples</a></p>
-  </details><p>Choosing a league for your next request? Open the <a href="https://geminicli.com/extensions/?name=JacobiusMakesparlayapi-gemini-extension">ParlayAPI extension in the Gemini CLI gallery</a>, install it, then run <code>/parlay:leagues</code> to read NBA, NFL and NHL event counts from one public board response.</p><a href="https://github.com/JacobiusMakes/parlayapi-collections/tree/main/openapi">OpenAPI import instructions</a> <a href="https://parlay-api.com/signup?utm_source=github_pages&amp;utm_medium=api_reference&amp;utm_campaign=sports_data_preview&amp;utm_content=browser_console">Get a key for your project ↗</a></section>
-  <p lang="pt-BR"><a href="brasileirao/">Quais fontes do Brasileirão abrangem seu período?</a> Compare as datas do arquivo por fonte, sem chave.</p>
-  <p>Working on a live scoreboard? <a href="stream-replay/">Decide when to hide a basketball quote</a> through a heartbeat, withdrawal and reconnect. Replay the same decisions in Python or Node.js.</p>
-  <p>Building for a client? <a href="agency-trial/">Rehearse six integration cases and print a project brief</a> with fictional inputs.</p>
+  </details>
+  </section>
+  <footer>
+    <a lang="pt-BR" href="brasileirao/">Brasileirão por fonte e período</a>
+    <a lang="ko" href="nba-odds-api/ko/">NBA 배당률 한국어 가이드</a>
+    <a href="llms.txt">Plain-text guide</a><a href="sitemap.xml">Sitemap</a>
+  </footer>
 </main>
 </body>
 </html>
