@@ -49,6 +49,9 @@
 <pre><code>python3 nba_preview.py</code></pre>
 <p class="note">Each source key counts at most once per game. We exclude duplicate source keys, require two integer American prices of magnitude 100 or more, and use the market clock only. Source IDs can include exchanges and prediction markets. This sample cannot establish future coverage or price accuracy.</p>
 </section>
+<section><h2>How many price pairs differed between checks?</h2>
+<p>We took a second look about 25 minutes later. All 80 market timestamps advanced. At 21 of those markets, at least one team’s price differed. Try the same comparison in your browser.</p>
+<a href="price-changes/">Compare two NBA previews ↗</a></section>
 <section id="archive"><h2>Does the API have historical NBA data?</h2>
 <p>The free archive lookup returned 60,033 rows from 71 sources on December 14 UTC. Its latest game date was December 26, still in the future at the time. That’s why the last listed date alone cannot tell you how many completed games have prices.</p>
 <pre><code>curl -fsS 'https://parlay-api.com/v1/historical/coverage?sport_key=basketball_nba'</code></pre>

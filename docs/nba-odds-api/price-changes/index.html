@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; connect-src https://parlay-api.com/v1/try/basketball_nba/odds; img-src 'self'; base-uri 'none'; form-action 'none'">
+<title>How to detect NBA odds changes between API calls | ParlayAPI</title>
+<meta name="description" content="Compare two NBA moneyline snapshots without a key. In a five-game test, all 80 market timestamps advanced and 21 pairs had a different price.">
+<link rel="canonical" href="https://jacobiusmakes.github.io/parlayapi-collections/nba-odds-api/price-changes/">
+<meta property="og:title" content="80 newer timestamps. 21 different price pairs.">
+<meta property="og:description" content="Which NBA moneylines actually moved? See the study and compare two fresh samples in your browser.">
+<meta property="og:type" content="article">
+<meta property="og:image" content="https://jacobiusmakes.github.io/parlayapi-collections/nba-odds-api/price-changes/nba-market-check.png">
+<meta property="og:image:alt" content="Two pregame readings across five NBA games. Toronto at Charlotte had nine of the 21 differing price pairs.">
+<meta property="og:url" content="https://jacobiusmakes.github.io/parlayapi-collections/nba-odds-api/price-changes/">
+<link rel="stylesheet" href="court.css">
+<script src="compare.js" defer></script>
+</head>
+<body>
+<header><a class="logo" href="https://parlay-api.com/">Parlay<span>API</span></a><a href="../">NBA odds without a key ↗</a></header>
+<main>
+<div class="intro">
+<div><small>FIELD TEST &nbsp; / &nbsp; NBA MONEYLINES</small>
+<h1>Did the odds move,<br>or did the <em>clock?</em></h1>
+<p class="lead">We checked the price for each team to win across five NBA games. About 25 minutes later, <strong>all 80 market timestamps</strong> were newer. Just <strong>21 price pairs</strong> looked different.</p>
+<p>A price alert based on timestamps alone would also have flagged 59 pairs with the same prices at both checks.</p>
+<div class="actions"><a class="btn" href="#test">Try two checks ↓</a><a href="#method">How we matched them</a></div>
+<p class="by">By ParlayAPI, testing our own public preview · Dec 14, 2026</p>
+</div>
+<figure><a href="nba-market-check.png"><img src="nba-market-check.png" width="1080" height="1330" alt="Of 16 sources per game, prices differed for 2 in Washington at Boston, 9 in Toronto at Charlotte, 3 in Miami at Chicago, 5 in Milwaukee at Dallas and 2 in Brooklyn at Detroit."></a>
+<figcaption><a href="nba-market-check.png" download>Chart ↓</a><a href="nba-market-check.csv" download>Game totals (CSV) ↓</a></figcaption>
+</figure></div>
+<section id="test">
+<small>YOUR TURN &nbsp; / &nbsp; NO KEY REQUIRED</small>
+<h2>Compare two NBA previews</h2>
+<p>Take a first reading. Leave this tab open and take the second a few minutes later. Both snapshots stay in this tab. Each check requests up to five events from the public preview. The limit is 60 requests per hour per IP.</p>
+<div class="actions"><button type="button" id="one" disabled>1 &nbsp; Take first reading</button><button type="button" id="two" disabled>2 &nbsp; Compare prices</button><button type="button" id="reset" disabled>Reset</button></div>
+<div id="status" role="status" aria-live="polite" aria-atomic="true">Enable JavaScript to compare readings here. You can also <a href="https://parlay-api.com/v1/try/basketball_nba/odds">open the public JSON</a> and compare by hand below.</div>
+<div id="results" hidden>
+<p id="summary"></p>
+<table><caption>Matched moneylines by game</caption>
+<thead><tr><th scope="col">Away at home</th><th scope="col">Pairs</th><th scope="col">Newer clock</th><th scope="col">Price differs</th></tr></thead><tbody></tbody></table>
+<p id="limits"></p>
+</div>
+</section>
+<section id="method">
+<small>THE MATCHING RULE</small><h2>Line up the same quote twice</h2>
+<p>On December 14, 2026, we read the <a href="https://parlay-api.com/v1/try/basketball_nba/odds">public NBA JSON</a> at 21:00:32 and 21:25:34 UTC. The same five games each had 16 source IDs. Sources can include exchanges. These are pregame samples, not a league-wide coverage estimate.</p>
+<ol>
+<li><strong>Match the game.</strong> Keep the NBA event ID, canonical ID when present, scheduled tipoff, home team and away team identical. Keep only games scheduled to start after both readings.</li>
+<li><strong>Match the source.</strong> For each <code>bookmakers[].key</code>, require one <code>h2h</code> market with a valid UTC <code>last_update</code> and one American price per named team. Skip duplicate or ambiguous entries.</li>
+<li><strong>Match by team name.</strong> A pair differs if either team's quoted number differs. Count a newer market timestamp separately. Report missing pairs separately too.</li>
+</ol>
+<p>Across 160 team prices, 35 numbers differed. A price might have moved and returned between readings. Even a recent timestamp cannot prove the feed caught a particular move. For that, compare against the same sportsbook and market with an independent timestamp.</p>
+<p><a href="compare.js">Inspect the comparison code</a> · <a href="../">How to count prices in one snapshot</a></p>
+</section>
+<section id="build">
+<div><h2>Build a price alert</h2><p>Start with an NBA moneyline request. Keep the last observation time and the last price change in separate fields. <a href="https://parlay-api.com/pricing">Check credit costs</a> before polling.</p></div>
+<a id="signup" class="btn" href="https://parlay-api.com/signup?next=%2Fplayground%3Fsport%3Dbasketball_nba%26markets%3Dh2h%23project&amp;utm_source=github&amp;utm_medium=field_guide&amp;utm_campaign=nba_price_changes&amp;utm_content=two_readings">Get a free API key ↗</a>
+</section>
+</main>
+<footer><a href="../../">Request collections</a><a href="https://parlay-api.com/terms">Use and display rights</a></footer>
+</body></html>
