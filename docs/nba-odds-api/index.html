@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>NBA odds API without a key: 5 games, 80 moneyline pairs | ParlayAPI</title>
+<meta name="description" content="Try one public JSON request. See how many NBA moneylines had both team prices and a recent market timestamp. Compare access with The Odds API and SportsGameOdds.">
+<link rel="canonical" href="https://jacobiusmakes.github.io/parlayapi-collections/nba-odds-api/">
+<link rel="alternate" hreflang="en" href="https://jacobiusmakes.github.io/parlayapi-collections/nba-odds-api/"><link rel="alternate" hreflang="ko" href="https://jacobiusmakes.github.io/parlayapi-collections/nba-odds-api/ko/"><link rel="alternate" hreflang="x-default" href="https://jacobiusmakes.github.io/parlayapi-collections/nba-odds-api/">
+<meta property="og:type" content="article"><meta property="og:url" content="https://jacobiusmakes.github.io/parlayapi-collections/nba-odds-api/">
+<meta property="og:title" content="NBA odds API without a key: 5 games, 80 moneyline pairs"><meta property="og:description" content="Try one public JSON request. See how many NBA moneylines had both team prices and a recent market timestamp. Compare access with The Odds API and SportsGameOdds.">
+<link rel="stylesheet" href="paper.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "NBA odds API without a key: 5 games, 80 moneyline pairs", "description": "Try one public JSON request. See how many NBA moneylines had both team prices and a recent market timestamp. Compare access with The Odds API and SportsGameOdds.", "url": "https://jacobiusmakes.github.io/parlayapi-collections/nba-odds-api/", "mainEntityOfPage": "https://jacobiusmakes.github.io/parlayapi-collections/nba-odds-api/", "inLanguage": "en", "datePublished": "2026-12-14", "author": {"@type": "Organization", "name": "ParlayAPI", "url": "https://parlay-api.com/"}, "citation": ["https://parlay-api.com/v1/try/basketball_nba/odds", "https://parlay-api.com/v1/historical/coverage?sport_key=basketball_nba", "https://the-odds-api.com/sports/nba-odds.html", "https://sportsgameodds.com/docs/basics/setup", "https://sportsgameodds.com/docs/endpoints/getEvents", "https://jacobiusmakes.github.io/parlayapi-collections/nba-odds-api/nba-preview-2026-12-14.json"]}</script>
+</head>
+<body>
+<header><a class="brand" href="https://parlay-api.com/">ParlayAPI</a><span>FIELD NOTES &nbsp; / &nbsp; NBA</span><a href="ko/" lang="ko">한국어 ↗</a></header>
+<main>
+<section class="hero"><div>
+<p class="eyebrow">By ParlayAPI · December 14, 2026</p>
+<h1>NBA odds without an API key</h1>
+<p class="lead">ParlayAPI’s free NBA preview returned both teams’ prices for <strong>80 game and source combinations</strong> in one request. We counted five games and 16 distinct source IDs.</p>
+<p>You can inspect the JSON without an account. The preview covers up to five events and allows 60 requests per hour per IP. This is a test of our own service.</p>
+<div class="actions"><a class="button" href="https://parlay-api.com/v1/try/basketball_nba/odds">Open current JSON ↗</a><a href="https://parlay-api.com/try">Compare on screen</a></div>
+</div>
+<figure><div class="line"><span>ONE RESPONSE</span><span>21:00:32 UTC</span></div>
+<div class="big">66<em>/80</em></div>
+<figcaption>pairs with a market timestamp within 60 seconds of receipt</figcaption>
+<div class="grid" aria-hidden="true"><span class="cell hit"></span><span class="cell hit"></span><span class="cell hit"></span><span class="cell hit"></span><span class="cell hit"></span><span class="cell hit"></span><span class="cell hit"></span><span class="cell hit"></span><span class="cell hit"></span><span class="cell hit"></span><span class="cell hit"></span><span class="cell hit"></span><span class="cell hit"></span><span class="cell hit"></span><span class="cell hit"></span><span class="cell hit"></span><span class="cell hit"></span><span class="cell hit"></span><span class="cell hit"></span><span class="cell hit"></span><span class="cell hit"></span><span class="cell hit"></span><span class="cell hit"></span><span class="cell hit"></span><span class="cell hit"></span><span class="cell hit"></span><span class="cell hit"></span><span class="cell hit"></span><span class="cell hit"></span><span class="cell hit"></span><span class="cell hit"></span><span class="cell hit"></span><span class="cell hit"></span><span class="cell hit"></span><span class="cell hit"></span><span class="cell hit"></span><span class="cell hit"></span><span class="cell hit"></span><span class="cell hit"></span><span class="cell hit"></span><span class="cell hit"></span><span class="cell hit"></span><span class="cell hit"></span><span class="cell hit"></span><span class="cell hit"></span><span class="cell hit"></span><span class="cell hit"></span><span class="cell hit"></span><span class="cell hit"></span><span class="cell hit"></span><span class="cell hit"></span><span class="cell hit"></span><span class="cell hit"></span><span class="cell hit"></span><span class="cell hit"></span><span class="cell hit"></span><span class="cell hit"></span><span class="cell hit"></span><span class="cell hit"></span><span class="cell hit"></span><span class="cell hit"></span><span class="cell hit"></span><span class="cell hit"></span><span class="cell hit"></span><span class="cell hit"></span><span class="cell hit"></span><span class="cell later"></span><span class="cell later"></span><span class="cell later"></span><span class="cell later"></span><span class="cell later"></span><span class="cell later"></span><span class="cell later"></span><span class="cell later"></span><span class="cell later"></span><span class="cell later"></span><span class="cell later"></span><span class="cell later"></span><span class="cell later"></span><span class="cell later"></span></div>
+<div class="key"><span>66 within 60s</span><span>14 older</span></div></figure>
+</section>
+<section class="pair"><div>
+<h2>How recent were the prices?</h2>
+<p>The JSON arrived on December 14, 2026 at 21:00:32 UTC. We subtracted each moneyline market’s <code>last_update</code> from the time the download finished. The same pair can count at all three cutoffs.</p>
+<p>A timestamp tells you when the market was marked updated. One response cannot measure delivery delay, update frequency or whether a price was still available.</p></div>
+<div class="bands"><h3>Market timestamp within</h3><ul><li><span>60 sec</span><meter value="66" min="0" max="80" aria-label="60 seconds">66/80</meter><b>66 / 80</b></li><li><span>120 sec</span><meter value="71" min="0" max="80" aria-label="120 seconds">71/80</meter><b>71 / 80</b></li><li><span>300 sec</span><meter value="77" min="0" max="80" aria-label="300 seconds">77/80</meter><b>77 / 80</b></li></ul>
+<a href="nba-preview-2026-12-14.json">See counts for each game ↗</a></div></section>
+<section><h2>Which NBA odds APIs need a key?</h2>
+<p>For a quick parser test, start with the public preview. If you need specific markets or filters, compare the documented requests below. We checked access requirements on December 14 and ran only the ParlayAPI example.</p>
+<div class="providers"><article><h3>ParlayAPI</h3>
+<b>No key for the preview</b><p>Inspect game winners, prices and market times. The full odds endpoint requires a key.</p><a href="https://parlay-api.com/docs">API documentation ↗</a></article>
+<article><h3>The Odds API</h3><b>Key required</b><p>Use its NBA featured markets endpoint for moneylines, spreads or totals. A free key is available.</p><a href="https://the-odds-api.com/sports/nba-odds.html">NBA requests ↗</a></article>
+<article><h3>SportsGameOdds</h3><b>Key required</b><p>Filter events by league and odds availability. Its setup guide supports the <code>x-api-key</code> header.</p><a href="https://sportsgameodds.com/docs/endpoints/getEvents">Events ↗</a> · <a href="https://sportsgameodds.com/docs/basics/setup">Setup ↗</a></article></div>
+</section>
+<section><h2>Repeat the check</h2>
+<p>One request returns a new sample. Read <code>events → bookmakers → markets</code> and look for <code>h2h</code>. Each source must have exactly one such market with prices for both named teams and a valid UTC market timestamp no later than receipt.</p>
+<pre><code>curl -fsS 'https://parlay-api.com/v1/try/basketball_nba/odds'</code></pre>
+<p>To reproduce the counts on a new response, review the Python file, save it and run the command below with Python 3.9 or newer. It makes its own request. An empty board is different from a failed request.</p>
+<a href="nba_preview.py" download="nba_preview.py">Download the counting script ↓</a>
+<pre><code>python3 nba_preview.py</code></pre>
+<p class="note">Each source key counts at most once per game. We exclude duplicate source keys, require two integer American prices of magnitude 100 or more, and use the market clock only. Source IDs can include exchanges and prediction markets. This sample cannot establish future coverage or price accuracy.</p>
+</section>
+<section id="archive"><h2>Does the API have historical NBA data?</h2>
+<p>The free archive lookup returned 60,033 rows from 71 sources on December 14 UTC. Its latest game date was December 26, still in the future at the time. That’s why the last listed date alone cannot tell you how many completed games have prices.</p>
+<pre><code>curl -fsS 'https://parlay-api.com/v1/historical/coverage?sport_key=basketball_nba'</code></pre>
+<p>A row can contain a result without a price. Check <code>by_source</code> for the source you need. Date spans may contain gaps. This lookup returns counts and dates, not historical quotes.</p>
+<div class="actions"><a href="https://parlay-api.com/v1/historical/coverage?sport_key=basketball_nba">Open archive counts ↗</a><a href="https://parlay-api.com/historical-coverage">Check another sport ↗</a></div></section>
+<section class="end"><div><h2>Build an NBA request</h2>
+<p>After signup, open the NBA moneyline project. <a href="https://parlay-api.com/pricing">Check credit costs</a> before running it.</p></div>
+<a class="button" id="signup" href="https://parlay-api.com/signup?next=%2Fplayground%3Fsport%3Dbasketball_nba%26markets%3Dh2h%23project&amp;utm_source=github&amp;utm_medium=field_guide&amp;utm_campaign=nba_api_evidence&amp;utm_content=preview_en">Get a free API key ↗</a></section>
+</main>
+<footer>ParlayAPI · <a href="https://parlay-api.com/terms">Usage and display rights</a> &nbsp; / &nbsp; <a href="../odds-api-cost/">Compare API costs</a></footer>
+</body></html>

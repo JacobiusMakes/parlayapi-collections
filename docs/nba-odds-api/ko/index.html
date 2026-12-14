@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>API 키 없이 NBA 배당률을 조회하는 방법과 과거 데이터 확인하기 | ParlayAPI</title>
+<meta name="description" content="공개 API에서 NBA 5경기의 양 팀 배당률과 갱신 시각을 확인했습니다. API 키 없이 JSON을 읽고 과거 데이터의 범위도 조회해 보세요.">
+<link rel="canonical" href="https://jacobiusmakes.github.io/parlayapi-collections/nba-odds-api/ko/">
+<link rel="alternate" hreflang="en" href="https://jacobiusmakes.github.io/parlayapi-collections/nba-odds-api/"><link rel="alternate" hreflang="ko" href="https://jacobiusmakes.github.io/parlayapi-collections/nba-odds-api/ko/"><link rel="alternate" hreflang="x-default" href="https://jacobiusmakes.github.io/parlayapi-collections/nba-odds-api/">
+<meta property="og:type" content="article"><meta property="og:url" content="https://jacobiusmakes.github.io/parlayapi-collections/nba-odds-api/ko/">
+<meta property="og:title" content="API 키 없이 NBA 배당률을 조회하는 방법과 과거 데이터 확인하기"><meta property="og:description" content="공개 API에서 NBA 5경기의 양 팀 배당률과 갱신 시각을 확인했습니다. API 키 없이 JSON을 읽고 과거 데이터의 범위도 조회해 보세요.">
+<link rel="stylesheet" href="../paper.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "API 키 없이 NBA 배당률을 조회하는 방법과 과거 데이터 확인하기", "description": "공개 API에서 NBA 5경기의 양 팀 배당률과 갱신 시각을 확인했습니다. API 키 없이 JSON을 읽고 과거 데이터의 범위도 조회해 보세요.", "url": "https://jacobiusmakes.github.io/parlayapi-collections/nba-odds-api/ko/", "mainEntityOfPage": "https://jacobiusmakes.github.io/parlayapi-collections/nba-odds-api/ko/", "inLanguage": "ko", "datePublished": "2026-12-14", "author": {"@type": "Organization", "name": "ParlayAPI", "url": "https://parlay-api.com/"}, "citation": ["https://parlay-api.com/v1/try/basketball_nba/odds", "https://parlay-api.com/v1/historical/coverage?sport_key=basketball_nba", "https://the-odds-api.com/sports/nba-odds.html", "https://sportsgameodds.com/docs/basics/setup", "https://sportsgameodds.com/docs/endpoints/getEvents", "https://jacobiusmakes.github.io/parlayapi-collections/nba-odds-api/nba-preview-2026-12-14.json"]}</script>
+</head>
+<body>
+<header><a class="brand" href="https://parlay-api.com/">ParlayAPI</a><span>데이터 노트 &nbsp; / &nbsp; NBA</span><a href="../" lang="en">English ↗</a></header>
+<main>
+<section class="hero"><div>
+<p class="eyebrow">ParlayAPI 작성 · 2026년 12월 14일 UTC</p>
+<h1>API 키 없이 NBA 배당률 조회하기</h1>
+<p class="lead">ParlayAPI의 무료 NBA 미리보기에서 한 번의 요청으로 5경기와 출처 ID 16개를 확인했습니다. 경기와 출처를 짝지은 80개 조합 모두에 양 팀의 배당률이 있었습니다.</p>
+<p>가입 없이 JSON을 확인할 수 있습니다. 미리보기는 요청당 최대 5경기, IP당 시간당 60회로 제한됩니다. 이 글은 ParlayAPI가 자사 서비스를 직접 확인한 결과입니다.</p>
+<div class="actions"><a class="button" href="https://parlay-api.com/v1/try/basketball_nba/odds">현재 JSON 보기 ↗</a><a href="https://parlay-api.com/try">화면에서 비교하기</a></div>
+</div>
+<figure><div class="line"><span>응답 1건</span><span>12월 15일 06:00:32 KST</span></div>
+<div class="big">66<em>/80</em></div>
+<figcaption>수신 시점 기준 60초 이내에 갱신된 것으로 표시된 배당률 쌍</figcaption>
+<div class="grid" aria-hidden="true"><span class="cell hit"></span><span class="cell hit"></span><span class="cell hit"></span><span class="cell hit"></span><span class="cell hit"></span><span class="cell hit"></span><span class="cell hit"></span><span class="cell hit"></span><span class="cell hit"></span><span class="cell hit"></span><span class="cell hit"></span><span class="cell hit"></span><span class="cell hit"></span><span class="cell hit"></span><span class="cell hit"></span><span class="cell hit"></span><span class="cell hit"></span><span class="cell hit"></span><span class="cell hit"></span><span class="cell hit"></span><span class="cell hit"></span><span class="cell hit"></span><span class="cell hit"></span><span class="cell hit"></span><span class="cell hit"></span><span class="cell hit"></span><span class="cell hit"></span><span class="cell hit"></span><span class="cell hit"></span><span class="cell hit"></span><span class="cell hit"></span><span class="cell hit"></span><span class="cell hit"></span><span class="cell hit"></span><span class="cell hit"></span><span class="cell hit"></span><span class="cell hit"></span><span class="cell hit"></span><span class="cell hit"></span><span class="cell hit"></span><span class="cell hit"></span><span class="cell hit"></span><span class="cell hit"></span><span class="cell hit"></span><span class="cell hit"></span><span class="cell hit"></span><span class="cell hit"></span><span class="cell hit"></span><span class="cell hit"></span><span class="cell hit"></span><span class="cell hit"></span><span class="cell hit"></span><span class="cell hit"></span><span class="cell hit"></span><span class="cell hit"></span><span class="cell hit"></span><span class="cell hit"></span><span class="cell hit"></span><span class="cell hit"></span><span class="cell hit"></span><span class="cell hit"></span><span class="cell hit"></span><span class="cell hit"></span><span class="cell hit"></span><span class="cell hit"></span><span class="cell hit"></span><span class="cell later"></span><span class="cell later"></span><span class="cell later"></span><span class="cell later"></span><span class="cell later"></span><span class="cell later"></span><span class="cell later"></span><span class="cell later"></span><span class="cell later"></span><span class="cell later"></span><span class="cell later"></span><span class="cell later"></span><span class="cell later"></span><span class="cell later"></span></div>
+<div class="key"><span>60초 이내 66개</span><span>60초 초과 14개</span></div></figure>
+</section>
+<section class="pair"><div>
+<h2>배당률은 언제 갱신됐을까요?</h2>
+<p>2026년 12월 15일 오전 6시 00분 32초(한국 시간)에 내려받은 JSON입니다. 다운로드 완료 시각에서 각 승패 시장의 <code>last_update</code>를 뺐습니다. 60초 이내인 쌍은 120초와 300초 집계에도 포함됩니다.</p>
+<p>갱신 시각이 있어도 이 응답 하나로는 전송 지연이나 갱신 주기를 알 수 없습니다. 해당 배당률이 여전히 유효한지도 단정할 수 없습니다.</p></div>
+<div class="bands"><h3>시장 갱신 시각과 수신 시각의 차이</h3><ul><li><span>60 초 이내</span><meter value="66" min="0" max="80" aria-label="60 초 이내">66/80</meter><b>66 / 80</b></li><li><span>120 초 이내</span><meter value="71" min="0" max="80" aria-label="120 초 이내">71/80</meter><b>71 / 80</b></li><li><span>300 초 이내</span><meter value="77" min="0" max="80" aria-label="300 초 이내">77/80</meter><b>77 / 80</b></li></ul>
+<a href="../nba-preview-2026-12-14.json">경기별 집계 보기 ↗</a></div></section>
+<section><h2>어떤 NBA API에 키가 필요할까요?</h2>
+<p>JSON 형식을 확인하려면 공개 미리보기로 시작하세요. 특정 시장이나 필터가 필요하다면 아래 공식 문서를 비교해 보세요. 12월 14일에 문서를 확인했으며 실제 호출은 ParlayAPI에서만 했습니다.</p>
+<div class="providers"><article><h3>ParlayAPI</h3>
+<b>미리보기는 키 불필요</b><p>승패 배당률과 갱신 시각을 확인합니다. 정식 배당률 조회에는 키가 필요합니다.</p><a href="https://parlay-api.com/docs">API 문서 ↗</a></article>
+<article><h3>The Odds API</h3><b>키 필요</b><p>NBA 주요 시장에서 승패, 핸디캡, 총점 배당률을 조회할 수 있습니다. 무료 키도 제공합니다.</p><a href="https://the-odds-api.com/sports/nba-odds.html">NBA 요청 예시 ↗</a></article>
+<article><h3>SportsGameOdds</h3><b>키 필요</b><p>리그와 배당률 제공 여부로 경기를 필터링합니다. <code>x-api-key</code> 헤더를 지원합니다.</p><a href="https://sportsgameodds.com/docs/endpoints/getEvents">경기 ↗</a> · <a href="https://sportsgameodds.com/docs/basics/setup">설정 ↗</a></article></div>
+</section>
+<section><h2>직접 확인하기</h2>
+<p>아래 명령으로 새 표본을 받습니다. <code>events → bookmakers → markets</code>에서 <code>h2h</code>를 찾으세요. 각 출처에 해당 시장이 하나만 있고 두 팀의 이름과 배당률이 모두 있어야 합니다. 시장 갱신 시각은 유효한 UTC 값이며 수신 시각보다 늦지 않아야 합니다.</p>
+<pre><code>curl -fsS 'https://parlay-api.com/v1/try/basketball_nba/odds'</code></pre>
+<p>새 응답으로 다시 집계하려면 아래 Python 파일을 검토하고 저장한 뒤 Python 3.9 이상에서 실행하세요. 스크립트가 별도로 한 번 요청합니다. 경기 0건과 요청 실패는 구분됩니다.</p>
+<a href="../nba_preview.py" download="nba_preview.py">집계 스크립트 다운로드 ↓</a>
+<pre><code>python3 nba_preview.py</code></pre>
+<p class="note">경기별로 출처 ID가 중복되면 해당 ID는 제외합니다. 양 팀의 미국식 배당률은 절댓값이 100 이상인 정수여야 합니다. 출처에는 거래소나 예측 시장도 포함될 수 있습니다. 향후 제공 범위나 가격 정확성을 보장하지 않습니다.</p>
+</section>
+<section id="archive"><h2>NBA 과거 데이터는 어디까지 있나요?</h2>
+<p>12월 15일 오전 6시(한국 시간)에 무료로 조회한 결과, NBA 데이터는 71개 출처에 걸쳐 60,033행이었습니다. 마지막 경기 날짜는 조회 당시 아직 오지 않은 12월 26일이었습니다. 따라서 마지막 날짜만 보고 배당률이 기록된 종료 경기 수를 판단할 수 없습니다.</p>
+<pre><code>curl -fsS 'https://parlay-api.com/v1/historical/coverage?sport_key=basketball_nba'</code></pre>
+<p>경기 결과만 있고 배당률이 없는 행도 있습니다. <code>by_source</code>에서 원하는 출처의 행 수와 날짜를 확인하세요. 중간에 빠진 날짜가 있을 수 있습니다. 이 요청은 범위와 건수를 보여 주며 개별 과거 배당률은 제공하지 않습니다.</p>
+<div class="actions"><a href="https://parlay-api.com/v1/historical/coverage?sport_key=basketball_nba">NBA 집계 JSON 보기 ↗</a><a href="https://parlay-api.com/historical-coverage">다른 종목 조회 ↗</a></div></section>
+<section class="end"><div><h2>NBA 요청 만들기</h2>
+<p>가입 후 NBA 승패 예제를 열 수 있습니다. 실행 전에 <a href="https://parlay-api.com/pricing">크레딧 사용 조건</a>을 확인하세요.</p></div>
+<a class="button" id="signup" href="https://parlay-api.com/signup?next=%2Fplayground%3Fsport%3Dbasketball_nba%26markets%3Dh2h%23project&amp;utm_source=github&amp;utm_medium=field_guide&amp;utm_campaign=nba_api_evidence&amp;utm_content=preview_ko">무료 키 받기 ↗</a></section>
+</main>
+<footer>ParlayAPI · <a href="https://parlay-api.com/terms">이용 및 표시 조건</a> &nbsp; / &nbsp; <a href="../../odds-api-cost/">API 비용 비교</a></footer>
+</body></html>
