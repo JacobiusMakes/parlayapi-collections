@@ -120,6 +120,10 @@ function showTotals(item, sides) {
       add(line,'span',price(side.prices[i]));
       add(line,'strong',dollars(amount));
     });
+    const link=add(panel,'a','Change stake or save a card ↗');
+    link.href='../payout-card/#'+[current.code,10000,...side.prices].join('/');
+    link.setAttribute('aria-label','Compare payouts for '+side.team+' at these prices');
+
   }
 }
 
