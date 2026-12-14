@@ -85,6 +85,22 @@ export function inspect(board, expected=sport) {
   return {rows,complete:rows.filter(r=>r.complete).length};
 }
 
+// Totals for a winning $100, in cents, in the same book order as inspect().
+// Round each total before subtraction so the difference matches the display.
+export function payouts(row) {
+  if (!row.complete || row.quotes.length!==2 ||
+      !row.quotes.every(q=>q.state==='Pair' && [q.home,q.away].every(
+        p=>Number.isSafeInteger(p) && Math.abs(p)>=100 && Math.abs(p)<=5000
+      ))) return null;
+  const times=row.quotes.map(q=>Date.parse(q.updated));
+  if (!times.every(Number.isFinite) || Math.abs(times[0]-times[1])>120000) return null;
+  return ['away','home'].map(side=>{
+    const prices=row.quotes.map(q=>q[side]);
+    const cents=prices.map(p=>10000+(p>0 ? p*100 : Math.round(1000000 / -p)));
+    return {team:row[side],prices,cents,difference:Math.abs(cents[0]-cents[1])};
+  });
+}
+
 // Only compare complete rows produced by inspect(). Normalize within each book.
 function implied(price) {
   return price < 0 ? -price / (100 - price) : 100 / (100 + price);

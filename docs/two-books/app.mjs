@@ -1,4 +1,4 @@
-import {inspect, example, selection, initialLeague, comparePair, compareClocks} from './check.mjs?v=leagues4';
+import {inspect, example, selection, initialLeague, comparePair, compareClocks, payouts} from './check.mjs?v=returns5';
 
 const el=id=>document.getElementById(id);
 const campaigns=new Map([
@@ -82,18 +82,62 @@ function add(parent,tag,content) {
   parent.append(a);
   return a;
 }
+const dollars=cents=>'$'+(cents/100).toFixed(cents%100 ? 2 : 0);
+const localTime=new Intl.DateTimeFormat('en-US',{
+  month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit',second:'2-digit',timeZoneName:'short'
+});
+function showTimes(item,row,received) {
+  const stamps=row.quotes.map(q=>new Date(q.updated));
+  const times=add(item,'div','');
+  times.className='stamps';
+  const age=Date.parse(received)-Math.min(...stamps);
+  if(age>900000) add(times,'b','Earlier prices · At least one was over 15 minutes old when checked.');
+  if(stamps.some(t=>t>Date.parse(received))) add(times,'b','A reported time is ahead of your device clock.');
+  stamps.forEach((t,i)=>{
+    const line=add(times,'div',i?'FanDuel ':'DraftKings ');
+    const stamp=add(line,'time',localTime.format(t));
+    stamp.dateTime=t.toISOString();
+  });
+}
+function showTotals(item, sides) {
+  const grid=add(item,'div','');
+  grid.className='lineup';
+  for(const side of sides){
+    const panel=add(grid,'div','');
+    panel.className='payout';
+    const header=add(panel,'h4',side.team+' win');
+    header.append(' ');
+    add(header,'span',side.difference ? dollars(side.difference)+' apart' : 'Same total');
+    side.cents.forEach((amount,i)=>{
+      const line=add(panel,'div','');
+      add(line,'span',i?'FanDuel':'DraftKings');
+      add(line,'span',price(side.prices[i]));
+      add(line,'strong',dollars(amount));
+    });
+  }
+}
+
 function render(board, time) {
   const {rows,complete}=inspect(board,time ? current.key : example.sport_key);
   const list=document.createDocumentFragment();
   // Keep every incomplete game visible. The download preserves response order.
-  const ordered=time && complete ? [...rows].sort((a,b)=>Number(b.complete)-Number(a.complete)) : rows;
+  const totals=new Map(rows.map(row=>[row,payouts(row)]));
+  const rank=row=>totals.get(row) ? 2 : Number(row.complete);
+  const ordered=time && complete ? [...rows].sort((a,b)=>rank(b)-rank(a)) : rows;
+  const count=rows.filter(row=>totals.get(row)).length;
   for(const row of ordered){
     const item=add(list,'article','');
     if(row.complete) item.className='ok';
     add(item,'h3',row.away+' at '+row.home);
-    const split=add(item,'div','');
+    const pair=comparePair(row);
+    const sides=totals.get(row);
+    if(time && pair) showTimes(item,row,time);
+    if(sides) showTotals(item,sides);
+    else if(pair) add(item,'p',pair.clockGapMs>120000 ? 'Updates are over two minutes apart. No payout comparison.' : 'A price is outside the range for this $100 example.');
+    const info=pair ? add(item,'details','') : item;
+    if(pair) add(info,'summary','Update times and win estimates');
+    const split=add(info,'div','');
     split.className='split';
-    const pair = comparePair(row);
     row.quotes.forEach((q,i)=>{
       const box=add(split,'div',i?'FanDuel':'DraftKings');
       add(box,'strong',q.state==='Pair'?price(q.away)+' / '+price(q.home):q.state);
@@ -104,20 +148,20 @@ function render(board, time) {
         add(stamp,'span',utc.replace('.000Z','Z').replace('Z',' UTC'));
       }
       if(pair) {
-        const estimate = add(box,'div','Home · no-vig');
+        const estimate = add(box,'div','Home win, after removing the margin');
         estimate.className='estimate';
         add(estimate,'b',(100 * pair.homeShares[i]).toFixed(2)+'%');
       }
     });
     if(pair) {
-      const delta=add(item,'div','');
+      const delta=add(info,'div','');
       delta.className='delta';
       const points=pair.gapPoints > 0 && pair.gapPoints < 0.01 ? '<0.01' : pair.gapPoints.toFixed(2);
-      add(delta,'span',points+' pp gap');
+      add(delta,'span',points+' percentage points apart');
       add(delta,'span',compareClocks(row));
       add(delta,'a','How it works').href='#no-vig';
     }
-    if(time && row===ordered[0] && row.complete) {
+    if(time && row===ordered[0] && sides) {
       const prompt=el('continue').content.cloneNode(true);
       prompt.querySelectorAll('[data-league]').forEach(n=>n.textContent=current.label);
       prompt.querySelector('a').href=pairedURL.href;
@@ -125,14 +169,14 @@ function render(board, time) {
     }
   }
   el('games').replaceChildren(list);
-  el('mode').textContent=time?'Public '+current.label+' sample':'Fictional example';
+  el('mode').textContent=time?current.label+' sample':'Fictional example · No live prices';
   el('summary').textContent=rows.length
-    ? 'Both prices and clocks at both books in '+complete+' of '+rows.length+(rows.length===1?' game.':' games.')
+    ? 'Payouts for '+count+' of '+rows.length+(rows.length===1?' game.':' games.')
     : 'The sample returned zero games. No comparison possible.';
-  el('receipt').textContent=(time?'Read at '+time+' · ':'')+(rows.length?'Away / home · American odds · One market timestamp per book':'');
+  el('receipt').textContent=(time && rows.length?'Checked '+localTime.format(new Date(time))+' · ':'')+(rows.length?'Winning totals include your $100. Prices may have changed. Check overtime and tie rules.':'');
   el('reset').hidden=!time;
-  if(time && complete) el('receipt').textContent+=' · Paired games first';
-  if(time && !complete) el('receipt').textContent+=' · Try another league or check your game in the request builder below.';
+
+  if(time && rows.length && !count) el('receipt').textContent+=' · Try another league or check your game in the request builder below.';
   savedSample=time ? board : null;
   el('save').hidden=!savedSample;
   el('output').hidden=false;
