@@ -16,6 +16,8 @@ Explore sports odds, inspect a player prop or rehearse a request against fiction
 
 [Run the NBA preview in your browser](https://jacobiusmakes.github.io/parlayapi-collections/). Select a sport, execute the GET and inspect both team prices from one bookmaker. You can also look up archive rows by sport and source.
 
+[Compare two moneyline payouts](https://jacobiusmakes.github.io/parlayapi-collections/payout-card/) for any stake from $0.01 to $10,000. Try −110 against +105, download the example or share your own two prices.
+
 [Compare DraftKings and FanDuel in one NBA request](https://jacobiusmakes.github.io/parlayapi-collections/two-books/) or choose [NFL](https://jacobiusmakes.github.io/parlayapi-collections/two-books/?league=nfl) or [NHL](https://jacobiusmakes.github.io/parlayapi-collections/two-books/?league=nhl). See what the same $100 would return if either team wins. Each total includes the $100. Expand a game to compare update times and the home team’s estimated win probability after removing each sportsbook’s margin. [Work through the 0.87 percentage point gap](https://jacobiusmakes.github.io/parlayapi-collections/two-books/#no-vig) in a fictional game. Missing books stay visible. Download the checker to inspect a saved response in Node.js.
 
 Scanned a game card? Tap **Check for this game** for a new request. If the exact game is in the sample, it appears first, even when one of the two books has no price. The post can compare more books than this two-book check. A game missing from this sample may still be on the schedule. The game ID stays in your browser’s link fragment. Sharing the generic test link leaves the game ID out.

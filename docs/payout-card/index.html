@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Moneyline payout calculator | Compare two prices on one team | ParlayAPI</title>
+<meta name="description" content="Calculate the difference between two American moneylines for the same stake. See the total returned on a win, save a PNG or share a link. No account needed.">
+<link rel="canonical" href="https://jacobiusmakes.github.io/parlayapi-collections/payout-card/">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.mjs"></script>
+</head>
+<body>
+<header><a class="brand" href="../">Parlay<span>API</span></a><a id="back" href="../two-books/">Compare two sportsbooks ↗</a></header>
+<main>
+<section aria-labelledby="headline">
+<p class="eyebrow">MONEYLINE CALCULATOR &nbsp; / &nbsp; USD</p>
+<h1 id="headline">Same win.<br>Different payout.</h1>
+<p class="intro">Enter two American odds for the same team to win the same game. See how much the price changes your return.</p>
+<fieldset id="fields" disabled>
+<legend>Enter your own example</legend>
+<div class="inputs">
+<label>Stake ($)<input type="text" inputmode="decimal" id="stake" value="100" maxlength="12" autocomplete="off"></label>
+<label>Price A<input type="text" id="a" value="-110" maxlength="8" autocomplete="off" spellcheck="false"></label>
+<label>Price B<input type="text" id="b" value="+105" maxlength="8" autocomplete="off" spellcheck="false"></label>
+</div>
+<div id="presets"><button data-pair="-110,105">−110 vs +105</button><button data-pair="250,220">+250 vs +220</button><button data-pair="-410,-530">−410 vs −530</button></div>
+</fieldset>
+<p id="notice" role="status">Enable JavaScript to edit and save the card. The worked example below also works offline.</p>
+<div class="cta"><h2>Want the prices in your app?</h2>
+<p>Start with <span id="sport">NBA</span> moneylines. Check coverage in the public sample before you sign up.</p>
+<div><a id="sample" href="../two-books/">Check a sample</a>
+<a id="key" href="https://parlay-api.com/signup?next=%2Fplayground%3Fsport%3Dbasketball_nba%26markets%3Dh2h%23project&amp;utm_source=github&amp;utm_medium=api_client&amp;utm_campaign=payout_card&amp;utm_content=calculator">Get a free API key ↗</a></div>
+</div>
+</section>
+<section id="studio" aria-label="Your shareable comparison">
+<canvas id="poster" width="1080" height="1350" role="img" aria-label="Moneyline comparison" hidden></canvas>
+<output id="result" aria-live="polite"></output>
+<div id="actions" hidden><button id="save">Save PNG ↓</button><button id="share">Copy link</button></div>
+<div id="feedback" role="status"></div>
+<label id="manual" hidden>Copy this comparison link<input readonly id="address"></label>
+</section>
+</main>
+<footer><h2>How does a moneyline payout work?</h2>
+<p>At −110, a winning $100 returns $190.91. At +105, the same win returns $205.00. That’s a $14.09 difference, including the original $100 in each total.</p>
+<p>For positive odds, multiply the stake by the price and divide by 100. For negative odds, multiply the stake by 100 and divide by the absolute price. Add the stake to each result, round each total to cents, then compare. A losing selection returns $0 under standard win-or-lose settlement.</p>
+<p>These are examples. Check that game, outcome, market and settlement rules match. The card makes no claim that a quote is available. A copied link contains only the league, stake and two prices.</p></footer>
+</body></html>
