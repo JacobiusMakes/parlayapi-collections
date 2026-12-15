@@ -1,11 +1,65 @@
+import {budget} from './budget.js';
 import {check,tool} from './coverage.js';
 const el = id => document.getElementById(id);
 const set = (id,text) => { el(id).textContent = text; };
 const fmt = (d,month='short') => new Date(d+'T00:00:00Z').toLocaleDateString('en-US',{month,day:'numeric',year:'numeric',timeZone:'UTC'});
 const text = (id) => el(id).selectedOptions[0].text;
 const scope = () => text('league')+' · '+text('book');
+let lastCheck;
+function showEstimate(result) {
+  const link = el('monthly');
+  link.hidden = true;
+  link.removeAttribute('href');
+  link.textContent = '';
+  lastCheck = result;
+  const now = Date.now();
+  const plan = budget(result, now);
+  set('range','');
+  set('limit','');
+  set('shorter','');
+  if (!plan) {
+    set('amount', result ? 'No estimate for this date' : 'Check your start date above');
+    return;
+  }
+  const dates = plan.requests === 1 ? '1 date' : plan.requests.toLocaleString('en-US') + ' dates';
+  set('amount', dates + ' · ' + plan.credits.toLocaleString('en-US') + ' credits');
+  set('range', result.date + ' through ' + plan.through + '. One request per calendar date, including days without games.' +
+    (plan.through === new Date(now).toISOString().slice(0,10) ? ' Today may be incomplete.' : ''));
+  if (!plan.name) {
+    set('limit','Older than every listed window. Ask about access before choosing a plan.');
+    return;
+  }
+  if (plan.nearLimit) {
+    set('limit','The earliest date is about to leave the ' + plan.name + ' window. Recheck before choosing a plan.');
+    return;
+  }
+  set('limit', (plan.name === 'Free' ? 'The Free window reaches this date.' :
+    plan.name + ' is the first listed plan that reaches this date.') +
+    ' Up to ' + plan.hours.toLocaleString('en-US') + ' hours as of ' +
+    new Date(now).toISOString().slice(0,16).replace('T',' ') + ' UTC.');
+  if (plan.shorter) {
+    set('shorter','Flexible start? ' + plan.shorter.name + ' reaches back to ' + plan.shorter.from + ' at this check.');
+  }
+  if (plan.link) {
+    link.href = plan.link;
+    link.textContent = 'View ' + plan.name + ' monthly signup ↗';
+    link.hidden = false;
+  }
+}
+el('monthly').addEventListener('click', e => {
+  const previous = el('monthly').getAttribute('href');
+  if (!previous || budget(lastCheck, Date.now())?.link !== previous) {
+    e.preventDefault();
+    changed();
+  }
+});
+window.addEventListener('pageshow', e => { if (e.persisted) changed(); });
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && lastCheck) showEstimate(lastCheck);
+});
 let current;
 function reset(stamp,heading,detail) {
+  showEstimate(null);
   set('scope',scope());
   set('stamp',stamp);
   set('verdict',heading);
@@ -20,6 +74,7 @@ function changed() {
   reset('Ready','Check a new date','Run the check to see the range for your selection.');
 }
 el('check').addEventListener('input',changed);
+el('check').addEventListener('change',changed);
 el('check').addEventListener('submit',async e => {
   e.preventDefault();
   if (current) return;
@@ -31,6 +86,7 @@ el('check').addEventListener('submit',async e => {
   if (current !== active) return;
   current = null;
   el('run').disabled = false;
+  showEstimate(r);
   if (r.status === 'unknown') {
     reset('No result','Coverage unknown',r.error);
     return;
@@ -54,6 +110,13 @@ el('check').addEventListener('submit',async e => {
   set('rows',r.rows.toLocaleString('en-US'));
   el('stats').hidden = false;
 });
+for (const button of document.querySelectorAll('[data-days]')) {
+  button.addEventListener('click', () => {
+    el('date').value = new Date(Date.now() - Number(button.dataset.days) * 86400000).toISOString().slice(0,10);
+    changed();
+  });
+}
+document.querySelector('.shortcuts').hidden = false;
 for (const field of ['league','book','date','run']) el(field).disabled = false;
 if (el('league').value !== 'NHL' || el('book').value !== 'fanduel' || el('date').value !== '2026-04-18') changed();
 try {

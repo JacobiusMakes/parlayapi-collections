@@ -52,3 +52,13 @@ summary{cursor:pointer;font-weight:690}
  .lead p:last-child{font-size:1rem}
 }
 @media(max-width:400px){.meta{font-size:.72rem}dt{font-size:.63rem}dd{font-size:.84rem}dl{gap:8px}.picks{gap:8px}}
+.budget{margin:28px 0;background:#eaf1e4;border:1px solid var(--line);border-radius:18px;padding:clamp(16px,3vw,30px);display:grid;grid-template-columns:1fr 1fr;gap:6%}
+.budget p{margin:10px 0}.budget .label{margin-top:0}.budget h2{font-size:1.8rem}
+#amount{display:block;font-size:1.35rem;letter-spacing:-.035em;line-height:1.25}
+#estimate{border-left:4px solid var(--forest);padding-left:16px}
+#estimate p:empty,#monthly[hidden]{display:none}
+#monthly{max-width:100%;overflow-wrap:anywhere}
+@media(max-width:820px){.budget{grid-template-columns:1fr;gap:14px}}
+.shortcuts:not([hidden]){display:flex;flex-wrap:wrap;gap:7px}
+.shortcuts button{width:auto;flex:1 0 auto;background:#e4efdf;color:#0a4234;font-size:.82rem;min-height:39px;padding:6px 9px}
+.shortcuts button:hover{background:var(--mint)}
