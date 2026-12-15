@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How far back do sportsbook odds go? Check by date | ParlayAPI</title>
+  <meta name="description" content="Check the first and last game dates for an NBA, NFL, NHL or MLB sportsbook archive before you backtest. Free browser check with optional WebMCP support.">
+  <link rel="canonical" href="https://jacobiusmakes.github.io/parlayapi-collections/archive-check/">
+  <link rel="stylesheet" href="archive.css">
+  <script type="module" src="reader.js"></script>
+</head>
+<body>
+<header><a class="brand" href="../">ParlayAPI</a><a href="../#requests">API console ↗</a></header>
+<main>
+  <section class="lead">
+    <p class="label">Historical odds <span>/</span> Date check</p>
+    <h1>How far back does<br>your sportsbook go?</h1>
+    <p>Check a game date against ParlayAPI’s archive before you build a backtest. No key or download needed.</p>
+  </section>
+  <section class="desk" aria-label="Check the archive">
+    <form id="check">
+      <div class="picks">
+        <label>League<select id="league" disabled><option>NBA</option><option>NFL</option><option selected>NHL</option><option>MLB</option></select></label>
+        <label>Sportsbook<select id="book" disabled><option value="draftkings">DraftKings</option><option value="fanduel" selected>FanDuel</option><option value="betmgm">BetMGM</option><option value="caesars">Caesars</option></select></label>
+      </div>
+      <label>Game date (UTC)<input id="date" disabled type="date" min="1900-01-01" max="9999-12-31" value="2026-04-18" required></label>
+      <button id="run" disabled>Check this date <span aria-hidden="true">↗</span></button>
+      <p class="small">One public request for this league and source. The page compares your date locally.</p>
+      <noscript><a href="https://parlay-api.com/v1/historical/coverage?sport_key=icehockey_nhl&amp;source=fanduel">Open the NHL example as JSON</a></noscript>
+    </form>
+    <article id="result" aria-live="polite" aria-atomic="true">
+      <div class="meta"><strong id="scope">NHL · FanDuel</strong><span id="stamp">Example · 15 Dec 2026 UTC</span></div>
+      <h2 id="verdict">Outside the range</h2>
+      <p id="explain">April 18, 2026 falls 22 days before the first game date reported for this source.</p>
+      <div id="stats">
+        <div class="rule" aria-hidden="true"></div>
+        <dl>
+          <div><dt>First game date</dt><dd id="first">May 10, 2026</dd></div>
+          <div><dt>Last game date</dt><dd id="last">Dec 14, 2026</dd></div>
+          <div><dt>Rows</dt><dd id="rows">840</dd></div>
+        </dl>
+      </div>
+      <a id="raw" href="https://parlay-api.com/v1/historical/coverage?sport_key=icehockey_nhl&amp;source=fanduel">Open current source JSON ↗</a>
+    </article>
+  </section>
+  <section class="notes">
+    <div>
+      <h2>What does a match mean?</h2>
+      <p>A date inside the range still needs a sample. The archive can have gaps, several rows per game or results without prices. A row count alone cannot confirm a specific book price, market or plan entitlement.</p>
+      <p>Each check uses one exact source key. For example, <code>fanduel</code> and <code>fanduel_open</code> have separate counts. <a href="https://parlay-api.com/v1/historical/coverage?sport_key=icehockey_nhl">See all NHL sources</a>.</p>
+    </div>
+    <div>
+      <h2>Next, check one game</h2>
+      <p>Choose a known game inside the range. Compare its book, market, team and line with what your model expects. Check <a href="https://parlay-api.com/docs#historical">historical request costs</a> and your plan’s lookback first.</p>
+      <a class="cta" href="https://parlay-api.com/signup?utm_source=github_pages&amp;utm_medium=api_reference&amp;utm_campaign=sports_data_preview&amp;utm_content=archive_date_check">Get a ParlayAPI key ↗</a>
+    </div>
+  </section>
+  <section class="agent">
+    <h2>Ask a browser assistant</h2>
+    <p id="support">In a browser with WebMCP support, an assistant can call <code>check_sportsbook_archive</code> on this page. You can always open the <a href="../sports-data-preview.json">OpenAPI description</a>.</p>
+    <blockquote>Check FanDuel’s NHL archive for April 18, 2026. Give me the first and last game dates, row count and source link. What still needs verifying?</blockquote>
+    <details><summary>How the date check works</summary>
+      <p>One read of <code>/v1/historical/coverage</code> returns a filtered summary. The check compares the requested calendar day with its inclusive bounds. Errors leave coverage unknown. No automatic retries.</p>
+      <p><a href="https://github.com/JacobiusMakes/parlayapi-collections/tree/main/docs/archive-check">Inspect the implementation</a> · <a href="https://developer.chrome.com/docs/ai/webmcp/updates">WebMCP browser support</a></p>
+    </details>
+  </section>
+</main>
+</body>
+</html>
