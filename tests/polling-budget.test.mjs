@@ -49,3 +49,21 @@ test('fastest offered interval under each cap, including exact and unreachable b
  }
  assert.equal(runs,2250);
 });
+
+test('two-book comparison links the displayed schedule to a matching league',()=>{
+ const read=name=>readFileSync(new URL('../docs/two-books/'+name,import.meta.url),'utf8');
+ const doc=read('index.html');
+ assert.match(doc,/id="budget" href="\.\.\/odds-api-cost\/\?league=nba"/);
+ assert.match(doc,/10,800 requests/);
+ const body=read('app.mjs').split('function updateLinks() {')[1].split('  pairedURL=')[0];
+ for(const [league,sport] of Object.entries(keys)){
+  const nodes={signup:{},budget:{}};
+  const current={code:league,next:'/playground?sport='+sport+'&markets=h2h#project'};
+  runInNewContext(body,{el:key=>nodes[key],current,URL,signupBase:'https://parlay-api.com/signup?utm_content=collections',content:'collections'});
+  assert.equal(nodes.budget.href,'../odds-api-cost/?league='+league);
+  const config=estimate({...standard,league});
+  assert.equal(config.calls,10800);
+  assert.equal(new URL(config.path,'https://parlay-api.com').searchParams.get('sport'),sport);
+  assert.equal(new URL(nodes.signup.href).searchParams.get('next'),current.next);
+ }
+});
