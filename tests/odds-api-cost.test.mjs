@@ -41,3 +41,31 @@ test('no-script links match the fixed example',()=>{
   assert.ok(page.includes('href="'+r.signup.replaceAll('&','&amp;')+'"'));
   assert.ok(page.includes('href="https://parlay-api.com'+r.path.replaceAll('&','&amp;')+'"'));
 });
+
+for(const [config,tier] of [
+  [{interval:15,days:8},null],
+  [{days:25,hours:20,interval:60,sports:2},null],
+  [{},'starter'],
+  [{markets:['h2h','spreads']},'pro'],
+  [{markets:all,hours:24},'business'],
+  [{markets:all,hours:24,sports:10},'enterprise'],
+  [{markets:all,hours:24,sports:50,days:31},'scale']
+]) test('monthly plan only for a paid budget: '+JSON.stringify(config),()=>{
+  const settings={...standard,...config};
+  const r=estimate(settings);
+  assert.equal(r.spare,r.a[0]-r.usage);
+  assert.equal(r.slack,Math.floor(r.spare/(settings.sports*settings.markets.length)));
+  assert.equal(new URL(r.signup).searchParams.has('tier'),false);
+  if(!tier)return assert.equal(r.monthly,null);
+  const u=new URL(r.monthly);
+  assert.equal(u.origin+u.pathname,'https://parlay-api.com/signup');
+  assert.equal(u.hash,'');
+  assert.deepEqual([...u.searchParams],[
+    ['tier',tier],['billing_interval','month'],['utm_source','github_pages'],
+    ['utm_medium','migration_lab'],['utm_campaign','odds_cost_compare'],['utm_content','monthly_'+tier]
+  ]);
+});
+test('with scripting disabled the fixed schedule has a working paid link',()=>{
+  const href=estimate(standard).monthly;
+  assert.ok(href && page.includes('href="'+href.replaceAll('&','&amp;')+'"'));
+});

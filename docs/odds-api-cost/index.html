@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>The Odds API vs ParlayAPI cost calculator for sports odds</title>
-<meta name="description" content="Compare monthly API costs for a sports scoreboard. Change refresh frequency, hours and markets to see calls, credits and the smallest listed plan for each provider.">
+<meta name="description" content="Estimate The Odds API and ParlayAPI costs by league, markets and refresh rate. Find the smallest plan with enough credits and see how many extra refreshes fit.">
 <link rel="canonical" href="https://jacobiusmakes.github.io/parlayapi-collections/odds-api-cost/">
 <meta name="referrer" content="no-referrer">
 <style>
@@ -23,6 +23,14 @@ select,input[type=number]{display:block;width:100%;padding:10px;border:1px solid
 aside{margin:12px 0 22px}aside p,details p{margin:12px 0}details{border-top:1px solid #c9cfca;padding:17px 2px}summary{cursor:pointer;font-weight:700}footer{padding:18px 0 32px;border-top:1px solid #c9cfca}#copyResult{overflow-wrap:anywhere}#copyResult textarea{width:100%;height:150px;font:inherit;padding:8px}[hidden]{display:none!important}
 #mobile{display:none}@media(max-width:780px){#mobile{display:block;font-weight:700;font-size:15px;margin-top:8px}.switches{display:grid;grid-template-columns:1fr 1fr}main>.board{grid-template-columns:1fr}header{padding:24px 0 20px}.switches{margin:12px 0}nav{padding:14px 0}nav a{font-size:14px}.line{padding:13px 0}.score .buttons{gap:11px}.duo{gap:8px}}
 @media(max-width:380px){.panel{padding:15px}.switches button{font-size:13px;padding:8px}.line small{font-size:12px}.amount{font-size:32px}.line strong{font-size:16px}}
+#room{font-size:14px;line-height:1.45;color:#dfece9;margin:0 0 16px}
+#decision{border-top:1px solid #48665f;padding-top:16px}
+#decision .buttons{justify-content:flex-start;gap:10px 18px}
+#decision .cta{display:inline-flex;align-items:center;min-height:46px;text-align:center;justify-content:center}
+#decision .test{color:#fff;background:transparent;box-shadow:inset 0 0 0 1px #83aaa0}
+#decision .test:hover{background:#254d46}
+#routes{display:flex;align-items:center;gap:10px 18px;flex-wrap:wrap;font-size:14px;margin-top:14px}
+@media(max-width:520px){#decision .cta{width:100%}}
 </style>
 </head>
 <body>
@@ -45,7 +53,7 @@ aside{margin:12px 0 22px}aside p,details p{margin:12px 0}details{border-top:1px 
 <p class="small">Count one call per league per refresh. Adding a market increases the credits each call uses. Try adding spreads to the nightly schedule.</p>
 </section>
 <section class="panel score" id="prices">
-<div class="unit">Monthly estimate · 14 Dec 2026 rates</div>
+<div class="unit">Monthly estimate · 15 Dec 2026 rates</div>
 <div id="error" role="alert"></div>
 <div id="result">
 <div aria-live="polite" aria-atomic="true">
@@ -55,9 +63,12 @@ aside{margin:12px 0 22px}aside p,details p{margin:12px 0}details{border-top:1px 
 <div class="line"><div><strong>The Odds API</strong><small id="planB">20K · 20,000 credits</small></div><div class="amount"><b id="priceB">$30</b><span> /mo</span></div></div>
 <p id="gap">The listed plans differ by $25 a month.</p>
 </div>
-<div class="buttons"><a id="signup" class="cta" href="https://parlay-api.com/signup?next=%2Fplayground%3Fsport%3Dbasketball_nba%26markets%3Dh2h%26interval%3D1%26hours%3D6%26days%3D30%26live%3D0%23project&amp;utm_source=github_pages&amp;utm_medium=migration_lab&amp;utm_campaign=odds_cost_compare&amp;utm_content=signup">Get a free ParlayAPI key ↗</a><a id="project" href="https://parlay-api.com/playground?sport=basketball_nba&amp;markets=h2h&amp;interval=1&amp;hours=6&amp;days=30&amp;live=0#project">Open this setup</a></div>
+<div id="decision">
+<p id="room" aria-live="polite">Starter would leave 9,200 credits for the month (9,200 more full refreshes). Check coverage and current terms before buying.</p>
+<div class="buttons"><a id="paid" class="cta" href="https://parlay-api.com/signup?tier=starter&amp;billing_interval=month&amp;utm_source=github_pages&amp;utm_medium=migration_lab&amp;utm_campaign=odds_cost_compare&amp;utm_content=monthly_starter">Choose Starter monthly ↗</a><a id="signup" class="cta test" href="https://parlay-api.com/signup?next=%2Fplayground%3Fsport%3Dbasketball_nba%26markets%3Dh2h%26interval%3D1%26hours%3D6%26days%3D30%26live%3D0%23project&amp;utm_source=github_pages&amp;utm_medium=migration_lab&amp;utm_campaign=odds_cost_compare&amp;utm_content=signup">Test for free ↗</a></div>
+<div id="routes"><a href="https://parlay-api.com/pricing">Check current plans</a><a id="project" href="https://parlay-api.com/playground?sport=basketball_nba&amp;markets=h2h&amp;interval=1&amp;hours=6&amp;days=30&amp;live=0#project">Open this setup</a></div>
 <small id="fit">A free key gives you 1,000 credits to test. The full schedule here needs a paid plan.</small>
-</div></section></div>
+</div></div></section></div>
 <noscript><p>JavaScript is off. The example above shows the fixed nightly schedule. Use the formula below for another schedule.</p></noscript>
 <aside class="panel"><h2>Will both feeds show the same line?</h2>
 <p>Before switching, check the same game, book, team and point spread. A price of −110 on a four-point spread can settle differently from −110 on a five-point spread.</p>
@@ -69,7 +80,7 @@ aside{margin:12px 0 22px}aside p,details p{margin:12px 0}details{border-top:1px 
 <p>Confirm each league offers all chosen markets during the hours you need. Check the books, event coverage, permitted use and timing you need on each plan. Free tiers can differ in book access. This estimate excludes props, history, streaming, taxes, discounts and other account usage. No API calls or payments run here.</p>
 </details>
 <details><summary>Check the two price lists</summary>
-<p>Published by ParlayAPI using prices checked on December 14, 2026. Check both providers again before you buy.</p>
+<p>Published by ParlayAPI using prices checked on December 15, 2026. Check both providers again before you buy.</p>
 <p>ParlayAPI · <a href="https://parlay-api.com/pricing">Monthly plans</a> · <a href="https://parlay-api.com/v1/meta/credit-costs">Credit rules for sport odds</a></p>
 <p>The Odds API · <a href="https://the-odds-api.com/">Monthly plans</a> · <a href="https://the-odds-api.com/liveapi/guides/v4/#get-odds">V4 odds usage rules</a></p>
 </details>
@@ -90,7 +101,14 @@ aside{margin:12px 0 22px}aside p,details p{margin:12px 0}details{border-top:1px 
     const a=select(parlay), b=select(odds);
     const path='/playground?'+new URLSearchParams({sport:'basketball_nba',markets:c.markets.join(','),interval:c.interval,hours:c.hours,days:c.days,live:'0'})+'#project';
     const signup='https://parlay-api.com/signup?'+new URLSearchParams({next:path,utm_source:'github_pages',utm_medium:'migration_lab',utm_campaign:'odds_cost_compare',utm_content:'signup'});
-    return {calls,usage,a,b,delta:b[1]-a[1],path,signup};
+    const spare=a[0]-usage;
+    const slack=Math.floor(spare/(c.sports*c.markets.length));
+    const tier=a[2].toLowerCase();
+    const monthly=a[1]===0?null:'https://parlay-api.com/signup?'+new URLSearchParams({
+      tier,billing_interval:'month',utm_source:'github_pages',utm_medium:'migration_lab',
+      utm_campaign:'odds_cost_compare',utm_content:'monthly_'+tier
+    });
+    return {calls,usage,a,b,delta:b[1]-a[1],path,signup,monthly,spare,slack};
   }
   return {estimate,parlay,odds};
 })();
@@ -105,6 +123,10 @@ aside{margin:12px 0 22px}aside p,details p{margin:12px 0}details{border-top:1px 
   let brief='',generation=0;
   function paint(){
     ++generation;
+    const paid=el('paid');
+    paid.hidden=true;
+    paid.removeAttribute('href');
+    paid.textContent='';
     el('copyResult').replaceChildren();
     const c=Object.fromEntries(fields.map(key=>[key,Number(el(key).value)]));
     c.markets=checks.filter(x=>x.checked).map(x=>x.value);
@@ -136,11 +158,21 @@ aside{margin:12px 0 22px}aside p,details p{margin:12px 0}details{border-top:1px 
     };
     plan('A',r.a); plan('B',r.b);
     text('gap',r.delta===0?'Both free plans have enough credits.':'The listed plans differ by $'+Math.abs(r.delta)+' a month.');
+    const left=fmt(r.spare)+' credit'+(r.spare===1?'':'s');
+    const refresh=fmt(r.slack)+' more full refresh'+(r.slack===1?'':'es');
+    text('room',r.a[2]+' would leave '+left+' for the month ('+refresh+').'+(r.monthly?' Check coverage and current terms before buying.':''));
+    if(r.monthly){
+      paid.href=r.monthly;
+      paid.textContent='Choose '+r.a[2]+' monthly ↗';
+      paid.hidden=false;
+    }
+    el('signup').classList.toggle('test',!!r.monthly);
+    text('signup',r.monthly?'Test for free ↗':'Get a free ParlayAPI key ↗');
     el('signup').href=r.signup;
     el('project').href='https://parlay-api.com'+r.path;
     text('project',c.sports===1?'Open this setup':'Open one NBA example');
     text('fit',(r.usage>1000?'A free key gives you 1,000 credits to test. The full schedule here needs a paid plan.':'This schedule fits the free credit budget if it is your only usage.')+(c.sports>1?' The sample project carries one league with these markets and hours.':''));
-    brief=['Current odds budget · US region · 14 Dec 2026 price snapshot',
+    brief=['Current odds budget · US region · 15 Dec 2026 price snapshot',
       c.sports+' league(s), every '+c.interval+' min, '+c.hours+' h/day for '+c.days+' days. Markets include '+c.markets.join(', ')+'.',
       calc+' = '+fmt(r.usage)+' credits per provider.',
       'ParlayAPI '+r.a[2]+' $'+r.a[1]+'/mo · The Odds API '+r.b[2]+' $'+r.b[1]+'/mo.',
@@ -153,6 +185,7 @@ aside{margin:12px 0 22px}aside p,details p{margin:12px 0}details{border-top:1px 
     checks.forEach((box,j)=>box.checked=j<presets[i][4]);paint();
   }));
   el('controls').addEventListener('input',paint);
+  el('controls').addEventListener('change',paint);
   window.addEventListener('pageshow',paint);
   el('copy').addEventListener('click',async()=>{
     const stamp=++generation;
