@@ -62,6 +62,8 @@ node replay.mjs 5</pre>
 </tbody></table>
 </section>
 <section>
+<h2>Ready to time your first price?</h2>
+<p><a href="../odds-stream-timing/">Open the Python odds stream stopwatch</a> to separate connection time, the starting board and the first matching update. The example runs offline. An actual SSE test requires Business or higher.</p>
 <h2>Connect a server-side client</h2>
 <p>Choose your stream first. The <a href="https://parlay-api.com/docs/websocket">standard WebSocket reference</a> describes <code>connected</code> and <code>initial_state</code>. Check the actual scope, completion, truncation and resume information before you replace local state. A recent sample can leave rows out even when it fits in one frame.</p>
 <p>The <a href="https://parlay-api.com/static/examples/ws_reference_client.py">Python download</a> and <a href="https://parlay-api.com/static/examples/ws_reference_client.js">Node.js download</a> target the separate <code>odds-fast</code> pilot. Confirm access with <a href="https://parlay-api.com/support">Support</a> before connecting. The replay does not promise either route will send these seven events.</p>

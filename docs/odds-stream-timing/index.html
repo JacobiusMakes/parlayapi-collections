@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Test an NBA odds feed in Python. Time the first moneyline in the opening snapshot and the first qualifying odds update separately. Free fictional replay included.">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; base-uri 'none'; form-action 'none'">
+<title>NBA odds stream latency test in Python | ParlayAPI</title>
+<link rel="canonical" href="https://jacobiusmakes.github.io/parlayapi-collections/odds-stream-timing/">
+<meta property="og:title" content="How long until your odds feed shows a price?">
+<meta property="og:description" content="Replay an NBA feed and test your own connection with one Python command.">
+<meta property="og:url" content="https://jacobiusmakes.github.io/parlayapi-collections/odds-stream-timing/">
+<meta property="og:type" content="website">
+<link rel="stylesheet" href="court.css">
+<script defer src="clock.js"></script>
+</head>
+<body>
+<header><a class="word" href="../"><span>P</span>ParlayAPI</a><a href="https://parlay-api.com/docs/streaming">Stream docs ↗</a></header>
+<main>
+<section id="top">
+<div class="intro">
+<p class="kicker">NBA &nbsp; / &nbsp; ODDS STREAM TEST</p>
+<h1>How long until you see a <em>price?</em></h1>
+<p>Opening a stream, getting a starting price and receiving the next update happen at different times. See all three on one clock.</p>
+<a class="action" href="#run">Run the Python test ↓</a>
+<a class="plain" href="#access">Which plan do I need?</a>
+</div>
+<div class="console">
+<div class="bar"><strong>HOME MONEYLINE</strong><span id="mode">Fictional example</span></div>
+<div class="readout" aria-live="polite">
+<p>First matching update</p>
+<strong id="big">8.20 s</strong>
+<p id="note">The feed repeated the same price. One heartbeat and one removal came first.</p>
+</div>
+<div class="lanes">
+<div><span>Connection confirmed</span><b id="c">0.21 s</b></div>
+<meter aria-label="Connection time" id="mc" min="0" max="8200" value="210"></meter>
+<div><span>Starting price</span><b id="s">0.68 s</b></div>
+<meter aria-label="Starting price time" id="ms" min="0" max="8200" value="680"></meter>
+<div><span>Update with a price</span><b id="u">8.20 s</b></div>
+<meter aria-label="Price update time" id="mu" min="0" max="8200" value="8200"></meter>
+</div>
+<p class="detail" id="detail">Elapsed from request start · 1 heartbeat · Partial snapshot</p>
+<div class="choices" hidden id="examples">
+<button id="demo" aria-pressed="true">Example feed</button><button id="quiet" aria-pressed="false">Try a quiet feed</button>
+</div>
+</div>
+</section>
+<section class="answer">
+<h2>Testing a low-latency odds feed?</h2>
+<p>Use the starting price to judge when your app could first draw a number. Use the next update to test your listener. The two rows can refer to different games or sportsbooks. An update can repeat a price. A heartbeat just tells you the stream is open.</p>
+<p>To measure sportsbook-to-screen delay, independently time a change at the book and match the same event, book, period, market and side in your app. Synchronize both clocks first. This timer measures arrival at your client. The examples above are fictional.</p>
+</section>
+<section id="run">
+<p class="kicker">01 &nbsp; / &nbsp; TRY IT LOCALLY</p>
+<h2>One file. Python 3.9 or newer.</h2>
+<p><a href="./odds_timer.py" download>Save odds_timer.py</a> to your computer or <a href="https://github.com/JacobiusMakes/parlayapi-collections/blob/main/docs/odds-stream-timing/odds_timer.py">inspect the source</a>. Open a terminal in that folder. On Windows, replace <code>python3</code> with <code>py</code>. This first command runs offline.</p>
+<pre><code>python3 odds_timer.py</code></pre>
+<p id="instructions">For an actual NBA odds stream you need Business or higher. With authorized access, run the next command once in a private terminal. Enter your key at the hidden prompt. Keep the key out of this page, chat and shell history.</p>
+<pre><code>python3 odds_timer.py --live &gt; timing.json</code></pre>
+<p class="detail">One request to <code>/v1/sse/odds/basketball_nba?kinds=game&amp;limit=100</code>. Server-sent events (SSE) carry the rows. This test stops at the first matching update or a 30-second observation cutoff. A blocking read can finish later. The initial snapshot is limited to 100 rows. The client stops on error, closure, a 10-second idle timeout, 200 events, a 1 MiB line limit or a 4 MiB input limit. No automatic retry.</p>
+<div id="reader" hidden>
+<label for="file">View a timing report</label>
+<p id="privacy">Select only the small timing.json file the command produced. Your browser reads it locally. No API key or raw stream file is needed.</p>
+<input type="file" id="file" accept=".json,application/json" aria-describedby="privacy">
+<p id="feedback" role="status"></p>
+</div>
+<noscript>You can read the command output directly. Enable JavaScript to graph a local report.</noscript>
+<details><summary>Which rows count?</summary>
+<p>The stopwatch looks for NBA game rows with a combined home moneyline, a nonempty game ID, home team, bookmaker and a whole American price of at least 100 in absolute value. It excludes explicit removals and unavailable rows. A partial snapshot can still supply a match. Single-outcome rows, spreads, props and away-only prices fall outside this test.</p>
+<p>Each time is measured in milliseconds from request start to the end of a received event. A missing match appears in the JSON as <code>null</code>. A quiet stream can be healthy. If a command fails, check your connection, plan and remaining allowance and open connection count before running again.</p>
+</details>
+</section>
+<section id="access">
+<p class="kicker">02 &nbsp; / &nbsp; PICK YOUR TEST</p>
+<h2>Do you need a stream?</h2>
+<div class="options">
+<article><h3>I want to inspect odds</h3><p>Check one board in a browser. The public REST preview shows up to five events. No card or account needed.</p>
+<a class="action alt" href="https://parlay-api.com/try?utm_source=github_pages&amp;utm_medium=developer_tool&amp;utm_campaign=odds_stream_timing&amp;utm_content=rest_preview">Preview game odds ↗</a></article>
+<article><h3>I need ongoing odds updates</h3><p>Odds over WebSocket or SSE start with Business. Play-by-play is a different feed. Confirm coverage and terms for your use.</p>
+<a class="action" href="https://parlay-api.com/signup?tier=business&amp;utm_source=github_pages&amp;utm_medium=developer_tool&amp;utm_campaign=odds_stream_timing&amp;utm_content=business_monthly">Choose Business monthly ↗</a>
+<p class="detail">Opens signup or billing for your account. <a href="https://parlay-api.com/pricing">See current prices and limits</a>.</p></article>
+</div>
+</section>
+</main>
+<footer><span>Published by ParlayAPI</span><a href="../stream-replay/">Replay a withdrawal and reconnect →</a></footer>
+</body></html>

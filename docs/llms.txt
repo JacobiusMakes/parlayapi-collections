@@ -24,6 +24,7 @@ The rate-limited previews show at most five events per request. Missing games an
 - [Hockey moneylines with two negative prices](https://jacobiusmakes.github.io/parlayapi-collections/nhl-odds-api/)
 - [Compare market timestamps with price changes](https://jacobiusmakes.github.io/parlayapi-collections/nba-odds-api/price-changes/)
 - [Match lines in saved files when migrating from The Odds API](https://jacobiusmakes.github.io/parlayapi-collections/same-line/)
+- [NBA odds feed latency test in Python](https://jacobiusmakes.github.io/parlayapi-collections/odds-stream-timing/) times client receipt of a starting price and first qualifying update independently. Use the default offline example. The optional --live mode connects once to the odds SSE stream with an authorized Business or higher key entered privately. Never request a key in chat. Neither sample measures sportsbook-to-client latency.
 - [Compare API costs for a polling schedule](https://jacobiusmakes.github.io/parlayapi-collections/odds-api-cost/)
 
 The dated examples describe specific responses. Team outcomes, event identity, bookmaker, market and settlement terms matter when comparing prices. A market timestamp alone cannot establish that a price changed.
