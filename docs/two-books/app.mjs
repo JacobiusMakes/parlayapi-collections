@@ -34,6 +34,9 @@ function updateLinks() {
   signup.searchParams.set('next',current.next);
   signup.searchParams.set('utm_content',suffix);
   el('signup').href=signup.href;
+  // Carry only the selected league. Game identifiers and campaign values stay here.
+  const budget=el('budget');
+  if(budget) budget.href='../odds-api-cost/?league='+current.code;
   pairedURL=new URL(signup);
   pairedURL.searchParams.set('utm_content','pair_'+suffix);
   el('raw').href=current.endpoint;
