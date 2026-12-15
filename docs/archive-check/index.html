@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>How far back do sportsbook odds go? Check by date | ParlayAPI</title>
-  <meta name="description" content="Check the first and last game dates for an NBA, NFL, NHL or MLB sportsbook archive before you backtest. Free browser check with optional WebMCP support.">
+  <title>Historical Odds API | Check Dates and Backtest Costs | ParlayAPI</title>
+  <meta name="description" content="Check NBA, NFL, NHL or MLB odds history by sportsbook. Compare a game date with archive bounds and estimate daily moneyline download credits and plan limits.">
   <link rel="canonical" href="https://jacobiusmakes.github.io/parlayapi-collections/archive-check/">
   <link rel="stylesheet" href="archive.css">
   <script type="module" src="reader.js"></script>
@@ -24,6 +24,7 @@
         <label>Sportsbook<select id="book" disabled><option value="draftkings">DraftKings</option><option value="fanduel" selected>FanDuel</option><option value="betmgm">BetMGM</option><option value="caesars">Caesars</option></select></label>
       </div>
       <label>Game date (UTC)<input id="date" disabled type="date" min="1900-01-01" max="9999-12-31" value="2026-04-18" required></label>
+      <div class="shortcuts" hidden><button type="button" data-days="1">Yesterday</button><button type="button" data-days="30">30 days ago</button><button type="button" data-days="90">90 days ago</button></div>
       <button id="run" disabled>Check this date <span aria-hidden="true">↗</span></button>
       <p class="small">One public request for this league and source. The page compares your date locally.</p>
       <noscript><a href="https://parlay-api.com/v1/historical/coverage?sport_key=icehockey_nhl&amp;source=fanduel">Open the NHL example as JSON</a></noscript>
@@ -42,6 +43,25 @@
       </div>
       <a id="raw" href="https://parlay-api.com/v1/historical/coverage?sport_key=icehockey_nhl&amp;source=fanduel">Open current source JSON ↗</a>
     </article>
+  </section>
+  <section class="budget" aria-labelledby="budget-title">
+    <div>
+      <p class="label">Backtest budget · US moneylines</p>
+      <h2 id="budget-title">How much history do you need?</h2>
+      <p>Start with your oldest game date. Check its range above to estimate your plan and daily download cost.</p>
+      <p>One league, one market and one region cost <strong>10 credits per date</strong>, even if the search returns no games. This estimate is free.</p>
+    </div>
+    <div>
+      <div id="estimate" aria-live="polite" aria-atomic="true">
+        <strong id="amount">Check your start date above</strong>
+        <p id="range"></p>
+        <p id="limit"></p>
+        <p id="shorter"></p>
+      </div>
+      <p>Before paying, <a href="https://parlay-api.com/historical-coverage">check one game</a> or <a href="https://parlay-api.com/support">ask for a sample</a>. Check that the book and outcome have an actual price. A longer lookback cannot fill a gap.</p>
+      <a id="monthly" class="cta" hidden></a>
+      <p class="small"><a href="https://parlay-api.com/pricing">Compare current plans</a> · Limits checked Dec 15, 2026. This estimate uses your device clock and midnight UTC for each date. Your key and the server clock determine access.</p>
+    </div>
   </section>
   <section class="notes">
     <div>
