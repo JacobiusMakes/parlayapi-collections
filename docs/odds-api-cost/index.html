@@ -67,6 +67,7 @@ aside{margin:12px 0 22px}aside p,details p{margin:12px 0}details{border-top:1px 
 <p id="room" aria-live="polite">Starter would leave 9,200 credits for the month (9,200 more full refreshes). Check coverage and current terms before buying.</p>
 <div class="buttons"><a id="paid" class="cta" href="https://parlay-api.com/signup?tier=starter&amp;billing_interval=month&amp;utm_source=github_pages&amp;utm_medium=migration_lab&amp;utm_campaign=odds_cost_compare&amp;utm_content=monthly_starter">Choose Starter monthly ↗</a><a id="signup" class="cta test" href="https://parlay-api.com/signup?next=%2Fplayground%3Fsport%3Dbasketball_nba%26markets%3Dh2h%26interval%3D1%26hours%3D6%26days%3D30%26live%3D0%23project&amp;utm_source=github_pages&amp;utm_medium=migration_lab&amp;utm_campaign=odds_cost_compare&amp;utm_content=signup">Test for free ↗</a></div>
 <div id="routes"><a href="https://parlay-api.com/pricing">Check current plans</a><a id="project" href="https://parlay-api.com/playground?sport=basketball_nba&amp;markets=h2h&amp;interval=1&amp;hours=6&amp;days=30&amp;live=0#project">Open this setup</a></div>
+<small id="plan-source-note">Monthly signup links can indicate a visit from Google or the feed comparison. The label includes no search text or calculator inputs.</small>
 <small id="fit">A free key gives you 1,000 credits to test. The full schedule here needs a paid plan.</small>
 </div></div></section></div>
 <noscript><p>JavaScript is off. The example above shows the fixed nightly schedule. Use the formula below for another schedule.</p></noscript>
@@ -117,6 +118,27 @@ aside{margin:12px 0 22px}aside p,details p{margin:12px 0}details{border-top:1px 
 </script>
 <script>(() => {
   const el = id=>document.getElementById(id);
+  // Only the optional monthly link carries a fixed label. Never pass referrer text.
+  function monthlyEntry(href) {
+    if (!href || !document.getElementById('plan-source-note')) return href;
+    try {
+      const from = new URL(document.referrer);
+      if (from.protocol !== 'https:' || from.username || from.password) return href;
+      const google = from.origin === 'https://www.google.com' &&
+        (from.pathname === '/' || from.pathname === '/search');
+      const directory = from.origin === 'https://jacobiusmakes.github.io' &&
+        from.pathname === '/awesome-sports-betting-data/compare-odds-feeds/';
+      if (!google && !directory) return href;
+      const link = new URL(href);
+      const content = link.searchParams.get('utm_content');
+      if (link.origin !== 'https://parlay-api.com' || link.pathname !== '/signup' ||
+          link.searchParams.get('billing_interval') !== 'month' ||
+          !/^monthly_(starter|pro|business|enterprise|scale)$/.test(content) ||
+          content !== 'monthly_' + link.searchParams.get('tier')) return href;
+      link.searchParams.set('utm_content', (google ? 'gref_' : 'trial_') + content);
+      return link.href;
+    } catch { return href; }
+  }
   const checks = [...document.querySelectorAll('#controls input[type=checkbox]')];
   const presets = [[15,6,8,1,1],[1,6,30,1,1],[1,24,30,1,3],[1,24,30,10,3]];
   const fmt = v=>v.toLocaleString('en-US');
@@ -164,7 +186,7 @@ aside{margin:12px 0 22px}aside p,details p{margin:12px 0}details{border-top:1px 
     const refresh=fmt(r.slack)+' more full refresh'+(r.slack===1?'':'es');
     text('room',r.a[2]+' would leave '+left+' for the month ('+refresh+').'+(r.monthly?' Check coverage and current terms before buying.':''));
     if(r.monthly){
-      paid.href=r.monthly;
+      paid.href=monthlyEntry(r.monthly);
       paid.textContent='Choose '+r.a[2]+' monthly ↗';
       paid.hidden=false;
     }

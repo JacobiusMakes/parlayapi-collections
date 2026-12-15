@@ -6,6 +6,28 @@ const fmt = (d,month='short') => new Date(d+'T00:00:00Z').toLocaleDateString('en
 const text = (id) => el(id).selectedOptions[0].text;
 const scope = () => text('league')+' · '+text('book');
 let lastCheck;
+// Only the optional monthly link carries a fixed label. Never pass referrer text.
+function monthlyEntry(href) {
+  if (!href || !document.getElementById('plan-source-note')) return href;
+  try {
+    const from = new URL(document.referrer);
+    if (from.protocol !== 'https:' || from.username || from.password) return href;
+    const google = from.origin === 'https://www.google.com' &&
+      (from.pathname === '/' || from.pathname === '/search');
+    const directory = from.origin === 'https://jacobiusmakes.github.io' &&
+      from.pathname === '/awesome-sports-betting-data/compare-odds-feeds/';
+    if (!google && !directory) return href;
+    const link = new URL(href);
+    const content = link.searchParams.get('utm_content');
+    if (link.origin !== 'https://parlay-api.com' || link.pathname !== '/signup' ||
+        link.searchParams.get('billing_interval') !== 'month' ||
+        !/^monthly_(starter|pro|business|enterprise|scale)$/.test(content) ||
+        content !== 'monthly_' + link.searchParams.get('tier')) return href;
+    link.searchParams.set('utm_content', (google ? 'gref_' : 'trial_') + content);
+    return link.href;
+  } catch { return href; }
+}
+
 function showEstimate(result) {
   const link = el('monthly');
   link.hidden = true;
@@ -41,14 +63,14 @@ function showEstimate(result) {
     set('shorter','Flexible start? ' + plan.shorter.name + ' reaches back to ' + plan.shorter.from + ' at this check.');
   }
   if (plan.link) {
-    link.href = plan.link;
+    link.href = monthlyEntry(plan.link);
     link.textContent = 'View ' + plan.name + ' monthly signup ↗';
     link.hidden = false;
   }
 }
 el('monthly').addEventListener('click', e => {
   const previous = el('monthly').getAttribute('href');
-  if (!previous || budget(lastCheck, Date.now())?.link !== previous) {
+  if (!previous || monthlyEntry(budget(lastCheck, Date.now())?.link) !== previous) {
     e.preventDefault();
     changed();
   }
