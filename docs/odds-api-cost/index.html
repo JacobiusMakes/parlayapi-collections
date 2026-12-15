@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>The Odds API vs ParlayAPI cost calculator for sports odds</title>
-<meta name="description" content="Estimate The Odds API and ParlayAPI costs by league, markets and refresh rate. Find the smallest plan with enough credits and see how many extra refreshes fit.">
+<title>Sports odds API pricing calculator | The Odds API vs ParlayAPI</title>
+<meta name="description" content="Price NBA, NFL and NHL odds polling by league, market and refresh interval. Compare ParlayAPI and The Odds API, then see how often you can check within a monthly budget.">
 <link rel="canonical" href="https://jacobiusmakes.github.io/parlayapi-collections/odds-api-cost/">
 <meta name="referrer" content="no-referrer">
 <style>
@@ -31,6 +31,13 @@ aside{margin:12px 0 22px}aside p,details p{margin:12px 0}details{border-top:1px 
 #decision .test:hover{background:#254d46}
 #routes{display:flex;align-items:center;gap:10px 18px;flex-wrap:wrap;font-size:14px;margin-top:14px}
 @media(max-width:520px){#decision .cta{width:100%}}
+#limitBox{margin-top:18px;border-radius:14px;background:#edf6f0;padding:16px}
+#limitBox p{font-size:15px;line-height:1.45;margin:8px 0}#limitBox select{margin-bottom:5px}
+#applyLimit,#three{border:1px solid #28674f;background:#fff;color:#15583d;font-size:15px}
+#applyLimit{margin-top:6px;width:100%}#three{margin-top:12px}
+#limitBox [hidden]{display:none}#limitText{font-variant-numeric:tabular-nums}
+#scenario{margin:12px 0}#scenario p{max-width:75ch;margin-top:9px}
+
 </style>
 </head>
 <body>
@@ -38,21 +45,27 @@ aside{margin:12px 0 22px}aside p,details p{margin:12px 0}details{border-top:1px 
 <main>
 <header><span class="label">Sports odds · One US region · Monthly USD</span>
 <h1>What would your odds feed cost?</h1>
-<p>Compare The Odds API and ParlayAPI for the same schedule. Start with the NBA, then add leagues.</p><a id="mobile" href="#prices">ParlayAPI $5 · The Odds API $30 ↓</a></header>
+<p>Compare The Odds API and ParlayAPI for the same schedule. Pick a league, set a monthly budget and see how often you can check prices.</p><a id="mobile" href="#prices">ParlayAPI $5 · The Odds API $30 ↓</a></header>
 <div class="board">
 <section class="panel">
 <h2>Build your scoreboard</h2>
 <fieldset id="controls" disabled>
 <legend hidden>Choose a schedule and markets</legend>
 <div class="switches"><button type="button" data-preset="0">Weekend</button><button type="button" data-preset="1" aria-pressed="true">Every night</button><button type="button" data-preset="2">24 hours</button><button type="button" data-preset="3">10 leagues</button></div>
-<div class="duo"><label>Refresh every<select id="interval"><option value="1">1 minute</option><option value="5">5 minutes</option><option value="15">15 minutes</option><option value="60">60 minutes</option></select></label><label>Leagues<input id="sports" type="number" value="1" required min="1" max="50"></label></div>
+<label>League for the example request<select id="league"><option value="nba">NBA basketball</option><option value="nfl">NFL football</option><option value="nhl">NHL hockey</option></select></label>
+<div class="duo"><label>Refresh every<select id="interval"><option value="1">1 minute</option><option value="5">5 minutes</option><option value="15">15 minutes</option><option value="60">60 minutes</option></select></label><label>Total leagues<input id="sports" type="number" value="1" required min="1" max="50"></label></div>
 <div class="duo"><label>Hours per day<input type="number" id="hours" value="6" required min="1" max="24"></label><label>Days per month<input type="number" id="days" value="30" required min="1" max="31"></label></div>
 <fieldset><legend>Markets in each call</legend>
 <label><input type="checkbox" value="h2h" checked>Moneyline</label><label><input type="checkbox" value="spreads">Spreads</label><label><input type="checkbox" value="totals">Totals</label></fieldset>
+<div id="limitBox" hidden>
+<label>My ParlayAPI budget per month<select id="ceiling"></select></label>
+<p id="limitText" role="status" aria-live="polite"></p>
+<button id="applyLimit" type="button" hidden></button>
+</div>
 </fieldset>
-<p class="small">Count one call per league per refresh. Adding a market increases the credits each call uses. Try adding spreads to the nightly schedule.</p>
+<p class="small">Count one call per league per refresh. Adding a market increases the credits each call uses. A faster check can return the same price. The budget compares 1, 5, 15 and 60 minutes using a full monthly allowance.</p>
 </section>
-<section class="panel score" id="prices">
+<section class="panel score" id="prices" tabindex="-1">
 <div class="unit">Monthly estimate · 15 Dec 2026 rates</div>
 <div id="error" role="alert"></div>
 <div id="result">
@@ -70,7 +83,12 @@ aside{margin:12px 0 22px}aside p,details p{margin:12px 0}details{border-top:1px 
 <small id="plan-source-note">Monthly signup links can indicate a visit from Google or the feed comparison. The label includes no search text or calculator inputs.</small>
 <small id="fit">A free key gives you 1,000 credits to test. The full schedule here needs a paid plan.</small>
 </div></div></section></div>
-<noscript><p>JavaScript is off. The example above shows the fixed nightly schedule. Use the formula below for another schedule.</p></noscript>
+<noscript><p>JavaScript is off. The fixed example and request links use NBA moneylines for 30 nights. Use the formula below for another schedule.</p></noscript>
+<section class="panel" id="scenario"><div class="unit">NBA · NFL · NHL</div>
+<h2>What would a three-league scoreboard cost?</h2>
+<p>Check moneylines, spreads and totals in one US region for eight hours a day, 30 days a month. Every minute, that’s <strong>129,600 credits</strong> on the assumptions below. Every five minutes, it’s <strong>25,920</strong>. On ParlayAPI that changes the monthly fit from Business to Pro.</p>
+<button type="button" id="three" hidden>Try the three-league example</button>
+</section>
 <aside class="panel"><h2>Testing past games?</h2>
 <p>The calculator above covers current odds. For past games, <a href="../archive-check/">check history by sportsbook and estimate daily download credits</a>.</p>
 <h2>Will both feeds show the same line?</h2>
@@ -93,7 +111,11 @@ aside{margin:12px 0 22px}aside p,details p{margin:12px 0}details{border-top:1px 
   const parlay = [[1000,0,'Free'],[20000,5,'Starter'],[100000,20,'Pro'],[1000000,40,'Business'],[5000000,100,'Enterprise'],[50000000,200,'Scale']];
   const odds = [[500,0,'Starter'],[20000,30,'20K'],[100000,59,'100K'],[5000000,119,'5M'],[15000000,249,'15M']];
   const supported = ['h2h','spreads','totals'];
+  const sports = {nba:'basketball_nba',nfl:'americanfootball_nfl',nhl:'icehockey_nhl'};
   function estimate(c) {
+    const league = c.league === undefined ? 'nba' : c.league;
+    if (typeof league !== 'string' || !Object.prototype.hasOwnProperty.call(sports,league))
+      throw new Error('Choose NBA, NFL or NHL for the example request.');
     if (!Number.isInteger(c.sports) || c.sports<1 || c.sports>50 || ![1,5,15,60].includes(c.interval) || !Number.isInteger(c.days) || c.days<1 || c.days>31 ||
         !Number.isInteger(c.hours) || c.hours<1 || c.hours>24 || !Array.isArray(c.markets) ||
         !c.markets.length || c.markets.length!==new Set(c.markets).size || !c.markets.every(m=>supported.includes(m)))
@@ -102,7 +124,7 @@ aside{margin:12px 0 22px}aside p,details p{margin:12px 0}details{border-top:1px 
     const usage = calls*c.markets.length;
     const select = table => table.find(t=>t[0]>=usage);
     const a=select(parlay), b=select(odds);
-    const path='/playground?'+new URLSearchParams({sport:'basketball_nba',markets:c.markets.join(','),interval:c.interval,hours:c.hours,days:c.days,live:'0'})+'#project';
+    const path='/playground?'+new URLSearchParams({sport:sports[league],markets:c.markets.join(','),interval:c.interval,hours:c.hours,days:c.days,live:'0'})+'#project';
     const signup='https://parlay-api.com/signup?'+new URLSearchParams({next:path,utm_source:'github_pages',utm_medium:'migration_lab',utm_campaign:'odds_cost_compare',utm_content:'signup'});
     const spare=a[0]-usage;
     const slack=Math.floor(spare/(c.sports*c.markets.length));
@@ -113,7 +135,15 @@ aside{margin:12px 0 22px}aside p,details p{margin:12px 0}details{border-top:1px 
     });
     return {calls,usage,a,b,delta:b[1]-a[1],path,signup,monthly,spare,slack};
   }
-  return {estimate,parlay,odds};
+  function withinBudget(c,cap) {
+    if (!parlay.some(row=>row[1]===cap)) throw new Error('Choose a monthly price limit.');
+    for (const interval of [1,5,15,60]) {
+      const result=estimate({...c,interval});
+      if (result.a[1]<=cap) return {interval,result};
+    }
+    return null;
+  }
+  return {estimate,withinBudget,parlay,odds};
 })();
 </script>
 <script>(() => {
@@ -144,7 +174,18 @@ aside{margin:12px 0 22px}aside p,details p{margin:12px 0}details{border-top:1px 
   const fmt = v=>v.toLocaleString('en-US');
   const buttons=[...document.querySelectorAll('[data-preset]')];
   const fields=['interval','hours','days','sports'];
+  const league=el('league'),ceiling=el('ceiling'),apply=el('applyLimit');
+  const requested=new URLSearchParams(location.search).getAll('league');
+  if (requested.length===1 && ['nba','nfl','nhl'].includes(requested[0])) league.value=requested[0];
+  priceModel.parlay.forEach(([,price,name])=>ceiling.add(new Option('$'+price+' · '+name,price)));
+  ceiling.value='5';
   let brief='',generation=0;
+  function choice() {
+    const c=Object.fromEntries(fields.map(key=>[key,Number(el(key).value)]));
+    c.markets=checks.filter(x=>x.checked).map(x=>x.value);
+    c.league=league.value;
+    return c;
+  }
   function paint(){
     ++generation;
     const paid=el('paid');
@@ -152,8 +193,9 @@ aside{margin:12px 0 22px}aside p,details p{margin:12px 0}details{border-top:1px 
     paid.removeAttribute('href');
     paid.textContent='';
     el('copyResult').replaceChildren();
-    const c=Object.fromEntries(fields.map(key=>[key,Number(el(key).value)]));
-    c.markets=checks.filter(x=>x.checked).map(x=>x.value);
+    apply.hidden=true;
+    el('limitText').textContent='';
+    const c=choice();
     buttons.forEach((btn,i)=>{
       const p=presets[i];
       const same=fields.every((key,j)=>c[key]===p[j]) && checks.every((x,j)=>x.checked===(j<p[4]));
@@ -163,6 +205,7 @@ aside{margin:12px 0 22px}aside p,details p{margin:12px 0}details{border-top:1px 
     try {r=priceModel.estimate(c)} catch(e) {
       el('mobile').textContent='Check the schedule below';
       el('error').textContent=e.message;
+      el('limitText').textContent=e.message;
       el('result').hidden=true;
       brief='';
       el('copy').disabled=true;
@@ -172,6 +215,19 @@ aside{margin:12px 0 22px}aside p,details p{margin:12px 0}details{border-top:1px 
     el('copy').disabled=false;
     el('error').textContent='';
     const text = (id,v)=>el(id).textContent=v;
+    const offer=priceModel.withinBudget(c,Number(ceiling.value));
+    if (!offer) {
+      text('limitText','Even hourly checks exceed that budget. Try fewer hours, days, markets or leagues.');
+    } else {
+      const time=offer.interval===1?'every minute':'every '+offer.interval+' minutes';
+      const rate=offer.result.a;
+      const note=c.interval===offer.interval?'You’re on the fastest listed option. ':c.interval<offer.interval?'Your current schedule exceeds this budget. ':'Your schedule fits. You could check faster. ';
+      text('limitText',note+'Checking '+time+' uses '+fmt(offer.result.usage)+' credits on '+rate[2]+' ($'+rate[1]+'/mo).');
+      if (c.interval!==offer.interval) {
+        apply.textContent='Use '+offer.interval+'-minute checks';
+        apply.hidden=false;
+      }
+    }
     const calc=fmt(r.calls)+' calls × '+c.markets.length+' market'+(c.markets.length>1?'s':'')+' × 1 region';
     text('calc',calc);
     text('mobile','ParlayAPI $'+r.a[1]+' · The Odds API $'+r.b[1]+' ↓');
@@ -194,10 +250,10 @@ aside{margin:12px 0 22px}aside p,details p{margin:12px 0}details{border-top:1px 
     text('signup',r.monthly?'Test for free ↗':'Get a free ParlayAPI key ↗');
     el('signup').href=r.signup;
     el('project').href='https://parlay-api.com'+r.path;
-    text('project',c.sports===1?'Open this setup':'Open one NBA example');
+    text('project',(c.sports===1?'Open the ':'Open one ')+c.league.toUpperCase()+(c.sports===1?' setup':' example'));
     text('fit',(r.usage>1000?'A free key gives you 1,000 credits to test. The full schedule here needs a paid plan.':'This schedule fits the free credit budget if it is your only usage.')+(c.sports>1?' The sample project carries one league with these markets and hours.':''));
     brief=['Current odds budget · US region · 15 Dec 2026 price snapshot',
-      c.sports+' league(s), every '+c.interval+' min, '+c.hours+' h/day for '+c.days+' days. Markets include '+c.markets.join(', ')+'.',
+      'Example league: '+c.league.toUpperCase()+'. '+c.sports+' league(s), every '+c.interval+' min, '+c.hours+' h/day for '+c.days+' days. Markets include '+c.markets.join(', ')+'.',
       calc+' = '+fmt(r.usage)+' credits per provider.',
       'ParlayAPI '+r.a[2]+' $'+r.a[1]+'/mo · The Odds API '+r.b[2]+' $'+r.b[1]+'/mo.',
       'Assumes all calls return the selected markets and count in full. Verify coverage, rights and current rates.',
@@ -208,6 +264,22 @@ aside{margin:12px 0 22px}aside p,details p{margin:12px 0}details{border-top:1px 
     fields.forEach((key,j)=>el(key).value=presets[i][j]);
     checks.forEach((box,j)=>box.checked=j<presets[i][4]);paint();
   }));
+  apply.addEventListener('click',()=>{
+    const c=choice();
+    let offer;
+    try {offer=priceModel.withinBudget(c,Number(ceiling.value));} catch { paint();return; }
+    if (!offer || ![1,5,15,60].includes(c.interval)) {paint();return;}
+    el('interval').value=String(offer.interval);
+    paint();
+    el('prices').focus();
+  });
+  el('three').addEventListener('click',()=>{
+    fields.forEach((key,j)=>el(key).value=[1,8,30,3][j]);
+    checks.forEach(box=>box.checked=true);
+    ceiling.value='20';
+    paint();
+    league.focus();
+  });
   el('controls').addEventListener('input',paint);
   el('controls').addEventListener('change',paint);
   window.addEventListener('pageshow',paint);
@@ -231,6 +303,8 @@ aside{margin:12px 0 22px}aside p,details p{margin:12px 0}details{border-top:1px 
   });
   paint();
   el('controls').disabled=false;
+  el('limitBox').hidden=false;
+  el('three').hidden=false;
 })();
 </script>
 </body></html>
