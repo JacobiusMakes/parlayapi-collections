@@ -2,6 +2,8 @@
 
 Explore sports odds, inspect a player prop or rehearse a request against fictional NFL fixtures. The sandbox works without a key.
 
+[Is a game date in the sportsbook archive?](https://jacobiusmakes.github.io/parlayapi-collections/archive-check/) Test one date against the reported range for DraftKings, FanDuel, BetMGM or Caesars. The form works without an account. Compatible browser assistants can use the read-only WebMCP tool `check_sportsbook_archive`. A date inside the bounds still needs a priced sample.
+
 [NFL odds API example](https://jacobiusmakes.github.io/parlayapi-collections/nfl-odds-api/) · [NHL odds API example](https://jacobiusmakes.github.io/parlayapi-collections/nhl-odds-api/). Check both teams at DraftKings and FanDuel, inspect each market timestamp and try the public sample without a key.
 
 [NBA odds without an API key](https://jacobiusmakes.github.io/parlayapi-collections/nba-odds-api/) · [한국어 가이드](https://jacobiusmakes.github.io/parlayapi-collections/nba-odds-api/ko/). Reproduce a five-game count and compare access requirements for ParlayAPI, The Odds API and SportsGameOdds.
