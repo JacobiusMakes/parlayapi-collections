@@ -90,3 +90,24 @@ for(const v of ['',' ','-1','+4','1.234','NaN','Infinity','12e2','1,000','13.','
     assert.equal(compareQuote(5,'30',v),null);
   });
 }
+
+const {nflBoard}=runInNewContext(engine+';priceModel',{URLSearchParams});
+for(const cards of [1,4,8,12,16]) for(const minutes of [1,5,15,60]){
+  test('one NFL board every '+minutes+' min across '+cards+' cards',()=>{
+    const r=nflBoard(cards,minutes);
+    const n=4*8*60/minutes;
+    assert.equal(r.calls,cards*n);
+    assert.equal(r.usage,cards*n*3);
+    assert.equal(r.shared.calls,n);
+    assert.equal(r.shared.usage,n*3);
+    assert.equal(r.avoided,(cards-1)*n*3);
+    const path=new URL(r.shared.path,'https://parlay-api.com');
+    assert.equal(path.searchParams.get('sport'),'americanfootball_nfl');
+    assert.equal(path.searchParams.get('markets'),'h2h,spreads,totals');
+    assert.equal(r.shared.monthly!==null,minutes<=5);
+  });
+}
+test('reject invalid duplicates and polling intervals',()=>{
+  for(const value of [0,-1,NaN,12.5,'12',32])assert.throws(()=>nflBoard(value,1));
+  for(const value of [0,-1,'5',2,NaN])assert.throws(()=>nflBoard(12,value));
+});

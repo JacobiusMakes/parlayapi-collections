@@ -18,6 +18,8 @@ Explore sports odds, inspect a player prop or rehearse a request against fiction
 
 [Compare monthly API costs](https://jacobiusmakes.github.io/parlayapi-collections/odds-api-cost/) · Price a US odds feed on The Odds API and ParlayAPI. Adjust polling frequency, leagues and markets to see the first plan that fits each credit budget. [Compare a private quote and your switching cost](https://jacobiusmakes.github.io/parlayapi-collections/odds-api-cost/#switch-cost) to see the break-even month and first-year difference.
 
+[Check an NFL dashboard for duplicate requests](https://jacobiusmakes.github.io/parlayapi-collections/odds-api-cost/#nfl-board) · Compare a league request inside a loop over 12 games with one request per refresh. Change the card count and cadence, then check which plan covers the shared board.
+
 [The Odds API vs ParlayAPI](https://jacobiusmakes.github.io/parlayapi-collections/same-line/) · Try a five-point finish, then compare two saved NBA boards in your browser. See which spreads, totals and moneylines line up at the same book. [Run the offline Node check](docs/same-line/) to inspect the event IDs and market clocks.
 
 [Run the NBA preview in your browser](https://jacobiusmakes.github.io/parlayapi-collections/). Select a sport, execute the GET and inspect both team prices from one bookmaker. You can also look up archive rows by sport and source.

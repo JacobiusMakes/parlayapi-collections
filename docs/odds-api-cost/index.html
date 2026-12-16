@@ -49,6 +49,20 @@ aside{margin:12px 0 22px}aside p,details p{margin:12px 0}details{border-top:1px 
 #switch-summary:not(:empty){margin-top:.5rem}
 #decision{scroll-margin:1rem}
 @media(max-width:590px){#switch-cost .duo{grid-template-columns:minmax(0,1fr)}}
+#nfl-board{margin:14px 0;scroll-margin:1rem}
+#nfl-board h2{font-size:clamp(24px,4vw,36px);max-width:26ch}
+#nfl-board p{max-width:72ch;margin-top:10px}
+#nfl-board .duo{max-width:530px;margin-top:16px}
+#nfl-board [hidden]{display:none}
+#nfl-board button{background:#bdf36c;color:#142c32;margin:16px 0 6px}
+#nfl-chart{background:#142c32;color:#fff;border-radius:14px;margin:14px 0;padding:18px;font-variant-numeric:tabular-nums}
+#nfl-chart .line{gap:2px 12px;font-size:15px}
+#nfl-chart strong{font-size:19px;line-height:1.15}
+.track{background:#325157;margin:8px 0 18px;border-radius:4px;overflow:hidden}
+#nfl-chart .track:last-child{margin-bottom:0}
+.track span{display:block;height:14px;background:#ffbb91}
+#nfl-shared{background:#bcf67a;width:8.33333%}
+@media(max-width:480px){#nfl-board .duo{grid-template-columns:1fr;gap:0}}
 </style>
 </head>
 <body>
@@ -56,7 +70,7 @@ aside{margin:12px 0 22px}aside p,details p{margin:12px 0}details{border-top:1px 
 <main>
 <header><span class="label">Sports odds · One US region · Monthly USD</span>
 <h1>What would your odds feed cost?</h1>
-<p>Compare The Odds API and ParlayAPI for the same schedule. Pick a league, set a monthly budget and see how often you can check prices. Already have a quote? <a href="#switch-cost">Calculate your break-even month</a>.</p><a id="mobile" href="#prices">ParlayAPI $5 · The Odds API $30 ↓</a></header>
+<p>Compare The Odds API and ParlayAPI for the same schedule. Pick a league, set a monthly budget and see how often you can check prices. <a href="#nfl-board">Check an NFL dashboard for duplicate calls</a>. Already have a quote? <a href="#switch-cost">Calculate your break-even month</a>.</p><a id="mobile" href="#prices">ParlayAPI $5 · The Odds API $30 ↓</a></header>
 <div class="board">
 <section class="panel">
 <h2>Build your scoreboard</h2>
@@ -91,10 +105,33 @@ aside{margin:12px 0 22px}aside p,details p{margin:12px 0}details{border-top:1px 
 <p id="room" aria-live="polite">Starter would leave 9,200 credits for the month (9,200 more full refreshes). Check coverage and current terms before buying.</p>
 <div class="buttons"><a id="paid" class="cta" href="https://parlay-api.com/signup?tier=starter&amp;billing_interval=month&amp;utm_source=github_pages&amp;utm_medium=migration_lab&amp;utm_campaign=odds_cost_compare&amp;utm_content=monthly_starter">Choose Starter monthly ↗</a><a id="signup" class="cta test" href="https://parlay-api.com/signup?next=%2Fplayground%3Fsport%3Dbasketball_nba%26markets%3Dh2h%26interval%3D1%26hours%3D6%26days%3D30%26live%3D0%23project&amp;utm_source=github_pages&amp;utm_medium=migration_lab&amp;utm_campaign=odds_cost_compare&amp;utm_content=signup">Test for free ↗</a></div>
 <div id="routes"><a href="https://parlay-api.com/pricing">Check current plans</a><a id="project" href="https://parlay-api.com/playground?sport=basketball_nba&amp;markets=h2h&amp;interval=1&amp;hours=6&amp;days=30&amp;live=0#project">Open this setup</a></div>
-<small id="plan-source-note">Monthly signup links can indicate a visit from Google or the feed comparison. The label includes no search text or calculator inputs.</small>
+<small id="plan-source-note">Signup links can indicate use of the NFL example. Monthly links can also indicate a visit from Google or the feed comparison. The label includes no search text or calculator inputs.</small>
 <small id="fit">A free key gives you 1,000 credits to test. The full schedule here needs a paid plan.</small>
 </div></div></section></div>
 <noscript><p>JavaScript is off. The fixed example and request links use NBA moneylines for 30 nights. Use the formula below for another schedule.</p></noscript>
+<section id="nfl-board" class="panel" aria-labelledby="nfl-title">
+<span class="label">NFL odds API · Four Sundays</span>
+<h2 id="nfl-title">Could one loop use 12 times the credits?</h2>
+<p>Picture a private NFL dashboard with 12 game cards. Each card asks for the <strong>same full league board</strong> every minute. Move the request outside the loop and match the returned events by ID. Every card can read the same snapshot.</p>
+<p class="small">Try four eight-hour Sundays with moneylines, spreads and totals in one US region. Each complete, billable response in this example costs three credits.</p>
+<div class="duo" id="nfl-inputs" hidden>
+<label>Cards requesting that board<select id="nfl-cards"><option>1</option><option>4</option><option>8</option><option selected>12</option><option>16</option></select></label>
+<label>Check every<select id="nfl-rate"><option value="1">1 minute</option><option value="5">5 minutes</option><option value="15">15 minutes</option><option value="60">60 minutes</option></select></label>
+</div>
+<div id="nfl-chart">
+<div class="line">One request per card <strong id="nfl-total">69,120 credits</strong></div>
+<div class="track" aria-hidden="true"><span></span></div>
+<div class="line">One request per refresh <strong id="nfl-once">5,760 credits</strong></div>
+<div class="track" aria-hidden="true"><span id="nfl-shared"></span></div>
+</div>
+<p id="nfl-summary" role="status">23,040 calls become 1,920. You avoid 63,360 credits of duplicate requests.</p>
+<button type="button" id="nfl-load" hidden>Check plans for one shared request per refresh ↑</button>
+<p class="small">This compares identical requests at the same instant within one authorized account. Separate event requests for props need their own budget. Keep keys on the server. Verify coverage, rates and display rights before launch.</p>
+<details><summary>How do I check my own code?</summary>
+<p>Count outgoing requests during a single refresh without logging credentials. Compare the route, league, query and account scope. If they match, fetch once and pass that result into the card renderer. If a game is missing, mark it unavailable. Never carry over the previous price silently.</p>
+<p><a href="../nfl-odds-api/">See how to match event IDs in an NFL odds example</a> or <a href="https://parlay-api.com/pricing">review current plans</a>.</p>
+</details>
+</section>
 <section class="panel" id="switch-cost" aria-labelledby="switch-title">
 <span class="label">Bring your own quote · USD</span>
 <h2 id="switch-title">When would switching providers pay off?</h2>
@@ -193,7 +230,13 @@ aside{margin:12px 0 22px}aside p,details p{margin:12px 0}details{border-top:1px 
       months: monthly > 0 ? Math.ceil(upfront / monthly) : null
     };
   }
-  return {estimate,withinBudget,parlay,odds,compareQuote};
+  function nflBoard(cards,interval) {
+    if (![1,4,8,12,16].includes(cards)) throw new Error('Choose a card count.');
+    const config={sports:1,days:4,hours:8,interval,league:'nfl',markets:[...supported]};
+    const shared=estimate(config);
+    return {config,shared,calls:cards*shared.calls,usage:cards*shared.usage,avoided:(cards-1)*shared.usage};
+  }
+  return {estimate,withinBudget,parlay,odds,compareQuote,nflBoard};
 })();
 </script>
 <script>(() => {
@@ -283,6 +326,15 @@ aside{margin:12px 0 22px}aside p,details p{margin:12px 0}details{border-top:1px 
   switchFee.addEventListener('input', showQuote);
   el('clear-quote').addEventListener('click', () => {clearQuote(); otherFee.focus();});
   window.addEventListener('pagehide', clearQuote);
+  // Only tag a schedule explicitly applied from the NFL example.
+  // Keep the referral label and never copy arbitrary URL parameters.
+  let boardChoice=null;
+  function planLink(href,c){
+    if(!boardChoice || JSON.stringify(c)!==boardChoice) return href;
+    const link=new URL(href);
+    link.searchParams.set('utm_campaign','nfl_board_check');
+    return link.href;
+  }
   function paint(){
     ++generation;
     const paid=el('paid');
@@ -293,6 +345,7 @@ aside{margin:12px 0 22px}aside p,details p{margin:12px 0}details{border-top:1px 
     apply.hidden=true;
     el('limitText').textContent='';
     const c=choice();
+    if(JSON.stringify(c)!==boardChoice) boardChoice=null;
     buttons.forEach((btn,i)=>{
       const p=presets[i];
       const same=fields.every((key,j)=>c[key]===p[j]) && checks.every((x,j)=>x.checked===(j<p[4]));
@@ -343,13 +396,13 @@ aside{margin:12px 0 22px}aside p,details p{margin:12px 0}details{border-top:1px 
     const refresh=fmt(r.slack)+' more full refresh'+(r.slack===1?'':'es');
     text('room',r.a[2]+' would leave '+left+' for the month ('+refresh+').'+(r.monthly?' Check coverage and current terms before buying.':''));
     if(r.monthly){
-      paid.href=monthlyEntry(r.monthly);
+      paid.href=monthlyEntry(planLink(r.monthly,c));
       paid.textContent='Choose '+r.a[2]+' monthly ↗';
       paid.hidden=false;
     }
     el('signup').classList.toggle('test',!!r.monthly);
     text('signup',r.monthly?'Test for free ↗':'Get a free ParlayAPI key ↗');
-    el('signup').href=r.signup;
+    el('signup').href=planLink(r.signup,c);
     el('project').href='https://parlay-api.com'+r.path;
     text('project',(c.sports===1?'Open the ':'Open one ')+c.league.toUpperCase()+(c.sports===1?' setup':' example'));
     text('fit',(r.usage>1000?'A free key gives you 1,000 credits to test. The full schedule here needs a paid plan.':'This schedule fits the free credit budget if it is your only usage.')+(c.sports>1?' The sample project carries one league with these markets and hours.':''));
@@ -407,6 +460,32 @@ aside{margin:12px 0 22px}aside p,details p{margin:12px 0}details{border-top:1px 
   el('limitBox').hidden=false;
   el('three').hidden=false;
   el('switch-controls').hidden=false;
+  function nflCheck() {
+    const cards=Number(el('nfl-cards').value);
+    const {config,shared,calls,usage,avoided}=priceModel.nflBoard(cards,Number(el('nfl-rate').value));
+    el('nfl-total').textContent=fmt(usage)+' credits';
+    el('nfl-once').textContent=fmt(shared.usage)+' credits';
+    el('nfl-shared').style.width=(100/cards)+'%';
+    el('nfl-summary').textContent=avoided
+      ? fmt(calls)+' calls become '+fmt(shared.calls)+'. You avoid '+fmt(avoided)+' credits of duplicate requests.'
+      : 'One card already uses one call per refresh. Both schedules make '+fmt(calls)+' calls.';
+    el('nfl-load').textContent='Review '+shared.a[2]+' for '+fmt(shared.usage)+' credits ↑';
+    return config;
+  }
+  el('nfl-inputs').addEventListener('change',nflCheck);
+  el('nfl-load').addEventListener('click',()=>{
+    const config=nflCheck();
+    fields.forEach(key=>el(key).value=String(config[key]));
+    league.value=config.league;
+    checks.forEach(box=>box.checked=config.markets.includes(box.value));
+    boardChoice=JSON.stringify(choice());
+    paint();
+    el('prices').focus();
+  });
+  window.addEventListener('pageshow',nflCheck);
+  nflCheck();
+  el('nfl-load').hidden=false;
+  el('nfl-inputs').hidden=false;
 })();
 </script>
 </body></html>
