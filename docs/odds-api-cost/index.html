@@ -38,6 +38,17 @@ aside{margin:12px 0 22px}aside p,details p{margin:12px 0}details{border-top:1px 
 #limitBox [hidden]{display:none}#limitText{font-variant-numeric:tabular-nums}
 #scenario{margin:12px 0}#scenario p{max-width:75ch;margin-top:9px}
 
+#switch-cost{margin:14px 0;scroll-margin:1rem}
+#switch-cost input{display:block;width:100%;font-size:17px;padding:10px;background:#fafbf8;border:1px solid #a8bab6;border-radius:8px;margin-top:5px}
+#switch-cost summary{cursor:pointer;color:#006553;font-weight:650}
+#switch-cost details{margin-top:1rem}
+#switch-cost .buttons{justify-content:space-between}
+#switch-cost .small{margin:.85rem 0}
+.switch-answer{border-radius:12px;background:#edf7f0;padding:16px;margin:.7rem 0;overflow-wrap:anywhere}
+#switch-status{color:#134f48;font-size:clamp(1.12rem,2.1vw,1.5rem)}
+#switch-summary:not(:empty){margin-top:.5rem}
+#decision{scroll-margin:1rem}
+@media(max-width:590px){#switch-cost .duo{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
 <body>
@@ -45,7 +56,7 @@ aside{margin:12px 0 22px}aside p,details p{margin:12px 0}details{border-top:1px 
 <main>
 <header><span class="label">Sports odds · One US region · Monthly USD</span>
 <h1>What would your odds feed cost?</h1>
-<p>Compare The Odds API and ParlayAPI for the same schedule. Pick a league, set a monthly budget and see how often you can check prices.</p><a id="mobile" href="#prices">ParlayAPI $5 · The Odds API $30 ↓</a></header>
+<p>Compare The Odds API and ParlayAPI for the same schedule. Pick a league, set a monthly budget and see how often you can check prices. Already have a quote? <a href="#switch-cost">Calculate your break-even month</a>.</p><a id="mobile" href="#prices">ParlayAPI $5 · The Odds API $30 ↓</a></header>
 <div class="board">
 <section class="panel">
 <h2>Build your scoreboard</h2>
@@ -84,6 +95,28 @@ aside{margin:12px 0 22px}aside p,details p{margin:12px 0}details{border-top:1px 
 <small id="fit">A free key gives you 1,000 credits to test. The full schedule here needs a paid plan.</small>
 </div></div></section></div>
 <noscript><p>JavaScript is off. The fixed example and request links use NBA moneylines for 30 nights. Use the formula below for another schedule.</p></noscript>
+<section class="panel" id="switch-cost" aria-labelledby="switch-title">
+<span class="label">Bring your own quote · USD</span>
+<h2 id="switch-title">When would switching providers pay off?</h2>
+<p>Compare your current monthly bill or a private quote with the ParlayAPI plan for <a href="#prices">the schedule above</a>. Check the same books, coverage, delivery method and usage rights first. This estimate covers REST only.</p>
+<div id="switch-controls" hidden>
+<div class="duo">
+<label>Other provider per month ($)<input id="other-fee" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" placeholder="Enter a monthly amount" aria-describedby="money-hint"></label>
+<label>One-time switch cost ($)<input id="switch-fee" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="0" aria-describedby="money-hint"></label>
+</div>
+<p class="small" id="money-hint">Include engineering time and any overlap in service. Use digits and up to two decimal places, without commas. Amounts stay on this page and are left out of the copied estimate.</p>
+<div class="switch-answer" aria-live="polite" aria-atomic="true">
+<strong id="switch-status"></strong>
+<div id="switch-summary"></div>
+</div>
+<div class="buttons"><a id="switch-review" href="#decision">Review the plan above ↑</a><button type="button" id="clear-quote">Clear amounts</button></div>
+</div>
+<details><summary>How the estimate works</summary>
+<p>Subtract the ParlayAPI monthly price from the other monthly price. If that difference is positive, divide your one-time cost by it and round up to the next whole billing month. For the first year, multiply the monthly difference by 12 and subtract the switch cost once.</p>
+<p>For example, if a switch saves $25 a month and takes $90 of staff time, the difference covers that cost in month four. You would spend $210 less over 12 months if the rates and workload stayed the same. This example assumes monthly billing and excludes taxes and add-ons.</p>
+</details>
+<p class="small">Comparing an OpticOdds quote? <a href="https://github.com/JacobiusMakes/parlay-api-python/tree/main/examples/odds-migration/opticodds">Check both teams’ moneylines in Python</a> before budgeting a switch.</p>
+</section>
 <section class="panel" id="scenario"><div class="unit">NBA · NFL · NHL</div>
 <h2>What would a three-league scoreboard cost?</h2>
 <p>Check moneylines, spreads and totals in one US region for eight hours a day, 30 days a month. Every minute, that’s <strong>129,600 credits</strong> on the assumptions below. Every five minutes, it’s <strong>25,920</strong>. On ParlayAPI that changes the monthly fit from Business to Pro.</p>
@@ -144,7 +177,23 @@ aside{margin:12px 0 22px}aside p,details p{margin:12px 0}details{border-top:1px 
     }
     return null;
   }
-  return {estimate,withinBudget,parlay,odds};
+  function compareQuote(planDollars, otherFee, switchFee) {
+    function cents(text) {
+      const parts = /^([0-9]{1,8})(?:\.([0-9]{1,2}))?$/.exec(text.trim());
+      if (!parts) return null;
+      return 100 * Number(parts[1]) + Number((parts[2] || '').padEnd(2, '0'));
+    }
+    const other = cents(otherFee);
+    const upfront = cents(switchFee);
+    if (other === null || upfront === null ||
+        !Number.isSafeInteger(planDollars) || planDollars < 0 || planDollars > 99999999) return null;
+    const monthly = other - 100 * planDollars;
+    return {
+      monthly, firstYear: 12 * monthly - upfront,
+      months: monthly > 0 ? Math.ceil(upfront / monthly) : null
+    };
+  }
+  return {estimate,withinBudget,parlay,odds,compareQuote};
 })();
 </script>
 <script>(() => {
@@ -187,6 +236,53 @@ aside{margin:12px 0 22px}aside p,details p{margin:12px 0}details{border-top:1px 
     c.league=league.value;
     return c;
   }
+  const otherFee = el('other-fee');
+  const switchFee = el('switch-fee');
+  const usd = new Intl.NumberFormat('en-US', {style:'currency', currency:'USD'});
+  const money = cents => usd.format(Math.abs(cents) / 100);
+  let activePlan = null;
+
+  function showQuote() {
+    const status = el('switch-status');
+    const summary = el('switch-summary');
+    summary.textContent = '';
+    el('switch-review').hidden = !activePlan;
+    if (!activePlan) {
+      status.textContent = 'Fix the schedule above before comparing costs.';
+      return;
+    }
+    const [, dollars, name] = activePlan;
+    const baseline = name + ' at ' + money(100 * dollars) + ' per month';
+    el('switch-review').textContent = 'Review ' + name + ' above ↑';
+    if (!otherFee.value.trim()) {
+      status.textContent = 'Enter a quote to compare with ' + baseline + '.';
+      return;
+    }
+    const result = priceModel.compareQuote(dollars, otherFee.value, switchFee.value);
+    if (!result) {
+      status.textContent = 'Check both amounts. Enter 0 to 99999999.99 in each field.';
+      return;
+    }
+    const {monthly, firstYear, months} = result;
+    if (monthly > 0) {
+      status.textContent = months === 0 ? 'Lower cost from the first month.' :
+        'Switch cost covered in month ' + months.toLocaleString('en-US') + '.';
+    } else {
+      status.textContent = monthly === 0 ? 'Same monthly price.' : 'Your other quote costs less per month.';
+    }
+    const difference = cents => cents === 0 ? 'the same' : money(cents) + (cents > 0 ? ' less' : ' more');
+    summary.textContent = 'With ' + baseline + ', you pay ' + difference(monthly) +
+      ' per month and ' + difference(firstYear) + ' over 12 months including the switch cost.';
+  }
+  function clearQuote() {
+    otherFee.value = '';
+    switchFee.value = '0';
+    showQuote();
+  }
+  otherFee.addEventListener('input', showQuote);
+  switchFee.addEventListener('input', showQuote);
+  el('clear-quote').addEventListener('click', () => {clearQuote(); otherFee.focus();});
+  window.addEventListener('pagehide', clearQuote);
   function paint(){
     ++generation;
     const paid=el('paid');
@@ -207,11 +303,15 @@ aside{margin:12px 0 22px}aside p,details p{margin:12px 0}details{border-top:1px 
       el('mobile').textContent='Check the schedule below';
       el('error').textContent=e.message;
       el('limitText').textContent=e.message;
+      activePlan = null;
+      showQuote();
       el('result').hidden=true;
       brief='';
       el('copy').disabled=true;
       return;
     }
+    activePlan = r.a;
+    showQuote();
     el('result').hidden=false;
     el('copy').disabled=false;
     el('error').textContent='';
@@ -306,6 +406,7 @@ aside{margin:12px 0 22px}aside p,details p{margin:12px 0}details{border-top:1px 
   el('controls').disabled=false;
   el('limitBox').hidden=false;
   el('three').hidden=false;
+  el('switch-controls').hidden=false;
 })();
 </script>
 </body></html>

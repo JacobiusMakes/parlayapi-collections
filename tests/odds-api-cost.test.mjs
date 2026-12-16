@@ -69,3 +69,24 @@ test('with scripting disabled the fixed schedule has a working paid link',()=>{
   const href=estimate(standard).monthly;
   assert.ok(href && page.includes('href="'+href.replaceAll('&','&amp;')+'"'));
 });
+
+const {compareQuote}=runInNewContext(engine+';priceModel',{URLSearchParams});
+for (const [price,quote,change,monthly,year,month] of [
+  [5,'30','90',2500,21000,4],
+  [5,'30','300',2500,0,12],
+  [5,'30','300.01',2500,-1,13],
+  [5,'5.01','0.03',1,9,3],
+  [20,'20.00','40',0,-4000,null],
+  [40,'20','5',-2000,-24500,null],
+  [0,'0','0',0,0,null],
+  [0,' 30.5 ','0',3050,36600,0]
+]) test('monthly and first-year cents for '+[price,quote,change].join('/'),()=>{
+  const r=compareQuote(price,quote,change);
+  assert.deepEqual([r.monthly,r.firstYear,r.months],[monthly,year,month]);
+});
+for(const v of ['',' ','-1','+4','1.234','NaN','Infinity','12e2','1,000','13.','100000000','<script>']){
+  test('incomplete or invalid private amount '+JSON.stringify(v),()=>{
+    assert.equal(compareQuote(5,v,'0'),null);
+    assert.equal(compareQuote(5,'30',v),null);
+  });
+}
