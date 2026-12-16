@@ -4,6 +4,8 @@ Explore sports odds, inspect a player prop or rehearse a request against fiction
 
 [Is a game date in the sportsbook archive?](https://jacobiusmakes.github.io/parlayapi-collections/archive-check/) Test one date against the reported range for DraftKings, FanDuel, BetMGM or Caesars. The free browser form estimates which plan reaches that date and the cost in credits of a daily US moneyline backtest. Compatible browser assistants can use the read-only WebMCP tool `check_sportsbook_archive`. A date inside the bounds still needs a priced sample.
 
+[Run a 12-game NFL board in JavaScript](https://jacobiusmakes.github.io/parlayapi-collections/nfl-odds-api/#board-check) · Test a missing game and a duplicate ID using fictional data. [Reuse the lookup function](docs/nfl-odds-api/one-board.mjs) with a single server-side league request.
+
 [NFL odds API example](https://jacobiusmakes.github.io/parlayapi-collections/nfl-odds-api/) · [NHL odds API example](https://jacobiusmakes.github.io/parlayapi-collections/nhl-odds-api/). Check both teams at DraftKings and FanDuel, inspect each market timestamp and try the public sample without a key.
 
 [NBA odds without an API key](https://jacobiusmakes.github.io/parlayapi-collections/nba-odds-api/) · [한국어 가이드](https://jacobiusmakes.github.io/parlayapi-collections/nba-odds-api/ko/). Reproduce a five-game count and compare access requirements for ParlayAPI, The Odds API and SportsGameOdds.

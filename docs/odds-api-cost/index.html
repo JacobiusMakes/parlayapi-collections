@@ -127,6 +127,7 @@ aside{margin:12px 0 22px}aside p,details p{margin:12px 0}details{border-top:1px 
 <p id="nfl-summary" role="status">23,040 calls become 1,920. You avoid 63,360 credits of duplicate requests.</p>
 <button type="button" id="nfl-load" hidden>Check plans for one shared request per refresh ↑</button>
 <p class="small">This compares identical requests at the same instant within one authorized account. Separate event requests for props need their own budget. Keep keys on the server. Verify coverage, rates and display rights before launch.</p>
+<p><a href="../nfl-odds-api/#board-check">Test 12 game cards in JavaScript</a>. Remove a game and see what the lookup returns.</p>
 <details><summary>How do I check my own code?</summary>
 <p>Count outgoing requests during a single refresh without logging credentials. Compare the route, league, query and account scope. If they match, fetch once and pass that result into the card renderer. If a game is missing, mark it unavailable. Never carry over the previous price silently.</p>
 <p><a href="../nfl-odds-api/">See how to match event IDs in an NFL odds example</a> or <a href="https://parlay-api.com/pricing">review current plans</a>.</p>
