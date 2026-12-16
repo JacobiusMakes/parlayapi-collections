@@ -9,6 +9,19 @@
 <link rel="stylesheet" href="../moneylines/field.css">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "NFL odds API without a key | DraftKings and FanDuel moneylines | ParlayAPI", "url": "https://jacobiusmakes.github.io/parlayapi-collections/nfl-odds-api/", "datePublished": "2026-12-14", "description": "Try the ParlayAPI NFL odds API in your browser or with curl. Compare DraftKings and FanDuel moneylines, check market timestamps and see a five-game example.", "author": {"@type": "Organization", "name": "ParlayAPI", "url": "https://parlay-api.com/"}}</script>
 <script type="module" src="../moneylines/live.mjs"></script>
+<script type="module" src="console.mjs"></script>
+<style>
+#board-check{scroll-margin-top:14px}
+#board-check [role=group]{display:flex;gap:8px;flex-wrap:wrap;margin:22px 0 18px}
+#board-check button{font-size:.91rem;padding:11px 14px;border:1px solid var(--dark);background:transparent;color:var(--dark)}
+#board-check [aria-pressed=true]{background:var(--dark);color:white}
+#board-check ol{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:5px;list-style:none;padding:0}
+#board-check li{padding:12px 0;border-radius:6px;background:#dff49e;color:var(--dark);font:bold .87rem/1.4 ui-monospace,monospace;text-align:center}
+#board-check li.gap{background:#ffd8aa;color:#4d2402}
+#board-check output{font-weight:700;display:block}
+@media(max-width:1050px){#board-check ol{grid-template-columns:repeat(6,1fr)}}
+@media(max-width:560px){#board-check ol{grid-template-columns:repeat(3,1fr)}}
+</style>
 </head>
 <body data-league="nfl">
 <header><a class="brand" href="../">ParlayAPI</a><nav class="nav"><a href="../nhl-odds-api/">NHL odds</a><a href="../nba-odds-api/">NBA odds</a></nav></header>
@@ -18,7 +31,7 @@
 <p class="tag">NFL &nbsp; / &nbsp; Moneylines</p>
 <h1>Try the NFL odds API without a key</h1>
 <p class="intro">Which book quoted a bigger return on Pittsburgh? Start with both sides of the Steelers game, then check another NFL sample in one request.</p>
-<div class="actions"><button id="refresh" hidden>Check the NFL sample</button><a href="#request">See the request</a></div>
+<div class="actions"><button id="refresh" hidden>Check the NFL sample</button><a href="#request">See the request</a><a href="#board-check">Try the JavaScript example</a></div>
 <div id="response" role="status" aria-live="polite"></div>
 <p class="more"><a href="https://parlay-api.com/signup?next=%2Fplayground%3Fsport%3Damericanfootball_nfl%26markets%3Dh2h%23project&amp;utm_source=github&amp;utm_medium=field_guide&amp;utm_campaign=two_book_field_notes&amp;utm_content=nfl">Get a free NFL API key</a> to build your own query.</p>
 <p class="more"><a href="../odds-api-cost/?league=nfl">Price an NFL odds feed for your schedule</a>. Compare one-minute checks with the fastest option in your budget. <a href="../odds-api-cost/?league=nfl#nfl-board">Check whether your game cards repeat the same request</a>.</p>
@@ -60,6 +73,40 @@
 <details><summary>How does the check work?</summary>
 <p>For each event the checker looks for one two-team moneyline at each named book. It requires both team names, integer American prices with absolute values from 100 to 5,000 and valid market times no more than two minutes apart. It excludes explicit restrictions such as suspended quotes. The time limit measures the gap between timestamps. Both quotes could still be old. A failed comparison leaves availability unresolved.</p>
 <a href="https://github.com/JacobiusMakes/parlayapi-collections/blob/main/docs/two-books/check.mjs">Read the comparison code on GitHub</a></details>
+</section>
+<section id="board-check" aria-labelledby="board-title">
+<span class="tag">JavaScript example · Fictional games</span>
+<h2 id="board-title">How do I show 12 NFL games with one API call?</h2>
+<p>Move the league request outside the loop that draws your game cards. This test reverses the response order, then matches each card by event ID. Try removing game 7 or giving it two entries.</p>
+<div role="group" aria-label="Example response" hidden>
+<button type="button" value="full">Full board</button>
+<button type="button" value="missing">Missing game</button>
+<button type="button" value="duplicate">Duplicate ID</button>
+</div>
+<output aria-live="polite"></output>
+<ol aria-label="Card matches"></ol>
+<p>One call works when every card uses the same account, league, filters and refresh time, and the board includes the games you need. Separate event requests, extra pages and player props need their own budget. This example runs locally with mock data. The public preview above is limited to five games.</p>
+<details><summary>Show the lookup code</summary>
+<pre><code>const cards = await refresh(gameIds, readLeagueBoard);
+// Render an unavailable state for a null card.
+async function refresh(ids, readLeagueBoard) {
+  if (!Array.isArray(ids) || ids.some(id =&gt; typeof id !== &#x27;string&#x27; || !id.trim())) {
+    throw new Error(&#x27;Expected nonempty game IDs&#x27;);
+  }
+  if (!ids.length) return [];
+  const board = await readLeagueBoard();
+  if (!Array.isArray(board?.events)) throw new Error(&quot;Invalid board&quot;);
+  const byID = new Map();
+  for (const game of board.events) {
+    if (typeof game?.id !== &#x27;string&#x27; || !game.id.trim() || byID.has(game.id)) throw new Error(&quot;Invalid or duplicate game ID&quot;);
+    byID.set(game.id,game);
+  }
+  return ids.map(id =&gt; byID.get(id) ?? null);
+}</code></pre>
+<p>Supply the card IDs in display order and a function that checks the HTTP response and returns the parsed board. Keep keys on your server. After a failed refresh, clear the affected cards.</p>
+<a href="https://github.com/JacobiusMakes/parlayapi-collections/blob/main/docs/nfl-odds-api/one-board.mjs">Get the complete example on GitHub</a></details>
+<p>At one refresh per minute across four eight-hour Sundays, a shared request means 1,920 calls before retries. For three markets in one US region that works out to 5,760 credits if each response costs three.</p>
+<div class="actions"><a class="btn" href="../odds-api-cost/?league=nfl#nfl-board">Compare plans for this workload</a><a href="#project">Start with one market</a></div>
 </section>
 <section class="checkout" id="project"><h2>Build your own NFL request</h2>
 <p>Ready to go beyond the public sample? Start with the NFL moneyline selected in the request builder. Review the filters and credit cost before running a keyed request.</p>
