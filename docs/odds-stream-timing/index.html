@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Test an NBA odds feed in Python. Time the first moneyline in the opening snapshot and the first qualifying odds update separately. Free fictional replay included.">
+<meta name="description" content="Compare REST polling and sports odds streaming with a fictional NBA moneyline. Test the time to a starting price and the next priced SSE update in Python.">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; base-uri 'none'; form-action 'none'">
 <title>NBA odds stream latency test in Python | ParlayAPI</title>
@@ -14,6 +14,8 @@
 <meta property="og:type" content="website">
 <link rel="stylesheet" href="court.css">
 <script defer src="clock.js"></script>
+<link rel="stylesheet" href="polling.css">
+<script type="module" src="polling.mjs"></script>
 </head>
 <body>
 <header><a class="word" href="../"><span>P</span>ParlayAPI</a><a href="https://parlay-api.com/docs/streaming">Stream docs ↗</a></header>
@@ -25,6 +27,7 @@
 <p>Opening a stream, getting a starting price and receiving the next update happen at different times. See all three on one clock.</p>
 <a class="action" href="#run">Run the Python test ↓</a>
 <a class="plain" href="#access">Which plan do I need?</a>
+<p class="detail"><a href="#polling">What can a 15-second check miss?</a></p>
 </div>
 <div class="console">
 <div class="bar"><strong>HOME MONEYLINE</strong><span id="mode">Fictional example</span></div>
@@ -51,6 +54,52 @@
 <h2>Testing a low-latency odds feed?</h2>
 <p>Use the starting price to judge when your app could first draw a number. Use the next update to test your listener. The two rows can refer to different games or sportsbooks. An update can repeat a price. A heartbeat just tells you the stream is open.</p>
 <p>To measure sportsbook-to-screen delay, independently time a change at the book and match the same event, book, period, market and side in your app. Synchronize both clocks first. This timer measures arrival at your client. The examples above are fictional.</p>
+</section>
+<section id="polling" aria-labelledby="polling-title">
+<p class="kicker">FICTIONAL NBA MONEYLINE</p>
+<h2 id="polling-title">Would you catch eight seconds at +105?</h2>
+<p>One book moves the home price from −115 to +105 at 19 seconds, then back at 27.</p>
+<div class="poll-layout">
+<div class="plot-box">
+<div class="key"><span>Published price</span><span>App checks</span></div>
+<figure aria-label="Fictional price history and scheduled checks">
+<div class="axis"><b>+105</b><b>−115</b></div>
+<div class="plot">
+<svg aria-hidden="true">
+<svg viewBox="0 0 600 140" preserveAspectRatio="none">
+<rect x="190" y="0" width="80" height="140" class="move-band"/>
+<path class="grid" d="M0 21H600M0 119H600M150 0V140M300 0V140M450 0V140"/>
+<path class="line" d="M0 119H190V21H270V119H600"/>
+</svg>
+<g id="checks">
+<circle cx="0%" cy="85%" r="5"/><circle cx="25%" cy="85%" r="5"/><circle cx="50%" cy="85%" r="5"/><circle cx="75%" cy="85%" r="5"/>
+</g>
+</svg>
+<div class="ticks"><span>0s</span><span>15s</span><span>30s</span><span>45s</span><span>60s</span></div>
+</div>
+</figure>
+<div role="status" aria-atomic="true">
+<h3 id="capture">All 4 checks missed +105.</h3>
+<p id="observed">Your app saw −115 at 0, 15, 30 and 45 seconds.</p>
+</div>
+</div>
+<div class="poll-controls" hidden id="poll-tools">
+<fieldset>
+<legend>Check every</legend>
+<div class="cadence">
+<label><input type="radio" name="seconds" value="60"><span>60 s</span></label>
+<label><input type="radio" name="seconds" value="15" checked><span>15 s</span></label>
+<label><input type="radio" name="seconds" value="5"><span>5 s</span></label>
+</div>
+</fieldset>
+<label for="offset">First check <strong id="start-value">0 s</strong></label>
+<input type="range" id="offset" min="0" max="14" step="1" value="0">
+<button id="align" type="button">Catch the move</button>
+<p id="starts">8 of 15 whole-second start times catch +105.</p>
+</div>
+</div>
+<p class="detail">Each dot is an instant REST snapshot. We count checks from 0 up to, but excluding, 60 seconds. The new price counts at 19 and is gone at 27. A stream would show both changes if the supplier published them and your client received both. Actual coverage, delays and missed updates vary.</p>
+<p><a href="../odds-api-cost/?league=nba">Estimate the cost of checking every minute</a> or <a href="#access">check which plan includes odds streaming</a>.</p>
 </section>
 <section id="run">
 <p class="kicker">01 &nbsp; / &nbsp; TRY IT LOCALLY</p>

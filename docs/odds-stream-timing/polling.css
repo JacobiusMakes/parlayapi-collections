@@ -1,0 +1,57 @@
+#polling .poll-layout{display:grid;grid-template-columns:1.75fr 1fr;gap:clamp(18px,3vw,38px);align-items:center;margin:24px 0}
+#polling .plot-box{min-width:0;padding:clamp(15px,2.5vw,28px);background:linear-gradient(130deg,#193846,#101d27);border:1px solid var(--line);border-radius:18px}
+#polling .key,#polling .ticks,#polling .axis,#polling #start-value{font:600 .86rem/1.3 ui-monospace,monospace;font-variant-numeric:tabular-nums}
+#polling .key,#polling figure,#polling .ticks,#polling .axis,#polling .cadence,#polling label[for]{display:flex}
+#polling .key{flex-wrap:wrap;gap:7px 18px;font-size:.78rem}
+#polling .key span{display:flex;align-items:center;gap:7px}
+#polling .key span:before{content:"";width:20px;height:3px;background:var(--blue)}
+#polling .key span+span:before{width:10px;height:10px;border-radius:50%;background:var(--bright)}
+#polling figure{margin:18px 0 26px;gap:14px}
+#polling .axis{flex-direction:column;height:140px;padding:12px 0;color:var(--blue)}
+#polling .plot{min-width:0;flex:1;margin-right:10px}
+#polling svg{display:block;width:100%;height:140px;overflow:visible}
+#polling .move-band{fill:#8ee3fc14}
+#polling .grid,#polling .line{fill:none;stroke:var(--line);vector-effect:non-scaling-stroke}
+#polling .line{stroke:var(--blue);stroke-width:3;stroke-linejoin:round}
+#checks circle{fill:var(--bright);stroke:#0d141b;stroke-width:2;vector-effect:non-scaling-stroke}
+#polling .ticks{margin:8px -10px 0;color:var(--muted);font-size:.75rem}
+#polling .axis,#polling .ticks,#polling label[for]{justify-content:space-between}
+#polling .ticks span{width:20px;text-align:center}
+#polling #capture{color:var(--bright)}
+#polling #observed,#polling #starts{font-size:.93rem;margin-top:8px}
+#polling fieldset{padding:0;border:none;margin:0 0 18px;min-width:0}
+#polling legend{font-weight:700;padding:0;margin-bottom:9px}
+#polling .cadence{gap:8px}
+#polling .cadence label{flex:1;position:relative}
+#polling .cadence input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+#polling .cadence span{display:block;text-align:center;padding:10px 4px;border-radius:8px;border:1px solid #647786}
+#polling .cadence input:checked+span{color:#0d141b;background:var(--blue);border-color:var(--blue)}
+#polling .cadence input:focus-visible+span{outline:3px solid #fff;outline-offset:3px}
+#start-value{color:var(--bright);align-self:center}
+#offset{width:100%;height:32px;margin:4px 0 9px;cursor:pointer;accent-color:var(--bright)}
+#align{width:100%}
+@media(max-width:800px){#polling .poll-layout{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:370px){#polling .key{font-size:.71rem;gap:8px}#polling .key span{gap:4px}#polling .axis{font-size:.77rem}#polling figure{gap:10px}}
+@media(max-width:520px){
+ #polling{padding-top:18px}
+ #polling h2{margin-top:8px;font-size:1.62rem}
+ #polling h2+p{margin-top:10px;font-size:.96rem;line-height:1.4}
+ #polling .poll-layout{margin-top:16px;gap:12px}
+ #polling figure{margin:10px 0 15px}
+ #polling .axis,#polling svg{height:98px}
+ #polling .axis{padding:6px 0}
+ #polling #observed{font-size:.86rem;line-height:1.35;margin-top:4px}
+ #polling fieldset{margin-bottom:9px}
+ #polling legend{margin-bottom:4px}
+ #polling #offset{margin:1px 0 4px}
+}
+@media(max-width:370px){
+ #polling h2{font-size:1.48rem}
+ #polling .plot-box{padding:11px}
+ #polling #capture{font-size:1.09rem}
+ #polling #observed{font-size:.8rem}
+ #polling .axis,#polling svg{height:80px}
+ #polling .axis{padding:4px 0}
+ #polling .poll-controls{font-size:.94rem}
+}
+#top .intro .detail{margin-top:16px}

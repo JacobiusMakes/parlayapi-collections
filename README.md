@@ -14,7 +14,7 @@ Explore sports odds, inspect a player prop or rehearse a request against fiction
 
 **Em português** · [Compare as datas do arquivo do Brasileirão](https://jacobiusmakes.github.io/parlayapi-collections/brasileirao/) antes de escolher um período para estudar. A consulta de cobertura dispensa chave.
 
-[Time the first NBA odds update in Python](https://jacobiusmakes.github.io/parlayapi-collections/odds-stream-timing/) · Run the fictional example offline. With Business or higher access you can test one SSE connection. Separate the starting board, heartbeats and the first update carrying a home moneyline.
+[Time the first NBA odds update in Python](https://jacobiusmakes.github.io/parlayapi-collections/odds-stream-timing/) · Run the fictional example offline. With Business or higher access you can test one SSE connection. Separate the starting board, heartbeats and the first update carrying a home moneyline. [See which price changes a 15-second check can miss](https://jacobiusmakes.github.io/parlayapi-collections/odds-stream-timing/#polling).
 
 [Compare monthly API costs](https://jacobiusmakes.github.io/parlayapi-collections/odds-api-cost/) · Price a US odds feed on The Odds API and ParlayAPI. Adjust polling frequency, leagues and markets to see the first plan that fits each credit budget.
 
