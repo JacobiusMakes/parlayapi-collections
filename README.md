@@ -4,6 +4,10 @@ Explore sports odds, inspect a player prop or rehearse a request against fiction
 
 [Is a game date in the sportsbook archive?](https://jacobiusmakes.github.io/parlayapi-collections/archive-check/) Test one date against the reported range for DraftKings, FanDuel, BetMGM or Caesars. The free browser form estimates which plan reaches that date and the cost in credits of a daily US moneyline backtest. Compatible browser assistants can use the read-only WebMCP tool `check_sportsbook_archive`. A date inside the bounds still needs a priced sample.
 
+[Keep both baseball games in your CSV import](https://jacobiusmakes.github.io/parlayapi-collections/baseball-doubleheader/) · Reproduce the missing win in a doubleheader and fix it with Python or a spreadsheet.
+
+[Check NFL player prop links in Python](https://jacobiusmakes.github.io/parlayapi-collections/nfl-odds-api/#prop-links) · Compare each side’s selection ID with its URL in a fictional example, then [estimate passing yards requests](https://jacobiusmakes.github.io/parlayapi-collections/odds-api-cost/#nfl-props).
+
 [Run a 12-game NFL board in JavaScript](https://jacobiusmakes.github.io/parlayapi-collections/nfl-odds-api/#board-check) · Test a missing game and a duplicate ID using fictional data. [Reuse the lookup function](docs/nfl-odds-api/one-board.mjs) with a single server-side league request.
 
 [NFL odds API example](https://jacobiusmakes.github.io/parlayapi-collections/nfl-odds-api/) · [NHL odds API example](https://jacobiusmakes.github.io/parlayapi-collections/nhl-odds-api/). Check both teams at DraftKings and FanDuel, inspect each market timestamp and try the public sample without a key.
