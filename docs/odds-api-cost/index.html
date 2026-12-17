@@ -527,6 +527,26 @@ aside{margin:12px 0 22px}aside p,details p{margin:12px 0}details{border-top:1px 
   }
   el('copy').addEventListener('click',()=>copy(brief,false));
   el('share-plan').addEventListener('click',()=>copy(shareLink,true));
+  // Section jumps share the fragment with the schedule. Keep the estimate
+  // reloadable and let Back restore the previous scroll position.
+  function jumpWithinSchedule(event) {
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey ||
+        event.ctrlKey || event.shiftKey || event.altKey) return;
+    const link = event.currentTarget;
+    if (link.target || link.hasAttribute('download') || !priceModel.readSchedule(location.hash)) return;
+    const section = el(link.hash.slice(1));
+    if (!section) return;
+    event.preventDefault();
+    try {
+      history.pushState(history.state, '');
+    } catch {
+      // Even if history is unavailable, keep the schedule and show the section.
+    }
+    section.tabIndex = -1;
+    section.focus({preventScroll:true});
+    section.scrollIntoView();
+  }
+  document.querySelectorAll('a[href^="#"]').forEach(link => link.addEventListener('click', jumpWithinSchedule));
   function restore() {
     if(!location.hash.startsWith('#schedule'))return;
     const found=priceModel.readSchedule(location.hash);
