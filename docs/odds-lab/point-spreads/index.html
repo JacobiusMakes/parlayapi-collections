@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer"><link rel="canonical" href="https://jacobiusmakes.github.io/parlayapi-collections/odds-lab/point-spreads/">
+<meta name="description" content="Adjust a spread, side, period or book in a fictional basketball game to separate a line move from a payout change.">
+<title>Did the spread move or did the price change? · ParlayAPI</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6fa;color:#132339;font:16px/1.5 system-ui,sans-serif}main{max-width:870px;margin:auto;padding:28px 5% 46px}header,.top{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px}header strong{letter-spacing:-.6px;font-size:20px}strong span{color:#4650b8}small,.cap,label{font-size:13px;font-weight:650}header small{color:#4b586f}h1,h2{line-height:1.13;letter-spacing:-.04em;text-wrap:balance}h1{font-size:clamp(34px,5vw,48px);margin:30px 0 12px}h2{font-size:24px;margin:0 0 10px}p{margin:6px 0 18px}section{margin:20px 0;padding:22px;background:white;border:1px solid #dce1eb;border-radius:16px}.board{background:#11243a;color:white;font-variant-numeric:tabular-nums}.board .cap{color:#b6cadf;text-transform:uppercase;letter-spacing:.08em}.row{border-top:1px solid #39526a;padding:16px 0;display:grid;grid-template-columns:1fr 1fr 1fr;align-items:center;gap:6px}.top{margin-bottom:16px}.row span{display:block;font-size:13px;color:#c0d2e6}.row b{font-size:19px}em{color:#74e9ce;font-style:normal}.new{color:#ffd079}.board p{font-size:14px;margin-bottom:0;color:#e6edf7}.fields{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}select,button{font:inherit;cursor:pointer;color:inherit;max-width:100%;background:white;border:1px solid #afbace;border-radius:7px;padding:10px}select{display:block;width:100%;font-size:16px;margin-top:4px}button{font-size:14px;font-weight:650}button:hover{background:#eff4fd}button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #7668ef;outline-offset:3px}.tools{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin:15px 0}input{width:18px;height:18px;vertical-align:middle}.result{padding:16px;border-left:5px solid #14806c;background:#e3f8ef}.result.warn{border-color:#bc6500;background:#fff1d9}.result b{font-size:20px}.result p{margin:6px 0 0}footer{font-size:14px;color:#495974}a{color:#2e43ac;font-weight:650}label{min-width:0}
+@media(max-width:630px){.fields{grid-template-columns:1fr 1fr}section{padding:15px}.row b{font-size:16px}.row span{font-size:12px}.row{grid-template-columns:1.13fr 1fr 1fr}main{padding-top:18px}}
+</style></head><body><main>
+<header><strong>Parlay<span>API</span></strong><small>Fictional basketball example</small></header>
+<h1>Did the spread move or did the price change?</h1>
+<p>Two books offer the Owls +4.5. A minute later, one changes the payout. The other changes what it takes to win.</p>
+<section class="board" aria-label="Two original spread examples">
+<div class="top"><strong>Owls at Comets</strong><div class="cap">Game G17 · Full game</div></div>
+<div class="row"><div class="cap">Owls</div><div class="cap">19:00 UTC</div><div class="cap">19:01 UTC</div></div>
+<div class="row"><div><b>Book A</b><span>Price move</span></div><div><b>+4.5</b><span>−110</span></div><div><b>+4.5</b><span><em>−120</em></span></div></div>
+<div class="row"><div><b>Book B</b><span>New line</span></div><div><b>+4.5</b><span>−110</span></div><div><b class="new">+4</b><span>−110</span></div></div>
+<p>If the Owls lose by four, +4.5 wins. At +4, the stake is returned under standard spread rules. Those prices belong on separate rows.</p>
+</section>
+<section>
+<h2>Try changing one field</h2>
+<p>Keep Book A’s first quote fixed at Owls +4.5 for the full game at −110. Edit the second snapshot below. Its price is fixed at −120 when present.</p>
+<div class="fields">
+<label>Book<select id="book"><option>Book A</option><option>Book B</option></select></label>
+<label>Side<select id="side"><option>Owls</option><option>Comets</option></select></label>
+<label>Spread<select id="line"><option>+4.5</option><option>+4</option><option>−4.5</option></select></label>
+<label>Period<select id="period"><option>Full game</option><option>First half</option></select></label>
+</div>
+<div class="tools"><label><input type="checkbox" id="absent"> Market missing at 19:01</label><button id="reset" type="button">Reset example</button></div>
+<div class="result" aria-live="polite" aria-atomic="true" id="result"><b id="title">Price changed</b><p id="quote">Owls +4.5 · −110 → −120</p><p id="detail">A winning $100 stake earns $90.91 at −110 or $83.33 at −120, excluding the stake.</p></div>
+<noscript>Enable JavaScript to edit the second snapshot.</noscript>
+</section>
+<footer><p>Each comparison uses the same game and spread market. Different books, sides, periods and signed lines stay separate. A missing quote gives no evidence of a withdrawal or a price move.</p>
+<p><a href="https://jacobiusmakes.github.io/parlayapi-collections/odds-api-cost/#schedule-v1/nba/1/12/30/3/h2h-spreads-totals" rel="noreferrer">Estimate a larger workload ↗</a> · Three leagues, three markets, one US region. Every minute for 12 hours a day over 30 days gives 194,400 estimated credits before retries. The calculator opens online. This exercise runs locally.</p></footer>
+<div style="border-top:1px solid #a2aea9;margin-top:22px;padding:18px 0;display:flex;gap:14px;flex-wrap:wrap;justify-content:space-between;font-weight:700"><a style="color:#085c54" href="../">← All four exercises</a><a style="color:#085c54" href="https://parlay-api.com/signup?utm_source=github_pages&amp;utm_medium=developer_tool&amp;utm_campaign=sports_odds_lab&amp;utm_content=point_spreads">Get a ParlayAPI key ↗</a></div>
+</main><script>
+'use strict';
+const byId=id=>document.getElementById(id);
+const fields=['book','side','line','period'];
+const first=['Book A','Owls','+4.5','Full game'];
+const profit=price=>(100*100/Math.abs(price)).toFixed(2);
+function render(){
+ const missing=byId('absent').checked;
+ const diff=fields.filter((key,i)=>byId(key).value!==first[i]);
+ for(const key of fields)byId(key).disabled=missing;
+ const same=!missing&&!diff.length;
+ byId('result').classList.toggle('warn',!same);
+ byId('title').textContent=missing?'No second quote':same?'Price changed':diff.length===1&&diff[0]==='line'?'New line':'Different selection';
+ byId('quote').textContent=missing?'19:00 · −110     /     19:01 · —':same?'Owls +4.5 · −110 → −120':'Changed fields: '+diff.join(', ');
+ byId('detail').textContent=missing?'Leave the second price blank. The reason it is missing is unknown.':same?'A winning $100 stake earns $'+profit(-110)+' at −110 or $'+profit(-120)+' at −120, excluding the stake.':'Keep the new quote on a separate row. There is no matching price to compare with the first quote.';
+}
+for(const key of [...fields,'absent'])byId(key).addEventListener('change',render);
+byId('reset').addEventListener('click',()=>{for(const key of fields)byId(key).selectedIndex=0;byId('absent').checked=false;render()});
+render();
+</script></body></html>

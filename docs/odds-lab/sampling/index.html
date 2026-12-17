@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<link rel="canonical" href="https://jacobiusmakes.github.io/parlayapi-collections/odds-lab/sampling/">
+<meta name="description" content="Compare five-minute and two-hour checks on a fictional NBA moneyline. See how many observed changes disappear when a price returns to its starting value.">
+<title>What did two hours hide? · ParlayAPI</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#122139;background:#f1f3f5;font:16px/1.55 system-ui,sans-serif}
+main{max-width:900px;padding:24px 20px 48px;margin:auto}
+header,.flex{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+header{font-weight:800;letter-spacing:-.03em;padding:0 0 18px;border-bottom:1px solid #c7ced6}
+header span,.tag{font:700 11px/1.45 system-ui,sans-serif;text-transform:uppercase;letter-spacing:.1em;color:#046450}
+h1,h2{line-height:1.12;letter-spacing:-.045em}
+h1{font-size:clamp(32px,5.6vw,54px);max-width:710px;margin:30px 0 14px;text-wrap:balance}
+p{max-width:73ch;margin:10px 0 18px}
+section{margin-top:22px;padding:22px 24px;border-radius:18px;background:white;border:1px solid #d6dce2}
+h2{font-size:23px;margin:8px 0}
+small{display:block;color:#40536a;font-size:14px}
+[role=group]{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:18px 0}
+button{font:inherit;font-weight:650;color:inherit;border:1px solid #b4c1cd;background:white;cursor:pointer;border-radius:9px;padding:11px 0}
+button[aria-pressed=true]{color:white;background:#134a44;border-color:#134a44}
+button:focus-visible,a:focus-visible{outline:3px solid #a74416;outline-offset:2px}
+button:hover{box-shadow:0 0 0 2px #478b80}
+.plot{background:#102035;border-radius:13px;padding:16px 16px 14px;color:white}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.metrics strong{display:block;font-variant-numeric:tabular-nums;font-size:32px;line-height:1.2;letter-spacing:-.04em}
+.metrics span{font-size:14px;color:#d6e0fa;display:block}
+#moves{color:#95f4c5}
+svg{display:block;margin:8px 0;width:100%;height:200px;font:12px system-ui,sans-serif}
+.legend{font-size:13px;color:#e1edfd;display:flex;gap:6px 18px;flex-wrap:wrap}
+.legend span:before{content:"";background:#77edb0;display:inline-block;height:10px;width:10px;border-radius:50%;margin-right:6px}
+.legend span+span:before{background:transparent;border:1px solid #a0b2ce}
+#summary{border-left:3px solid #018366;padding-left:12px;margin:18px 0}
+#samples{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(115px,1fr));gap:5px;font-variant-numeric:tabular-nums;font-size:14px}
+li{padding:8px;background:#f3f5f8;display:flex;justify-content:space-between;gap:6px;border-radius:5px}
+li b{color:#006351}
+a{color:#075246;font-weight:700;text-underline-offset:4px}
+hr{border:0;border-top:1px solid #ccd5dc;margin:25px 0 18px}
+aside{padding:12px 2px}
+@media(max-width:550px){main{padding:16px 12px}section{padding:15px 11px}button{font-size:14px}.plot{padding:13px 9px}.metrics{gap:6px}.metrics span{font-size:12px}.metrics strong{font-size:24px}header span,.tag{font-size:10px}h2{font-size:20px}}
+</style>
+<main>
+<header>ParlayAPI <span>Fictional game · Simulated prices</span></header>
+<h1>2.10 at 6 p.m. 2.10 at 8 p.m. Did the price stay put?</h1>
+<p>Check the price just twice and you’d miss a high of 2.20 and a low of 2.02. Change the interval to see what a collector would have recorded.</p>
+<section>
+<div class="tag">NBA example · Pregame · Book A</div>
+<h2>Harbor Owls at Mesa Comets</h2>
+<small>Comets to win · Full-game moneyline · Decimal odds · Times in UTC</small>
+<div role="group" aria-label="Time between checks">
+<button aria-pressed="true" data-step="120">2 hours</button>
+<button aria-pressed="false" data-step="30">30 min</button>
+<button aria-pressed="false" data-step="15">15 min</button>
+<button aria-pressed="false" data-step="5">5 min</button>
+</div>
+<div class="plot">
+<div class="metrics">
+<div><strong id="shots">2</strong><span>Snapshots</span></div>
+<div><strong id="moves">0</strong><span>Observed changes</span></div>
+<div><strong id="peak">2.10</strong><span>Highest seen</span></div>
+</div>
+<svg role="img" aria-label="Comets moneyline observations from 18:00 through 20:00 UTC" id="chart"></svg>
+<div class="legend"><span>Recorded at this interval</span><span>Skipped five-minute samples</span></div>
+</div>
+<noscript>The two-hour check records 2.10 twice. Enable scripting to change intervals and see the individual samples.</noscript>
+<p id="summary" aria-live="polite"></p>
+<div class="flex"><b>Recorded prices</b><small>Time · Decimal odds</small></div>
+<ol id="samples"></ol>
+<small>Each change means two consecutive recorded prices differed. The five-minute series is our most detailed sample. Prices could also have changed between those checks. The exact number of price changes between samples is unknown.</small>
+<hr>
+<small>The four chart schedules begin at 18:00 and include 20:00 so you can compare the endpoints. The teams, book and prices are fictional. These observations say nothing about a real feed’s update speed.</small>
+</section>
+<aside>
+<div class="tag">Separate collection budget · Five-minute schedule</div>
+<h2>What would 12 evenings cost?</h2>
+<p>Four hours per night, one US region and one NBA moneyline market. Start at 18:00 and stop before 22:00. That’s 48 requests per night, or <b>576 estimated credits</b> over 12 nights at one credit per request. Extra requests and retries are excluded.</p>
+<a href="https://jacobiusmakes.github.io/parlayapi-collections/odds-api-cost/#schedule-v1/nba/5/4/12/1/h2h" target="_blank" rel="noopener noreferrer">Edit the five-minute schedule online ↗</a>
+</aside>
+<div style="border-top:1px solid #a2aea9;margin-top:22px;padding:18px 0;display:flex;gap:14px;flex-wrap:wrap;justify-content:space-between;font-weight:700"><a style="color:#085c54" href="../">← All four exercises</a><a style="color:#085c54" href="https://parlay-api.com/signup?utm_source=github_pages&amp;utm_medium=developer_tool&amp;utm_campaign=sports_odds_lab&amp;utm_content=sampling">Get a ParlayAPI key ↗</a></div>
+</main>
+<script>
+const el=id=>document.getElementById(id);
+const prices=[210,210,218,220,220,214,210,210,210,210,208,202,202,202,204,214,214,214,210,206,206,206,210,210,210];
+const value=c=>(c/100).toFixed(2);
+const time=i=>(18+Math.floor(i/12))+':'+String(5*i%60).padStart(2,'0');
+const rows=prices.map((price,i)=>({i,price}));
+let step=120;
+function graph(){
+ const w=el('chart').clientWidth;
+ const x=i=>43+(w-68)*i/24,y=v=>17+(220-v)*7.75;
+ let svg='';
+ for(const v of [220,215,210,205,200]){
+   svg+='<path stroke="#354862" d="M40 '+y(v)+' H'+(w-16)+'"/><text x="1" y="'+(y(v)+4)+'" fill="#c4d6ee">'+value(v)+'</text>';
+ }
+ for(const i of [0,6,12,18,24]){
+   if(w<320&&i%12)continue;
+   svg+='<text text-anchor="middle" x="'+x(i)+'" y="195" fill="#c4d6ee">'+time(i)+'</text>';
+ }
+ for(const {i,price} of rows){
+   const keep=i*5%step===0;
+   svg+='<circle cx="'+x(i)+'" cy="'+y(price)+'" r="'+(keep?4.1:3)+'" stroke="'+(keep?'#77edb0':'#a0b2ce')+'" fill="'+(keep?'#77edb0':'none')+'"><title>'+time(i)+' · '+value(price)+(keep?' recorded':' skipped')+'</title></circle>';
+ }
+ el('chart').innerHTML=svg;
+}
+function show(){
+ const seen=rows.filter(row=>row.i*5%step===0);
+ const changes=seen.filter((r,i)=>i&&r.price!==seen[i-1].price).length;
+ const peak=Math.max(...seen.map(r=>r.price)),low=Math.min(...seen.map(r=>r.price));
+ el('shots').textContent=seen.length;
+ el('moves').textContent=changes;
+ el('peak').textContent=value(peak);
+ el('summary').textContent='Checking every '+step+' minutes gives you '+seen.length+' snapshots and '+changes+' changes. '+(changes?'You see prices from '+value(low)+' to '+value(peak)+'.':'Every recorded price is 2.10. The swings in between disappear.');
+ el('samples').innerHTML=seen.map(r=>'<li><time>'+time(r.i)+'</time><b>'+value(r.price)+'</b></li>').join('');
+ graph();
+}
+for(const b of document.querySelectorAll('button'))b.onclick=()=>{
+ step=Number(b.dataset.step);
+ for(const other of document.querySelectorAll('button'))other.setAttribute('aria-pressed',String(other===b));
+ show();
+};
+window.addEventListener('resize',graph);
+show();
+</script>
+</html>

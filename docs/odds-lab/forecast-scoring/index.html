@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<link rel="canonical" href="https://jacobiusmakes.github.io/parlayapi-collections/odds-lab/forecast-scoring/">
+<meta name="description" content="Calculate binary Brier scores for four fictional basketball games. Compare forecasts with two-sided odds at publication and just before tipoff.">
+<title>Two clocks, one forecast · ParlayAPI</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f7f6ef;color:#132c32;font:16px/1.47 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1020px;margin:auto;padding:24px clamp(16px,4vw,44px) 42px}nav,.line,.tools,.barline{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}nav{padding-bottom:13px;border-bottom:2px solid #132c32;font-size:20px;letter-spacing:-.5px}nav span,.tag,th,small{font:700 12px/1.35 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.045em}nav span{color:#136657}
+h1,h2,p{margin:0}h1{font:normal clamp(36px,5.5vw,62px)/1.04 Georgia,serif;letter-spacing:-.04em;margin:32px 0 14px}h2{font-size:21px;letter-spacing:-.025em}p{max-width:73ch;margin:8px 0 12px}
+.lead{font-size:18px}.split{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:24px 0}section,.score{padding:clamp(16px,2.25vw,24px);border-radius:16px}section{border:1px solid #c8d2cb;background:#fff} .score{background:#10363b;color:white}.score .tag{color:#b1d8d0}.score p{font-size:15px;color:#ebf7f3;border-top:1px solid #527073;padding-top:13px;margin:21px 0 0}
+.barline{margin:15px 0 4px;font-size:15px}.barline b{font:600 20px ui-monospace,monospace}.rail{border-radius:6px;height:9px;background:#305257}.rail i{border-radius:6px;height:100%;display:block;background:#94cdc7}#b0{background:#d8ee78}
+.tag{color:#196452}.tools{margin:15px 0 9px}button{font:inherit;color:#154941;background:#fbfcf5;padding:8px 13px;border:1px solid #9bb4ac;border-radius:10px;cursor:pointer;min-height:42px}button:hover{border-color:#0d6054}button[aria-pressed=true]{background:#174c48;color:#fff;border-color:#174c48}button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #d66232;outline-offset:3px}.tools button{flex:auto}.line{margin-top:14px}output{font-weight:750;font-size:25px}input{display:block;width:100%;margin:6px 0 0;height:29px;accent-color:#156451;cursor:pointer}.ticks{display:flex;justify-content:space-between;font-size:12px;color:#50676b}
+#result{font-size:14px;color:#50676b;margin:4px 0 12px}#reset{font-size:14px}#match{margin-top:13px;font-size:18px;font-weight:700}
+table{border-collapse:collapse;width:100%;font-size:15px}td,th{padding:12px 8px;border-bottom:1px solid #d4dcd6;text-align:right}td:first-child,th:first-child{text-align:left}td span{display:block;font-size:13px;color:#516568}tr.active{background:#eef5da}th{color:#496264}details{margin:20px 0}summary{cursor:pointer;font-weight:700}#equation{padding:14px;background:#eef2ed;border-radius:9px;font-size:15px}.muted{font-size:14px;color:#445b60}a{color:#09574f;text-underline-offset:3px;font-weight:650}footer{margin-top:26px;border-top:2px solid #173b40;padding-top:14px}.note{font-size:15px}
+@media(max-width:760px){.split{grid-template-columns:1fr}td,th{padding:10px 5px}table{font-size:14px}nav span{font-size:11px}}
+@media(max-width:560px){.tools{gap:5px}.tools button{padding:7px 6px;font-size:14px}thead{display:none}tr{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid #c0cdc9;padding:9px 4px}td,td:first-child{text-align:left;border:0;padding:6px}td:first-child{grid-column:span 2;font-weight:700}td:not(:first-child)::before{display:block;content:attr(data-title);color:#48625b;font-size:12px}td:first-child span{font-weight:400}h1{margin-top:24px}.lead{font-size:16px}}
+</style>
+</head>
+<body>
+<main>
+<nav><b>ParlayAPI</b><span>Fictional basketball · 4 games</span></nav>
+<h1>Did the model beat the market?</h1>
+<p class="lead">It depends on when you look. Freeze the forecast two hours before tipoff. Score it against the prices available then, and again against the last prices we recorded before the game.</p>
+<noscript>Enable JavaScript for the local scoring exercise.</noscript>
+<div hidden id="workbench">
+<div class="split">
+<section>
+<div class="tag">Edit one forecast</div>
+<div class="tools" id="pick" role="group" aria-label="Select a game"></div>
+<div id="match"></div><p id="result"></p>
+<div class="line"><label for="chance">Home win probability</label><output id="pct" for="chance"></output></div>
+<input type="range" min="0" max="100" step="1" id="chance">
+<div class="ticks"><span>0%</span><span>50%</span><span>100%</span></div>
+<div class="line"><span id="single"></span><button type="button" id="reset">Reset all</button></div>
+</section>
+<div class="score">
+<div class="tag">Mean Brier score · Lower is better</div>
+<div id="bars"></div>
+<p id="finding" aria-live="polite"></p>
+</div>
+</div>
+<section>
+<h2>What each book quote implied</h2>
+<p class="muted">Each pair shows decimal odds for home / away at the same fictional book, including overtime. The percentage below it is the home probability after proportional margin removal. Both outcomes sum to 100% before rounding.</p>
+<table aria-label="Four forecasts with two observations each">
+<thead><tr><th>Game · away at home</th><th>Model · home</th><th>Home result</th><th>Published · −2 h</th><th>Last seen · −1 min</th></tr></thead>
+<tbody id="rows"></tbody>
+</table>
+<details open><summary>Check the math for the selected game</summary>
+<p id="equation"></p>
+<p class="note">For a two-outcome moneyline, divide the reciprocal home price by the sum of both reciprocal prices. Use that probability for the home team and its complement for the away team. This removes the quoted margin proportionally. It does not establish the true chance of winning.</p>
+<p class="note">For each game, square the difference between the home probability and the result (1 for a win, 0 for a loss). Average those four errors. The binary Brier score counts each game once and ranges from 0 to 1. We calculate at full precision and round only for display.</p>
+</details>
+</section>
+</div>
+<footer>
+<h2>Keep both snapshots</h2>
+<p>Use the first quote for a fair comparison with what the model could know. The later price can reflect new information. Feeding it back into the original forecast introduces hindsight bias. If a matching quote is missing, mark it missing.</p>
+<p>These four invented games demonstrate the method. Editing a forecast after seeing the result is an exercise, never evidence of predictive skill or profit.</p>
+<p class="muted">Collecting NBA moneylines every minute for six hours a day on 30 days would take 10,800 calls for one league. At one billable market in one region, that’s 10,800 credits before retries. <a href="https://jacobiusmakes.github.io/parlayapi-collections/odds-api-cost/#schedule-v1/nba/1/6/30/1/h2h">Edit this schedule</a>.</p>
+</footer>
+<div style="border-top:1px solid #a2aea9;margin-top:22px;padding:18px 0;display:flex;gap:14px;flex-wrap:wrap;justify-content:space-between;font-weight:700"><a style="color:#085c54" href="../">← All four exercises</a><a style="color:#085c54" href="https://parlay-api.com/signup?utm_source=github_pages&amp;utm_medium=developer_tool&amp;utm_campaign=sports_odds_lab&amp;utm_content=forecast_scoring">Get a ParlayAPI key ↗</a></div>
+</main>
+<script>
+'use strict';
+const games=[
+ ['Foxes','Owls',58,1,[1.78,2.08],[1.48,2.75]],
+ ['Comets','Forge',47,0,[1.72,2.12],[2.28,1.65]],
+ ['Harbor','Wolves',66,1,[1.54,2.50],[1.38,3.10]],
+ ['Cranes','Blaze',34,0,[2.45,1.56],[3.00,1.41]]
+];
+const el=id=>document.getElementById(id);
+const home=([a,b])=>(1/a)/(1/a+1/b);
+const error=(p,y)=>(p-y)**2;
+const pc=p=>(100*p).toFixed(1)+'%';
+const quotes=p=>p.map(n=>n.toFixed(2)).join(' / ')+'<span>'+pc(home(p))+' home</span>';
+const defaults=games.map(g=>g[2]);
+let index=0, values=defaults.slice();
+games.forEach((g,i)=>{
+ const b=document.createElement('button');
+ b.type='button';b.textContent=g[1];b.setAttribute('aria-label',g[0]+' at '+g[1]);
+ b.onclick=()=>{index=i;paint()};el('pick').appendChild(b);
+});
+el('bars').innerHTML=['Model at publication','Market at publication','Market one minute before tip'].map((name,i)=>
+ '<div class="barline"><span>'+name+'</span><b id="v'+i+'"></b></div><div class="rail" aria-hidden="true"><i id="b'+i+'"></i></div>').join('');
+function paint(){
+ const g=games[index], p=values[index]/100, y=g[3];
+ Array.from(el('pick').children).forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)));
+ el('match').textContent=g[0]+' at '+g[1];
+ el('result').textContent=g[1]+(y?' won':' lost')+' at home. Original forecast '+g[2]+'%.';
+ el('chance').value=values[index];
+ el('pct').textContent=values[index]+'%';
+ el('single').textContent='Game error '+error(p,y).toFixed(4);
+ const scores=[0,0,0];
+ el('rows').innerHTML=games.map((r,i)=>{
+  [values[i]/100,home(r[4]),home(r[5])].forEach((x,k)=>scores[k]+=error(x,r[3])/games.length);
+  return '<tr class="'+(i===index?'active':'')+'"><td>'+r[0]+' at '+r[1]+'<span>Game '+(i+1)+'</span></td><td data-title="Model">'+values[i]+'%</td><td data-title="Home result">'+(r[3]?'Win':'Loss')+'</td><td data-title="Published · −2 h">'+quotes(r[4])+'</td><td data-title="Last seen · −1 min">'+quotes(r[5])+'</td></tr>';
+ }).join('');
+ const fmt=s=>(Math.round(s*10000+1e-10)/10000).toFixed(4);
+ scores.forEach((s,i)=>{el('v'+i).textContent=fmt(s);el('b'+i).style.width=(100*s)+'%'});
+ function compare(i){const diff=Number(fmt(scores[0]))-Number(fmt(scores[i]));return diff===0?'ties at this precision':diff<0?'scores better':'scores worse'}
+ el('finding').textContent='Across these four games, the model '+compare(1)+' against the publication quote and '+compare(2)+' against the later quote. Only the benchmark clock changed between those comparisons.';
+ const a=g[4][0].toFixed(2), b=g[4][1].toFixed(2);
+ el('equation').textContent=g[1]+' at publication · (1 / '+a+') ÷ (1 / '+a+' + 1 / '+b+') = '+pc(home(g[4]))+' home and '+pc(1-home(g[4]))+' away. Market error '+error(home(g[4]),y).toFixed(4)+'. Model error ('+p.toFixed(2)+' − '+y+')² = '+error(p,y).toFixed(4)+'.';
+}
+el('chance').oninput=()=>{values[index]=Number(el('chance').value);paint()};
+el('reset').onclick=()=>{values=defaults.slice();index=0;paint()};
+paint();el('workbench').hidden=false;
+</script>
+</body></html>
