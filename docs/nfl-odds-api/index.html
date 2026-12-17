@@ -34,6 +34,7 @@
 <div class="actions"><button id="refresh" hidden>Check the NFL sample</button><a href="#request">See the request</a><a href="#board-check">Try the JavaScript example</a></div>
 <div id="response" role="status" aria-live="polite"></div>
 <p class="more"><a href="https://parlay-api.com/signup?next=%2Fplayground%3Fsport%3Damericanfootball_nfl%26markets%3Dh2h%23project&amp;utm_source=github&amp;utm_medium=field_guide&amp;utm_campaign=two_book_field_notes&amp;utm_content=nfl">Get a free NFL API key</a> to build your own query.</p>
+<p class="more"><a href="#prop-links">Check NFL player prop links with Python</a></p>
 <p class="more"><a href="../odds-api-cost/?league=nfl">Price an NFL odds feed for your schedule</a>. Compare one-minute checks with the fastest option in your budget. <a href="../odds-api-cost/?league=nfl#nfl-board">Check whether your game cards repeat the same request</a>.</p>
 </div>
 <aside class="demo"><p class="mini">Saved example &nbsp; / &nbsp; Dec 14, 2026</p>
@@ -85,7 +86,7 @@
 </div>
 <output aria-live="polite"></output>
 <ol aria-label="Card matches"></ol>
-<p>One call works when every card uses the same account, league, filters and refresh time, and the board includes the games you need. Separate event requests, extra pages and player props need their own budget. This example runs locally with mock data. The public preview above is limited to five games.</p>
+<p>One call works when every card uses the same account, league, filters and refresh time, and the board includes the games you need. Separate event requests and extra pages need their own budget. <a href="../odds-api-cost/#nfl-props">Building an NFL player props feed? Try passing yards without a key and count requests.</a> This example runs locally with mock data. The public preview above is limited to five games.</p>
 <details><summary>Show the lookup code</summary>
 <pre><code>const cards = await refresh(gameIds, readLeagueBoard);
 // Render an unavailable state for a null card.
@@ -107,6 +108,19 @@ async function refresh(ids, readLeagueBoard) {
 <a href="https://github.com/JacobiusMakes/parlayapi-collections/blob/main/docs/nfl-odds-api/one-board.mjs">Get the complete example on GitHub</a></details>
 <p>At one refresh per minute across four eight-hour Sundays, a shared request means 1,920 calls before retries. For three markets in one US region that works out to 5,760 credits if each response costs three.</p>
 <div class="actions"><a class="btn" href="../odds-api-cost/?league=nfl#nfl-board">Compare plans for this workload</a><a href="#project">Start with one market</a></div>
+</section>
+<section id="prop-links">
+<h2>Why does one NFL prop have a price but no link?</h2>
+<p>Check each side separately. This fictional example has two prices from FanDuel. Only one includes a matching selection ID and link. If a side is missing its link, leave its button off.</p>
+<p><a href="check_props.py" download>Download the Python checker</a> and run it locally. The demo needs no API key or extra packages.</p>
+<pre><code>python3 check_props.py --demo</code></pre>
+<details><summary>Check a saved NFL props response</summary>
+<p>Use a successful, ungrouped JSON array from <code>/v1/sports/americanfootball_nfl/props</code> with American odds. Request <code>bookmakers=fanduel,draftkings</code>, <code>includeLinks=true</code> and <code>includeSids=true</code>. A new API request may use credits. The <a href="../odds-api-cost/#nfl-props">fictional passing yards example</a> uses a different format.</p>
+<pre><code>python3 check_props.py props.json</code></pre>
+<p>Each priced side counts once per row. The checker looks first for an ID, then a link, then an exact match to the expected URL format. DraftKings can encode a number sign as <code>%23</code>. Preserve that encoding. A matching ID cannot verify the event, open the app or confirm the offer is still active.</p>
+<p>Results cover one saved page. Check pagination and any truncation headers separately. Repeated selections may appear more than once. Your data stays local.</p>
+</details>
+<p>Comparing passing yards across books? The filter <code>player_pass_yds</code> can return <code>player_passing_yards</code>. Match the same event, player, period, line and side. <a href="https://parlay-api.com/docs#props-source-contract">Check the documented aliases</a>.</p>
 </section>
 <section class="checkout" id="project"><h2>Build your own NFL request</h2>
 <p>Ready to go beyond the public sample? Start with the NFL moneyline selected in the request builder. Review the filters and credit cost before running a keyed request.</p>

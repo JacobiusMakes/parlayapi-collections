@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Baseball doubleheaders in Python: keep both games in a CSV import | ParlayAPI</title>
+<meta name="description" content="Fix a baseball doubleheader that collapses into one row. Try two fictional MLB-style box scores, download the CSV and run the Python import by game ID.">
+<link rel="canonical" href="https://jacobiusmakes.github.io/parlayapi-collections/baseball-doubleheader/">
+<meta property="og:title" content="Two games, one missing win. Can you fix the import?">
+<meta property="og:description" content="Replay a baseball doubleheader with two fictional scores. Keep both games with a stable key in Python.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://jacobiusmakes.github.io/parlayapi-collections/baseball-doubleheader/">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<style>
+*{box-sizing:border-box}
+:root{--ink:#112f31;--accent:#ff7047;--green:#036350;--paper:#f7f4e9;--muted:#425b58;--stroke:#d3d7cc}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.45 system-ui,sans-serif}
+main{margin:auto;width:min(95%,920px);padding:8px 12px 40px}
+header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+header{padding:10px 0 15px;border-bottom:2px solid var(--ink)}header b{font-size:22px;letter-spacing:-1.1px}
+b i{color:var(--green);font-style:normal} small,.stamp,th{font:700 12px/1.35 ui-monospace,monospace;letter-spacing:.05em;text-transform:uppercase}
+h1{font:bold clamp(35px,6.6vw,63px)/1 Georgia,serif;letter-spacing:-.047em;margin:24px 0 8px;text-wrap:balance}
+p{margin:0;max-width:65ch}.lede{font-size:18px;color:var(--muted);margin-bottom:20px}
+.boards{background:var(--ink);border-radius:13px;display:grid;grid-template-columns:1fr 1fr;color:white;padding:18px 0}
+article{padding:0 clamp(14px,3vw,32px)}
+article + article{border-left:1px dashed #91aaa7}.stamp{color:#d9e6d4}
+.line{display:flex;align-items:center;justify-content:space-between;line-height:1.1;margin:6px 0;font-size:clamp(18px,3.2vw,27px);font-weight:690}
+.line strong{width:1.25em;text-align:center;background:#072024;border:1px solid #33504f;border-radius:4px;font:700 clamp(24px,4.2vw,36px)/1.19 ui-monospace,monospace}
+.winner strong{color:#ff996b}
+article small{color:#cde1df;text-transform:none;letter-spacing:0}
+.card{margin:14px 0;padding:20px 22px 18px;border:1px solid var(--stroke);border-radius:13px;background:#fff}
+h2{font-size:20px;letter-spacing:-.025em;margin:0}.row span{background:#fedfd1;color:#7e3016;font-size:14px;font-weight:bold;padding:3px 9px;border-radius:4px;white-space:nowrap}
+.row .ok{background:#def3d2;color:#005441}
+table{font-variant-numeric:tabular-nums;border-collapse:collapse;width:100%;margin:12px 0 10px}
+th,td{text-align:left;border-bottom:1px solid var(--stroke);padding:6px 2px}th{color:var(--muted)}
+td:last-child{font-weight:700}td:last-child,th:last-child{text-align:right}
+button,.cta{color:white;font:700 16px/1.3 system-ui,sans-serif;border-radius:7px;padding:12px 16px;background:var(--ink);border:0;cursor:pointer;text-decoration:none}
+button{background:var(--green)}button:hover,.cta:hover{filter:brightness(1.18)}
+a{font-weight:650;color:var(--green);text-underline-offset:3px}button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #ce501b;outline-offset:2px}
+.controls{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-top:16px}
+summary{cursor:pointer;font-weight:650}details{color:var(--muted);margin:2px 0 16px}details p{margin:8px 0}
+pre{font-size:14px;padding:10px;background:white;white-space:pre-wrap;overflow-wrap:anywhere;border-left:3px solid var(--accent)}
+footer{border-top:2px solid var(--ink);padding-top:16px;flex-wrap:wrap}footer p{max-width:54ch;margin-top:6px;font-size:15px}footer a{white-space:nowrap}
+@media(max-width:540px){main{padding:3px 5px 26px}.lede{font-size:16px;margin-bottom:14px}.card{padding:15px 12px}h1{margin-top:17px}h2{font-size:18px}td{font-size:14px}.row span{font-size:12px}.stamp,th,small{font-size:11px}.controls{gap:12px}.controls button,.cta{text-align:center;width:100%}article{padding:0 11px}article small{font-size:10px}header b{font-size:19px}.boards{padding:14px 0}}
+h2{line-height:1.2}.key{margin-top:10px;font:600 14px/1.4 ui-monospace,monospace;color:var(--muted)}
+.lab p,.budget p{margin:8px 0}.lab pre{white-space:pre;overflow:auto;background:var(--ink);border-radius:5px;color:#ecfaf1;padding:12px;font:14px/1.5 ui-monospace,monospace}
+.lab h2,.budget h2{font:700 26px Georgia,serif;letter-spacing:-.02em}
+.lab button{font-size:14px}.lab .row{flex-wrap:wrap}
+#copy-note{font-size:14px;color:var(--muted)}
+.budget{border-top:2px solid var(--ink);padding:18px 0}
+.plans{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0}
+.plan{display:flex;flex-direction:column;align-items:flex-start;background:white;border:1px solid var(--stroke);border-radius:12px;padding:18px}
+.plan b{font:700 28px Georgia,serif;margin-top:6px}.plan p{flex:1}
+.plan .cta{margin-top:6px;display:block}
+footer a{white-space:normal}
+@media(max-width:630px){.plans{grid-template-columns:1fr}.lab pre{font-size:13px}.plan{padding:16px}.lab h2,.budget h2{font-size:23px}}
+</style>
+</head>
+<body>
+<main>
+<header><b>Parlay<i>API</i></b><small>Baseball · Fictional data</small></header>
+<h1>Where did the Owls’ win go?</h1>
+<p class="lede">The Owls split a baseball doubleheader. Our CSV has both games, but the imported record says 0–1. Which field saves the win?</p>
+<section class="boards" aria-label="Both final scores on June 12">
+<article><div class="stamp">Jun 12 · Game 1</div>
+<div class="line winner">Owls <strong>5</strong></div><div class="line">Foxes <strong>3</strong></div><small>Final &nbsp;·&nbsp; ID DH-101</small></article>
+<article><div class="stamp">Jun 12 · Game 2</div>
+<div class="line">Owls <strong>1</strong></div><div class="line winner">Foxes <strong>4</strong></div><small>Final &nbsp;·&nbsp; ID DH-102</small></article>
+</section>
+<div class="card">
+<div aria-live="polite" aria-atomic="true">
+<div class="row"><h2>Saved results</h2><span id="count">1 of 2 games</span></div>
+<div class="key" id="key">Key = date + away + home</div>
+<table aria-label="Imported games"><thead><tr><th>Game ID</th><th>Owls</th><th>Foxes</th><th>Owls result</th></tr></thead>
+<tbody id="results"><tr><td>DH-102</td><td>1</td><td>4</td><td>Loss</td></tr></tbody></table>
+<p id="why">Both games share the same date, away team and home team. The second result replaced the first.</p>
+</div>
+<div class="controls"><button type="button" hidden id="toggle">Use game ID instead</button><a id="csv" href="doubleheader.csv" download="doubleheader.csv">Get both rows as CSV</a></div>
+<noscript><p>Save one row per game ID to keep both results. The Owls finish 1–1.</p></noscript>
+</div>
+<section class="card lab">
+<div class="row"><h2>Import both games in Python</h2><button type="button" id="copy" hidden>Copy Python</button></div>
+<div id="copy-note" role="status"></div>
+<p>Save the <a download href="doubleheader.csv">CSV</a> and <a download href="import_games.py">Python script</a> in the same folder. From that folder run <code>python3 import_games.py</code>. No packages or API key required.</p>
+<pre tabindex="0" aria-label="Python CSV import"><code id="python">import csv
+
+games = {}
+with open(&quot;doubleheader.csv&quot;, newline=&quot;&quot;, encoding=&quot;utf-8-sig&quot;) as f:
+    for row in csv.DictReader(f):
+        game_id = (row.get(&quot;game_id&quot;) or &quot;&quot;).strip()
+        if not game_id:
+            raise ValueError(&quot;Missing game ID&quot;)
+        key = (&quot;demo&quot;, game_id)
+        if key in games and games[key] != row:
+            raise ValueError(f&quot;Conflicting final for {game_id}&quot;)
+        games[key] = row
+
+for (_, game_id), g in games.items():
+    print(game_id, g[&quot;away&quot;], g[&quot;away_runs&quot;], g[&quot;home&quot;], g[&quot;home_runs&quot;])</code></pre>
+<p><strong>Expected output</strong></p>
+<pre>DH-101 Owls 5 Foxes 3
+DH-102 Owls 1 Foxes 4</pre>
+<p>Replace <code>demo</code> with your provider’s identifier. This example accepts identical rows twice, rejects missing IDs and stops on conflicting finals. For corrections, check the source’s revision order before replacing a score.</p>
+<p>This CSV uses a simplified schema for game results. A single game can have many odds observations. Keep each book, market, period, selection, applicable line and observation time when storing prices.</p>
+</section>
+<details><summary>Try the spreadsheet formula</summary>
+<p>Open the CSV in a spreadsheet. In an empty column, enter this in row 2 and fill down to row 3. A result of 2 flags the pair that shares a date, away team and home team.</p>
+<pre>=COUNTIFS(B$2:B$3,B2,C$2:C$3,C2,D$2:D$3,D2)</pre>
+<p>Now count the game IDs in column A. Each appears once.</p>
+<pre>=COUNTIF(A$2:A$3,A2)</pre>
+<p>Check how your provider assigns IDs to postponed or rescheduled games.</p>
+</details>
+<section class="budget">
+<h2>How often would you check MLB odds?</h2>
+<p>For a separate pregame project, inspect game IDs in an MLB moneyline response before joining prices to results. The estimates below assume one billable request per check, one US region, one market and six hours a day for 30 days. No extra calls or retries.</p>
+<div class="plans">
+<div class="plan"><small>Every 15 minutes</small><b>720 credits</b><p>24 checks a day. Start with a free account and open the MLB request builder.</p>
+<a id="free" class="cta" href="https://parlay-api.com/signup?next=%2Fplayground%3Fsport%3Dbaseball_mlb%26markets%3Dh2h%26interval%3D15%26hours%3D6%26days%3D30%26live%3D0%23project&amp;utm_source=github_pages&amp;utm_medium=developer_tool&amp;utm_campaign=baseball_doubleheader&amp;utm_content=mlb_project">Start an MLB project</a></div>
+<div class="plan"><small>Every minute</small><b>10,800 credits</b><p>360 checks a day. <a id="adjust" href="https://parlay-api.com/playground?sport=baseball_mlb&amp;markets=h2h&amp;interval=1&amp;hours=6&amp;days=30&amp;live=0#project">Adjust the MLB schedule</a> before choosing monthly billing.</p>
+<a id="paid" class="cta" href="https://parlay-api.com/signup?tier=starter&amp;billing_interval=month&amp;utm_source=github_pages&amp;utm_medium=developer_tool&amp;utm_campaign=baseball_doubleheader&amp;utm_content=monthly_starter">Review monthly Starter</a></div>
+</div>
+<p>Check <a href="https://parlay-api.com/pricing">current allowances and terms</a>. Estimates cover game odds only. The builder does not schedule requests. More checks can return the same price, and a response may contain neither game.</p>
+</section>
+<footer><a href="../">More developer tools</a><a href="../same-line/">Compare identical lines across books</a></footer>
+</main>
+<script>
+const games=[
+ ['DH-101','2026-06-12','Owls','Foxes',5,3],
+ ['DH-102','2026-06-12','Owls','Foxes',1,4]
+];
+const get=id=>document.getElementById(id);
+let byId=false;
+function replay(){
+ const store=new Map();
+ for(const game of games) store.set(byId?JSON.stringify(["demo",game[0]]):JSON.stringify(game.slice(1,4)),game);
+ const body=get('results');
+ body.replaceChildren();
+ for(const [id,date,away,home,a,h] of store.values()){
+  const row=body.insertRow();
+  for(const value of [id,a,h,a>h?'Win':a<h?'Loss':'Tie']) row.insertCell().textContent=value;
+ }
+ get('key').textContent=byId?'Key = provider + game ID':'Key = date + away + home';
+ get('count').textContent=store.size+' of '+games.length+' games';
+ get('count').classList.toggle('ok',store.size===games.length);
+ get('why').textContent=byId?'Two IDs, two results. The Owls finish 1–1. Within one provider’s final results, a stable game ID keeps the two games separate.':'Both games share the same date, away team and home team. The second result replaced the first.';
+ get('toggle').textContent=byId?'Replay the broken import':'Use game ID instead';
+}
+get('toggle').addEventListener('click',()=>{byId=!byId;replay()});
+replay();get('toggle').hidden=false;
+const copy=get('copy');
+copy.hidden=false;
+copy.addEventListener('click',async()=>{
+ if(copy.disabled)return;
+ copy.disabled=true; get('copy-note').textContent='';
+ const code=get('python');
+ try {
+  await navigator.clipboard.writeText(code.textContent);
+  get('copy-note').textContent='Python copied.';
+ }catch{
+  get('copy-note').textContent='Copy manually or download the Python script.';
+  const range=document.createRange();
+  range.selectNodeContents(code);
+  const selection=window.getSelection();
+  selection.removeAllRanges();selection.addRange(range);
+ }finally{copy.disabled=false;}
+});
+</script>
+</body>
+</html>

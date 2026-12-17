@@ -56,6 +56,13 @@ aside{margin:12px 0 22px}aside p,details p{margin:12px 0}details{border-top:1px 
 #switch-summary:not(:empty){margin-top:.5rem}
 #decision{scroll-margin:1rem}
 @media(max-width:590px){#switch-cost .duo{grid-template-columns:minmax(0,1fr)}}
+#nfl-props{margin:14px 0;scroll-margin:1rem;overflow-wrap:anywhere}
+#nfl-props p{max-width:74ch;margin-top:12px}
+#nfl-props h2{font-size:clamp(24px,4vw,36px)}
+#nfl-props .duo{max-width:540px;margin-top:16px}
+#nfl-props [hidden]{display:none}
+#prop-total{padding:16px;background:#142c32;color:#bdf36c;border-radius:12px;font-weight:700}
+@media(max-width:490px){#nfl-props .duo{grid-template-columns:1fr}}
 #nfl-board{margin:14px 0;scroll-margin:1rem}
 #nfl-board h2{font-size:clamp(24px,4vw,36px);max-width:26ch}
 #nfl-board p{max-width:72ch;margin-top:10px}
@@ -147,6 +154,19 @@ aside{margin:12px 0 22px}aside p,details p{margin:12px 0}details{border-top:1px 
 <p>Count outgoing requests during a single refresh without logging credentials. Compare the route, league, query and account scope. If they match, fetch once and pass that result into the card renderer. If a game is missing, mark it unavailable. Never carry over the previous price silently.</p>
 <p><a href="../nfl-odds-api/">See how to match event IDs in an NFL odds example</a> or <a href="https://parlay-api.com/pricing">review current plans</a>.</p>
 </details>
+</section>
+<section class="panel" id="nfl-props" aria-labelledby="props-title">
+<span class="label">NFL player props · Passing yards</span>
+<h2 id="props-title">How many calls to track four quarterbacks?</h2>
+<p>One page might include all four players. If you send a separate query for each quarterback, you make four requests per refresh before pagination. Try both approaches over four eight-hour Sundays, checking every five minutes.</p>
+<div class="duo" id="prop-controls" hidden>
+<label>Queries per refresh<select id="prop-queries"><option value="1">1 shared query</option><option value="4" selected>4 player queries</option></select></label>
+<label>Pages per query<select id="prop-pages"><option>1</option><option>2</option><option>3</option></select></label>
+</div>
+<p id="prop-total" role="status">384 refreshes × 4 queries × 1 page = 1,536 requests</p>
+<p class="small">Assumes the same page count each time and no retries. Count each additional page you actually fetch. Props use a separate route, so these requests stay outside the game odds plan estimate above. Check the current <a href="https://parlay-api.com/docs#credits">credit cost</a> before choosing a plan.</p>
+<p><a href="https://parlay-api.com/v1/sandbox/sports/americanfootball_nfl/props?markets=player_pass_yds">Open fictional NFL passing yards JSON without a key</a>. In <code>props[]</code>, match <code>player</code>, <code>bookmaker</code> and <code>line</code>. Inspect <code>over_price</code> and <code>under_price</code> separately. This sample tests parsing only.</p>
+<p><a href="https://parlay-api.com/signup?utm_source=github_pages&amp;utm_medium=developer_example&amp;utm_campaign=nfl_passing_yards&amp;utm_content=props_coverage">Get a key for the NFL coverage check</a>. Run <code>GET /v1/sports/americanfootball_nfl/props/coverage</code> with your filters before requesting prices. Verify the exact player and side on a priced response.</p>
 </section>
 <section class="panel" id="switch-cost" aria-labelledby="switch-title">
 <span class="label">Bring your own quote · USD</span>
@@ -589,6 +609,17 @@ aside{margin:12px 0 22px}aside p,details p{margin:12px 0}details{border-top:1px 
     el('nfl-load').textContent='Review '+shared.a[2]+' for '+fmt(shared.usage)+' credits ↑';
     return config;
   }
+  function countPropRequests() {
+    const queries = Number(el('prop-queries').value);
+    const pages = Number(el('prop-pages').value);
+    const refreshes = 4 * 8 * 60 / 5;
+    el('prop-total').textContent=refreshes+' refreshes × '+queries+(queries===1?' query':' queries')+
+      ' × '+pages+(pages===1?' page':' pages')+' = '+fmt(refreshes*queries*pages)+' requests';
+  }
+  el('prop-controls').addEventListener('change',countPropRequests);
+  window.addEventListener('pageshow',countPropRequests);
+  countPropRequests();
+  el('prop-controls').hidden=false;
   el('nfl-inputs').addEventListener('change',nflCheck);
   el('nfl-load').addEventListener('click',()=>{
     resetBrokenLink();
