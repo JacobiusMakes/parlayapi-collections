@@ -117,7 +117,7 @@ aside{margin:12px 0 22px}aside p,details p{margin:12px 0}details{border-top:1px 
 <small id="fit">A free key gives you 1,000 credits to test. The full schedule here needs a paid plan.</small>
 <div id="share-workload" hidden>
 <button id="share-plan" type="button" aria-describedby="share-info">Copy schedule link</button>
-<small id="share-info">Share the schedule, markets, league count and example league. The link leaves out your budget cap, quote and switching costs.</small>
+<small id="share-info">Share the schedule, markets, league count and example league. The link leaves out your budget cap, quote and switching costs. Editing a reopened schedule also updates its address in supported browsers.</small>
 <div id="share-feedback" role="status"></div>
 </div>
 </div></div></section></div>
@@ -460,6 +460,19 @@ aside{margin:12px 0 22px}aside p,details p{margin:12px 0}details{border-top:1px 
       'https://parlay-api.com/pricing','https://the-odds-api.com/',
       shareLink].join('\n');
   }
+  // Only update an existing, valid shared schedule after a reader edits it.
+  // Reuse the public fragment from paint(), without adding a browser history step.
+  function paintEdit(event) {
+    paint();
+    if (event?.target === ceiling || !shareLink || !priceModel.readSchedule(location.hash)) return;
+    const hash = new URL(shareLink).hash;
+    if (hash === location.hash) return;
+    try {
+      history.replaceState(history.state, '', hash);
+    } catch {
+      // Restricted browsers can still use the explicit Copy schedule link.
+    }
+  }
   function resetBrokenLink() {
     if (brokenLink) {
       brokenLink=false;
@@ -471,7 +484,7 @@ aside{margin:12px 0 22px}aside p,details p{margin:12px 0}details{border-top:1px 
   buttons.forEach((btn,i)=>btn.addEventListener('click',()=>{
     resetBrokenLink();
     fields.forEach((key,j)=>el(key).value=presets[i][j]);
-    checks.forEach((box,j)=>box.checked=j<presets[i][4]);paint();
+    checks.forEach((box,j)=>box.checked=j<presets[i][4]);paintEdit();
   }));
   apply.addEventListener('click',()=>{
     const c=choice();
@@ -479,7 +492,7 @@ aside{margin:12px 0 22px}aside p,details p{margin:12px 0}details{border-top:1px 
     try {offer=priceModel.withinBudget(c,Number(ceiling.value));} catch { paint();return; }
     if (!offer || ![1,5,15,60].includes(c.interval)) {paint();return;}
     el('interval').value=String(offer.interval);
-    paint();
+    paintEdit();
     el('prices').focus();
   });
   el('three').addEventListener('click',()=>{
@@ -487,11 +500,11 @@ aside{margin:12px 0 22px}aside p,details p{margin:12px 0}details{border-top:1px 
     fields.forEach((key,j)=>el(key).value=[1,8,30,3][j]);
     checks.forEach(box=>box.checked=true);
     ceiling.value='20';
-    paint();
+    paintEdit();
     league.focus();
   });
-  el('controls').addEventListener('input',paint);
-  el('controls').addEventListener('change',paint);
+  el('controls').addEventListener('input',paintEdit);
+  el('controls').addEventListener('change',paintEdit);
   window.addEventListener('pageshow',paint);
   async function copy(value,linkOnly) {
     const stamp=++generation;
@@ -566,7 +579,7 @@ aside{margin:12px 0 22px}aside p,details p{margin:12px 0}details{border-top:1px 
     sharedChoice=null;
     el('restored').hidden=true;
     boardChoice=JSON.stringify(choice());
-    paint();
+    paintEdit();
     el('prices').focus();
   });
   window.addEventListener('pageshow',nflCheck);
