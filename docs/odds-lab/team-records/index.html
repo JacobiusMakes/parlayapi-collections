@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer"><link rel="canonical" href="https://jacobiusmakes.github.io/parlayapi-collections/odds-lab/team-records/">
+<meta name="description" content="Two fictional 18–12 teams face different opponents. Compare margin-adjusted win probabilities and see why a missing observation leaves a gap.">
+<title>Two 18–12 teams, two different moneylines · ParlayAPI</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#102b32;background:#fbf8ef;font:16px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}main{max-width:930px;margin:auto;padding:26px clamp(16px,5vw,50px)}
+header,.line,nav{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:9px}header{padding-bottom:15px;border-bottom:2px solid}header b{font-size:21px;letter-spacing:-1px}header span,.tag{font-size:12px;font-weight:750;text-transform:uppercase;letter-spacing:1px}
+h1{font:800 clamp(2.35rem,6.2vw,4.6rem)/1 Georgia,serif;letter-spacing:-.055em;margin:26px 0 14px}h1 em{color:#087164}p{margin:9px 0 16px}nav{margin:24px 0 14px;gap:6px}button{color:inherit;font:inherit;font-weight:700;flex:1;background:none;border:1px solid #899894;border-radius:6px;padding:10px 0;cursor:pointer}button[aria-pressed=true]{background:#12383a;color:white}button:focus-visible,a:focus-visible{outline:3px solid #bd4515;outline-offset:3px}
+section{display:grid;grid-template-columns:1fr 1fr;gap:12px}article{background:white;border:1px solid #d6dacf;border-radius:10px;padding:clamp(14px,2.3vw,24px);--c:#087164}article+article{--c:#ac461a}small{color:#455b5e;font-size:.9rem}h2{margin:3px 0 0;font-size:1.28rem;letter-spacing:-.03em}.pct{font-size:clamp(1.8rem,4vw,2.65rem);font-weight:800;color:var(--c);letter-spacing:-.04em;line-height:1.25}.bar{height:11px;background:#ebece7;border-radius:3px;overflow:hidden;margin:8px 0}.bar i{display:block;background:var(--c);height:100%}.bar.empty{background:repeating-linear-gradient(125deg,#eee 0 4px,#ccc 4px 6px)}
+#gap{background:#e1ede2;border-radius:8px;font-size:1.08rem;font-weight:680;padding:15px 18px;margin:12px 0 18px}summary{cursor:pointer;font-weight:750}footer{border-top:1px solid #a7b4ac;margin-top:22px;padding-top:18px}a{font-weight:750;color:#005d55;text-underline-offset:3px}
+@media(max-width:580px){section{grid-template-columns:1fr}article p{margin:4px 0}nav button{font-size:14px}main{padding-top:16px}header span{font-size:10px}}
+@media print{body{font-size:12px}main{padding:0}h1{font-size:40px}details p{display:block}nav button[aria-pressed=true]{color:#000;border:2px solid}}
+</style></head>
+<body><main><header><b>ParlayAPI</b><span>Fictional basketball · One book</span></header>
+<h1>Both teams are 18–12.<br><em>Now look at tonight.</em></h1>
+<p>Harbor hosts a team with nine wins. Summit goes on the road to face a team with 24. Both games tip at 8 pm ET. Pick a time to compare the prices for each team to win.</p>
+<nav aria-label="Observation time in Eastern time"><button aria-pressed="true">2 pm ET</button><button aria-pressed="false">5 pm ET</button><button aria-pressed="false">7:45 pm ET</button></nav>
+<noscript>The 2 pm ET snapshot is shown below. Enable scripting to change the time.</noscript>
+<section aria-label="Two separate games">
+<article><div class="tag">Home · 18–12</div><h2>Harbor Breakers</h2><p>vs. Pine Ridge Owls (9–21)</p><div class="line"><strong class="pct">64.3%</strong><small>After removing margin</small></div><div class="bar"><i style="width:64.3%"></i></div><small class="prices">Harbor −200 · Pine Ridge +170</small></article>
+<article><div class="tag">Away · 18–12</div><h2>Summit Comets</h2><p>at Lake City Bears (24–6)</p><div class="line"><strong class="pct">38.4%</strong><small>After removing margin</small></div><div class="bar"><i style="width:38.4%"></i></div><small class="prices">Summit +150 · Lake City −180</small></article>
+</section>
+<p id="gap" aria-live="polite">At 2 pm ET, Harbor’s margin-adjusted win probability was 25.9 percentage points higher.</p>
+<p>A season record leaves out the opponent and the venue. Both differ here, so we can’t isolate what drove the gap. These percentages describe the prices at one book, and the two teams are in separate games.</p>
+<details><summary>How to reproduce the percentages</summary>
+<p>For a positive American price, divide 100 by 100 plus the price. For a negative price, divide its absolute value by 100 plus that absolute value. Do this for both sides of the same game at the same time. Divide each result by their sum to remove the margin proportionally. We round after calculating the gap. A price alone cannot tell us the true win rate.</p></details>
+<footer><a href="https://jacobiusmakes.github.io/parlayapi-collections/odds-api-cost/#schedule-v1/nba/15/6/30/1/h2h">Budget a 30-night NBA study ↗</a><p>One US moneyline request every 15 minutes for six hours gives 24 calls per night. At one credit per call that’s 720 credits over 30 nights, before retries or extra pages.</p></footer>
+<div style="border-top:1px solid #a2aea9;margin-top:22px;padding:18px 0;display:flex;gap:14px;flex-wrap:wrap;justify-content:space-between;font-weight:700"><a style="color:#085c54" href="../">← All four exercises</a><a style="color:#085c54" href="https://parlay-api.com/signup?utm_source=github_pages&amp;utm_medium=developer_tool&amp;utm_campaign=sports_odds_lab&amp;utm_content=team_records">Get a ParlayAPI key ↗</a></div>
+</main>
+<script>
+const samples=[[[-200,170],[150,-180]],[[-220,180],null],[[-165,145],[120,-140]]];
+const clubs=[['Harbor','Pine Ridge'],['Summit','Lake City']];
+const implied=x=>x>0?100/(100+x):Math.abs(x)/(100+Math.abs(x));
+const fmt=x=>x>0?'+'+x:'−'+Math.abs(x);
+const buttons=Array.from(document.querySelectorAll('button'));
+function show(t){
+ buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===t)));
+ const values=samples[t].map((pair,i)=>{
+ const a=document.querySelectorAll('article')[i],bar=a.querySelector('.bar');
+ const pct=pair&&100*implied(pair[0])/(implied(pair[0])+implied(pair[1]));
+ a.querySelector('.pct').textContent=pair?pct.toFixed(1)+'%':'Unknown';
+ a.querySelector('.line small').textContent=pair?'After removing margin':'No observation';
+ bar.classList.toggle('empty',!pair);
+ bar.firstElementChild.style.width=pair?pct+'%':'0';
+ a.querySelector('.prices').textContent=pair?pair.map((p,j)=>clubs[i][j]+' '+fmt(p)).join(' · '):'No price recorded for either side.';
+ return pct;
+ });
+ document.querySelector('#gap').textContent=values[1]===null?'No comparison at 5 pm ET. Reusing Summit’s 2 pm quote would mix two different moments.':'At '+buttons[t].textContent+', Harbor’s margin-adjusted win probability was '+(values[0]-values[1]).toFixed(1)+' percentage points higher.';
+}
+buttons.forEach((b,t)=>b.addEventListener('click',()=>show(t)));show(0);
+</script></body></html>
