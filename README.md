@@ -18,6 +18,8 @@ Explore sports odds, inspect a player prop or rehearse a request against fiction
 
 [Time the first NBA odds update in Python](https://jacobiusmakes.github.io/parlayapi-collections/odds-stream-timing/) · Run the fictional example offline. With Business or higher access you can test one SSE connection. Separate the starting board, heartbeats and the first update carrying a home moneyline. [See which price changes a 15-second check can miss](https://jacobiusmakes.github.io/parlayapi-collections/odds-stream-timing/#polling).
 
+[Audit your own odds requests](https://jacobiusmakes.github.io/parlayapi-collections/odds-request-audit/) · Find out whether multiple readers asked for the same board at the same instant. Run the local [Python check](tools/odds_call_audit.py) with a redacted CSV and open only the six totals in your browser.
+
 [Compare monthly API costs](https://jacobiusmakes.github.io/parlayapi-collections/odds-api-cost/) · Price a US odds feed on The Odds API and ParlayAPI. Adjust polling frequency, leagues and markets to see the first plan that fits each credit budget. [Compare a private quote and your switching cost](https://jacobiusmakes.github.io/parlayapi-collections/odds-api-cost/#switch-cost) to see the break-even month and first-year difference.
 
 [Open a three-league schedule](https://jacobiusmakes.github.io/parlayapi-collections/odds-api-cost/#schedule-v1/nba/5/8/30/3/h2h-spreads-totals) · Check three markets every five minutes for eight hours a day. Use **Copy schedule link** to share your own numbers. The calculator recalculates the plan when someone opens the link. Your private quote, budget cap and switching costs stay out of the link.
