@@ -17,6 +17,8 @@ The rate-limited previews show at most five events per request. Missing games an
 
 ## Worked examples
 
+- [Find repeated sports odds API calls](https://jacobiusmakes.github.io/parlayapi-collections/odds-request-audit/) in a locally redacted CSV. Compare six anonymous totals against monthly credit limits without uploading request logs.
+
 - [Check two-sided sportsbook prices with Codex or Claude Code](https://github.com/JacobiusMakes/parlayapi-agent-tools/tree/main/plugins/odds-check). This provider-maintained plugin can also use a saved file.
 
 - [Two-sided NBA moneylines](https://jacobiusmakes.github.io/parlayapi-collections/nba-odds-api/)
