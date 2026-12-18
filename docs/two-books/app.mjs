@@ -1,5 +1,5 @@
 import {rivals, initialRival, inspect, linkedGame, example, selection, initialLeague, comparePair, compareClocks, payouts} from './check.mjs?v=pair9';
-import {capture, movement} from './recheck.mjs?v=1';
+import {capture, movement, pickComparison, schedules} from './recheck.mjs?v=2';
 
 const el=id=>document.getElementById(id);
 const campaigns=new Map([
@@ -14,6 +14,7 @@ const campaigns=new Map([
   ['node',['partner','email','two_book_node','connector']],
   ['share',['teammate','referral','two_book_share','test_link']],
   ['directory',['github','directory','two_book_sample','directory']],
+  ['js_slate',['github','sdk_example','js_nba_slate','board']],
   ['postgres',['github','api_client','two_book_sample','postgres']],
 ]);
 const via=new URLSearchParams(location.search).getAll('via');
@@ -47,8 +48,14 @@ function updateLinks() {
   const source=signup.searchParams.get('utm_source');
   const social=signup.searchParams.get('utm_campaign')==='odds_watch' &&
     ['reddit','instagram','threads','x'].includes(source);
-  if(budget) budget.href='../odds-api-cost/?league='+current.code+
-    (social ? '&via='+source+'_board' : '');
+  const medium=signup.searchParams.get('utm_medium');
+  let entry=social ? source+'_board' : '';
+  if(source==='github' && signup.searchParams.get('utm_campaign')==='two_book_sample') {
+    if(medium==='directory') entry='directory_board';
+    if(medium==='api_client') entry='two_books';
+  }
+  if(source==='github' && medium==='sdk_example' && signup.searchParams.get('utm_campaign')==='js_nba_slate') entry='js_slate_board';
+  if(budget) budget.href='../odds-api-cost/?league='+current.code+(entry ? '&via='+entry : '');
   pairedURL=new URL(signup);
   pairedURL.searchParams.set('utm_content','pair_'+suffix);
   el('raw').href=current.endpoint;
@@ -178,7 +185,8 @@ function render(board, time) {
     ordered.splice(at,1);
     ordered.unshift(match);
   }
-  const firstPair=ordered.find(row=>totals.get(row));
+  const changes=new Map(ordered.map(row=>[row,movement(previous,reading,row.id)]));
+  const firstPair=pickComparison(ordered,totals,changes);
   const count=rows.filter(row=>totals.get(row)).length;
   for(const row of ordered){
     const item=add(list,'article','');
@@ -188,7 +196,7 @@ function render(board, time) {
     const pair=comparePair(row);
     const sides=totals.get(row);
     if(time && pair) showTimes(item,row,time);
-    const change=movement(previous,reading,row.id);
+    const change=changes.get(row);
     if(change) showMovement(item,change);
     else if(previous && time && previous.games[row.id]) {
       add(item,'small','Cannot compare these checks. Confirm the game, start time, both prices and market timestamps.');
@@ -223,12 +231,12 @@ function render(board, time) {
       add(delta,'a','How it works').href='#no-vig';
     }
     if(time && row===firstPair) {
-      const prompt=el('continue').content.cloneNode(true);
+      const prompt=el(change ? 'schedule' : 'continue').content.cloneNode(true);
       prompt.querySelectorAll('[data-league]').forEach(n=>n.textContent=current.label);
-      if(change && content==='directory') {
-        const project=new URL(pairedURL);
-        project.searchParams.set('utm_content','repeat_directory_'+current.code);
-        prompt.querySelector('#paired-signup').href=project.href;
+      if(change) {
+        const links=schedules(pairedURL,current);
+        prompt.querySelector('#paired-signup').href=links.free;
+        prompt.querySelector('#monthly').href=links.paid;
       } else {
         prompt.querySelector('#paired-signup').href=pairedURL.href;
       }

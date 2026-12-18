@@ -147,7 +147,7 @@ aside{margin:12px 0 22px}aside p,details p{margin:12px 0}details{border-top:1px 
 <div class="buttons"><a id="paid" class="cta" href="https://parlay-api.com/signup?tier=starter&amp;billing_interval=month&amp;utm_source=github_pages&amp;utm_medium=migration_lab&amp;utm_campaign=odds_cost_compare&amp;utm_content=monthly_starter">Choose Starter monthly ↗</a><a id="signup" class="cta test" href="https://parlay-api.com/signup?next=%2Fplayground%3Fsport%3Dbasketball_nba%26markets%3Dh2h%26interval%3D1%26hours%3D6%26days%3D30%26live%3D0%23project&amp;utm_source=github_pages&amp;utm_medium=migration_lab&amp;utm_campaign=odds_cost_compare&amp;utm_content=signup">Test for free ↗</a></div>
 <div id="routes"><a href="https://parlay-api.com/pricing">Check current plans</a><a id="project" href="https://parlay-api.com/playground?sport=basketball_nba&amp;markets=h2h&amp;interval=1&amp;hours=6&amp;days=30&amp;live=0#project">Open this setup</a></div>
 <p id="worked" hidden><span>Try a fictional basketball example</span><a id="exercise" target="_blank" rel="noopener noreferrer"></a></p>
-<small id="plan-source-note">Signup links can indicate a reopened schedule, the NFL example, the R or Python example, the consensus tool or a social link to the two-book comparison. Monthly links can also indicate a visit from Google or the feed comparison. The label includes no search text or calculator inputs.</small>
+<small id="plan-source-note">Signup links can indicate a reopened schedule, the NFL example, the R or Python example, the consensus tool or the two-book comparison. For the comparison, the label may identify a link from the directory, the JavaScript SDK or social media. Monthly links can also indicate a visit from Google or the feed comparison. The label includes no search text or calculator inputs.</small>
 <small id="fit">A free key gives you 1,000 credits to test. The full schedule here needs a paid plan.</small>
 <div id="share-workload" hidden>
 <button id="share-plan" type="button" aria-describedby="share-info">Copy schedule link</button>
@@ -438,6 +438,9 @@ aside{margin:12px 0 22px}aside p,details p{margin:12px 0}details{border-top:1px 
     if([...query].length!==2 || !['nba','nhl','nfl'].includes(league)) return null;
     if(source==='consensus' && league==='nba')
       return ['github','developer_tool','consensus_odds'];
+    if(source==='directory_board') return ['github','directory','two_book_sample'];
+    if(source==='two_books') return ['github','api_client','two_book_sample'];
+    if(source==='js_slate_board') return ['github','sdk_example','js_nba_slate'];
     for(const network of ['reddit','instagram','threads','x']) {
       if(source===network+'_board') return [network,'organic_social','odds_watch'];
     }

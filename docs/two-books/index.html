@@ -8,8 +8,8 @@
 <meta name="description" content="See what a winning $100 would return for each team at DraftKings versus FanDuel, BetRivers, BetMGM, Caesars or bet365. Check up to five NBA, NFL or NHL games and see when each price was reported.">
 <link rel="canonical" href="https://jacobiusmakes.github.io/parlayapi-collections/two-books/">
 <link rel="stylesheet" href="../console.css">
-<link rel="stylesheet" href="court.css?v=checks11">
-<script type="module" src="./app.mjs?v=checks11"></script>
+<link rel="stylesheet" href="court.css?v=checks12">
+<script type="module" src="./app.mjs?v=checks12"></script>
 </head>
 <body>
 <header><a class="brand" href="../">ParlayAPI</a><a href="../postgres-books/">Run the SQL check ↗</a></header>
@@ -45,6 +45,25 @@
     <div><h3>Build your own <span data-league>NBA</span> feed</h3>
     <p>For one league, a moneyline check every minute for six hours a day adds up to 10,800 calls in 30 days. <a id="paired-cost" href="../odds-api-cost/?league=nba">Compare <span data-league>NBA</span> refresh costs ↗</a></p></div>
     <a class="jump" id="paired-signup">Get a free API key ↗</a>
+  </aside>
+</template>
+<template id="schedule">
+  <aside class="handoff schedule">
+    <h3>How often should your app check <span data-league>NBA</span> prices?</h3>
+    <p>One US moneyline request per check, six hours a day for 30 days. Faster checks can return the same prices.</p>
+    <div class="choices">
+      <div>
+        <strong>Every 15 minutes</strong>
+        <p>720 credits · Fits the free plan</p>
+        <a id="paired-signup" class="jump">Set up a free project ↗</a>
+      </div>
+      <div>
+        <strong>Every minute</strong>
+        <p>10,800 credits · Fits Starter</p>
+        <a id="monthly" class="jump">Choose Starter monthly ↗</a>
+      </div>
+    </div>
+    <p>Assumes a full monthly allowance. <a id="paired-cost" href="../odds-api-cost/?league=nba">Adjust the schedule</a> or <a href="https://parlay-api.com/pricing">see current prices</a>.</p>
   </aside>
 </template>
 <div id="games"></div>
