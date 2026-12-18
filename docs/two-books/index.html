@@ -8,8 +8,8 @@
 <meta name="description" content="See what a winning $100 would return for each team at DraftKings versus FanDuel, BetRivers, BetMGM, Caesars or bet365. Check up to five NBA, NFL or NHL games and see when each price was reported.">
 <link rel="canonical" href="https://jacobiusmakes.github.io/parlayapi-collections/two-books/">
 <link rel="stylesheet" href="../console.css">
-<link rel="stylesheet" href="court.css?v=cost10">
-<script type="module" src="./app.mjs?v=cost10"></script>
+<link rel="stylesheet" href="court.css?v=checks11">
+<script type="module" src="./app.mjs?v=checks11"></script>
 </head>
 <body>
 <header><a class="brand" href="../">ParlayAPI</a><a href="../postgres-books/">Run the SQL check ↗</a></header>
@@ -30,7 +30,7 @@
 <label hidden id="rival-label" for="rival">Compare DraftKings with
 <select id="rival"></select></label>
 <button disabled id="check">Check the NBA sample →</button>
-<p>No key or account needed. Each check requests a new sample.</p>
+<p>No account needed. Check again in this tab to see which pregame prices changed. Each click requests one sample.</p>
 <a id="raw" href="https://parlay-api.com/v1/try/basketball_nba/odds">Open the NBA JSON</a>
 </div></div>
 <noscript>The comparison runs in JavaScript. Open the NBA JSON above or read the <a href="https://parlay-api.com/v1/try/americanfootball_nfl/odds">NFL</a> and <a href="https://parlay-api.com/v1/try/icehockey_nhl/odds">NHL</a> responses directly.</noscript>
@@ -38,6 +38,7 @@
 <div class="lines"><span id="mode" class="label"></span><button class="plain" id="reset">Show fictional example</button></div>
 <h2 id="summary" role="status"></h2>
 <p id="receipt"></p>
+<button id="again" type="button" hidden>Check these books again</button>
 <button class="plain" id="save" type="button" hidden>Save this sample as board.json</button>
 <template id="continue">
   <aside class="handoff">
@@ -55,6 +56,12 @@
 <p>Start with <span data-league>NBA</span> moneylines, then match your event and check for the books you need. Check <a href="https://parlay-api.com/pricing">plan limits</a> and <a href="https://parlay-api.com/getting-started">the first request</a> before running a metered call.</p><p>One moneyline request per minute for six hours on 30 game days adds up to 10,800 requests. <a id="budget" href="../odds-api-cost/?league=nba">Price that <span data-league>NBA</span> schedule</a> or see how far a smaller budget goes.</p></div>
 <a id="signup" class="jump" href="https://parlay-api.com/signup?next=%2Fplayground%3Fsport%3Dbasketball_nba%26markets%3Dh2h%23project&amp;utm_source=github&amp;utm_medium=api_client&amp;utm_campaign=two_book_sample&amp;utm_content=collections">Get a free API key ↗</a>
 </section>
+<details class="method">
+<summary>When can I compare two checks?</summary>
+<p>Leave this tab open and check again with the same league and books. We compare only consecutive successful checks. Both need the same game, teams and scheduled start before play, with two moneyline prices from each book. Changing the selection, showing the example, refreshing the page or a failed check starts over.</p>
+<p>At each check, the two market times must be within two minutes of each other, no more than 15 minutes old and no later than your device clock. Times cannot move backward. A price change needs a newer timestamp for that book. These cutoffs belong to this comparison. Two checks cannot establish how often a sportsbook updates.</p>
+<p>Only a matching game can show a change. A missing game may have dropped out of the five-game sample. The page keeps the last check in memory and leaves prices out of the teammate link.</p>
+</details>
 <section id="no-vig" tabindex="-1" aria-labelledby="method-title">
 <p class="label">Worked example &nbsp; / &nbsp; Fictional game</p>
 <h2 id="method-title">Why are the Comets $5 apart?</h2>

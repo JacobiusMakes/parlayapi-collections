@@ -1,0 +1,52 @@
+// A point-in-time comparison only. Store one small projection in this tab.
+import {inspect, payouts} from './check.mjs?v=pair9';
+
+function instant(value) {
+  if (typeof value!=='string') return null;
+  const parts=/^(\d{4}-\d\d-\d\d)T(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|[+-](?:(?:0\d|1[0-3]):[0-5]\d|14:00))$/.exec(value);
+  if (!parts || !Number.isFinite(Date.parse(value)) ||
+      new Date(parts[1]).toISOString().slice(0,10)!==parts[1]) return null;
+  return Date.parse(value);
+}
+
+export function capture(board,sportKey,rival,receivedIso) {
+  const received=instant(receivedIso);
+  if (received===null || board?.demo!==true) return null;
+  const {rows}=inspect(board,sportKey,rival);
+  const games=Object.create(null);
+  rows.forEach((row,i)=>{
+    const event=board.events[i];
+    const start=instant(event.commence_time);
+    if (start===null || start<=received || !payouts(row)) return;
+    if ('commence_time_reported' in event && event.commence_time_reported!==true) return;
+    if (event.in_play || event.is_live || event.live ||
+        ('status' in event && !['open','active','scheduled','upcoming','pregame'].includes(String(event.status).toLowerCase()))) return;
+    if (row.quotes.some(q=>{
+      const age=received-Date.parse(q.updated);
+      return age<0 || age>15*60*1000;
+    })) return;
+    const quotes=Object.freeze(row.quotes.map(q=>Object.freeze({...q})));
+    games[row.id]=Object.freeze({
+      start,canonical:event.canonical_event_id??null,away:row.away,home:row.home,quotes
+    });
+  });
+  return Object.freeze({sportKey,rival,receivedIso,games:Object.freeze(games)});
+}
+
+export function movement(previous,current,eventId) {
+  if (!previous || !current || previous.sportKey!==current.sportKey || previous.rival!==current.rival ||
+      Date.parse(previous.receivedIso)>=Date.parse(current.receivedIso)) return null;
+  const a=previous.games[eventId], b=current.games[eventId];
+  if (!a || !b || a.start!==b.start || a.canonical!==b.canonical || a.away!==b.away || a.home!==b.home) return null;
+  const changes=[];
+  for (const side of ['away','home']) {
+    for (let i=0;i<2;i++) {
+      const first=a.quotes[i], second=b.quotes[i];
+      const from=first[side],to=second[side];
+      const order=Date.parse(second.updated)-Date.parse(first.updated);
+      if (order<0 || (!order && from!==to)) return null;
+      if (from!==to) changes.push({team:a[side],book:i ? current.rival : 'draftkings',from,to});
+    }
+  }
+  return {before:previous.receivedIso,after:current.receivedIso,changes};
+}
