@@ -1,4 +1,5 @@
 import {rivals, initialRival, inspect, linkedGame, example, selection, initialLeague, comparePair, compareClocks, payouts} from './check.mjs?v=pair9';
+import {capture, movement} from './recheck.mjs?v=1';
 
 const el=id=>document.getElementById(id);
 const campaigns=new Map([
@@ -12,6 +13,7 @@ const campaigns=new Map([
   ['sql',['partner','email','two_book_sql','importer']],
   ['node',['partner','email','two_book_node','connector']],
   ['share',['teammate','referral','two_book_share','test_link']],
+  ['directory',['github','directory','two_book_sample','directory']],
   ['postgres',['github','api_client','two_book_sample','postgres']],
 ]);
 const via=new URLSearchParams(location.search).getAll('via');
@@ -66,9 +68,11 @@ function updateLinks() {
 }
 
 let savedSample=null;
+let previous=null;
 function clearSample() {
   savedSample=null;
   el('save').hidden=true;
+  el('again').hidden=true;
   el('games').replaceChildren();
 }
 el('save').onclick=()=>{
@@ -143,8 +147,26 @@ function showTotals(item, sides, row) {
   }
 }
 
+function showMovement(item,compared) {
+  const box=add(item,'div','');
+  box.className='recheck';
+  add(box,'b',compared.changes.length ? 'What changed since your last check' : 'Same four prices at both checks');
+  const description=add(box,'div','');
+  description.className='check-time';
+  description.textContent='Previous check · '+localTime.format(new Date(compared.before));
+  for (const change of compared.changes) {
+    const line=add(box,'div','');
+    line.className='quote-change';
+    const book=change.book==='draftkings' ? 'DraftKings' : rivals[change.book];
+    add(line,'span',change.team+' · '+book);
+    add(line,'strong',price(change.from)+' → '+price(change.to));
+  }
+  add(box,'small','Prices could have moved between checks.');
+}
+
 function render(board, time) {
   const {rows,complete}=inspect(board,time ? current.key : example.sport_key,time ? rival : 'fanduel');
+  const reading=time ? capture(board,current.key,rival,time) : null;
   const list=document.createDocumentFragment();
   // Keep every incomplete game visible. The download preserves response order.
   const totals=new Map(rows.map(row=>[row,payouts(row)]));
@@ -166,6 +188,11 @@ function render(board, time) {
     const pair=comparePair(row);
     const sides=totals.get(row);
     if(time && pair) showTimes(item,row,time);
+    const change=movement(previous,reading,row.id);
+    if(change) showMovement(item,change);
+    else if(previous && time && previous.games[row.id]) {
+      add(item,'small','Cannot compare these checks. Confirm the game, start time, both prices and market timestamps.');
+    }
     if(sides) showTotals(item,sides,row);
     else if(pair) add(item,'p',pair.clockGapMs>120000 ? 'Updates are over two minutes apart. No payout comparison.' : 'A price is outside the range for this $100 example.');
     const info=pair ? add(item,'details','') : item;
@@ -198,7 +225,13 @@ function render(board, time) {
     if(time && row===firstPair) {
       const prompt=el('continue').content.cloneNode(true);
       prompt.querySelectorAll('[data-league]').forEach(n=>n.textContent=current.label);
-      prompt.querySelector('#paired-signup').href=pairedURL.href;
+      if(change && content==='directory') {
+        const project=new URL(pairedURL);
+        project.searchParams.set('utm_content','repeat_directory_'+current.code);
+        prompt.querySelector('#paired-signup').href=project.href;
+      } else {
+        prompt.querySelector('#paired-signup').href=pairedURL.href;
+      }
       const costs=prompt.querySelector('#paired-cost');
       if(costs && el('budget')) costs.href=el('budget').href;
       list.append(prompt);
@@ -219,6 +252,8 @@ function render(board, time) {
   el('reset').hidden=!time;
 
   if(time && rows.length && !count) el('receipt').textContent+=' · Try another league or check your game in the request builder below.';
+  el('again').hidden=!reading || !(target ? reading.games[target] : Object.keys(reading.games).length);
+  previous=reading;
   savedSample=time ? board : null;
   el('save').hidden=!savedSample;
   el('output').hidden=false;
@@ -232,6 +267,7 @@ function render(board, time) {
 
 let active;
 function reset(showExample=false){
+  previous=null;
   active?.abort();
   active=null;
   if(!rival || ((fromGame || rival!=='fanduel') && !showExample)) {
@@ -277,6 +313,7 @@ menu.onchange=()=>{
   updateLinks();
   reset();
 };
+el('again').onclick=()=>el('check').click();
 el('check').onclick=async()=>{
   if(!rival) return;
   const request=new AbortController();
@@ -297,6 +334,7 @@ el('check').onclick=async()=>{
     if(active===request) render(board,new Date().toISOString());
   } catch(err) {
     if(active!==request) return;
+    previous=null;
     const code=/^HTTP \d+$/.test(err.message)?err.message:'Request or data error';
     el('summary').textContent=code+(target ? '. Could not check this game.' : '. Game count unknown.');
     el('receipt').textContent=code==='HTTP 429'?'Rate limited. Wait before trying again.':'Check the raw response. No automatic retry.';

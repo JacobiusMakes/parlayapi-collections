@@ -115,3 +115,13 @@ summary:focus-visible {outline:3px solid #a74417;outline-offset:1px}
 
 .handoff #paired-cost {color:#d1fa7d;text-underline-offset:.18em}
 .handoff #paired-cost:focus-visible {outline:3px solid #fff;outline-offset:2px}
+
+.recheck {padding:.8rem .95rem;margin:.65rem 0 .9rem;background:#f1f8e8;color:#153936;border-radius:9px;border-left:4px solid #77a631}
+.check-time,.recheck small {display:block;font-size:.83rem;color:#445d52}
+.check-time {margin-bottom:.35rem}
+.quote-change {display:flex;justify-content:space-between;flex-wrap:wrap;gap:.1rem .6rem;padding:.28rem 0;font-size:.96rem}
+.quote-change strong {font-variant-numeric:tabular-nums;white-space:nowrap}
+.recheck small {margin-top:.35rem}
+.method {max-width:70ch;margin-top:1.35rem}
+.method summary {color:#075a4a;font-weight:700;cursor:pointer}
+#again {margin:0 .9rem .55rem 0;font-size:.97rem}
