@@ -1,7 +1,8 @@
-import {inspect, linkedGame, example, selection, initialLeague, comparePair, compareClocks, payouts} from './check.mjs?v=match6';
+import {rivals, initialRival, inspect, linkedGame, example, selection, initialLeague, comparePair, compareClocks, payouts} from './check.mjs?v=pair9';
 
 const el=id=>document.getElementById(id);
 const campaigns=new Map([
+  ['reddit',['reddit','organic_social','odds_watch','nba_check']],
   ['instagram',['instagram','organic_social','odds_watch','nba_check']],
   ['threads',['threads','organic_social','odds_watch','nba_check']],
   ['x',['x','organic_social','odds_watch','nba_check']],
@@ -23,6 +24,11 @@ if(via.length===1 && campaigns.has(via[0])) {
 const signupBase=new URL(el('signup').href);
 const content=signupBase.searchParams.get('utm_content');
 let current=initialLeague(location.search);
+let rival=initialRival(location.search);
+const menu=el('rival');
+if(!rival) menu.add(new Option('Choose a book','',true,true));
+for(const [key,label] of Object.entries(rivals)) menu.add(new Option(label,key));
+menu.value=rival ?? '';
 let target=linkedGame(location.search,location.hash);
 const intro=el('intro').textContent;
 let fromGame=location.hash.startsWith('#game=');
@@ -41,15 +47,18 @@ function updateLinks() {
   pairedURL.searchParams.set('utm_content','pair_'+suffix);
   el('raw').href=current.endpoint;
   el('raw').textContent='Open the '+current.label+' JSON';
-  el('intro').textContent=target
-    ? 'See what a winning $100 would return at DraftKings and FanDuel. We’ll look for your game among up to five '+current.label+' matchups. Prices can change.'
-    : intro;
+  el('cli-book').textContent=rival ?? 'fanduel';
+  el('intro').textContent=!rival ? 'Unknown or repeated book in this link. Choose one to compare with DraftKings.' : target
+    ? 'See what a winning $100 would return at DraftKings and '+rivals[rival]+'. We’ll look for your game among up to five '+current.label+' matchups. Prices can change.'
+    : intro.replace('FanDuel',rivals[rival]);
   el('check').textContent=target ? 'Check for this '+current.label+' game →' : 'Check the '+current.label+' sample →';
   document.querySelectorAll('[data-league]').forEach(n=>n.textContent=current.label);
   const share=new URL('./?via=share',location.href);
   if(current.code!=='nba') share.searchParams.set('league',current.code);
+  if(rival && rival!=='fanduel') share.searchParams.set('vs',rival);
   el('share').href=share.href;
-  el('copied').textContent='Only the league and test link are shared. Each reader runs a fresh request.';
+  el('share').hidden=!rival;
+  el('copied').textContent='Only the league and books are shared. Each reader runs a fresh request.';
 }
 
 let savedSample=null;
@@ -103,12 +112,12 @@ function showTimes(item,row,received) {
   if(age>900000) add(times,'b','Earlier prices · At least one was over 15 minutes old when checked.');
   if(stamps.some(t=>t>Date.parse(received))) add(times,'b','A reported time is ahead of your device clock.');
   stamps.forEach((t,i)=>{
-    const line=add(times,'div',i?'FanDuel ':'DraftKings ');
+    const line=add(times,'div',i?rivals[row.rival]+' ':'DraftKings ');
     const stamp=add(line,'time',localTime.format(t));
     stamp.dateTime=t.toISOString();
   });
 }
-function showTotals(item, sides) {
+function showTotals(item, sides, row) {
   const grid=add(item,'div','');
   grid.className='lineup';
   for(const side of sides){
@@ -119,7 +128,7 @@ function showTotals(item, sides) {
     add(header,'span',side.difference ? dollars(side.difference)+' apart' : 'Same total');
     side.cents.forEach((amount,i)=>{
       const line=add(panel,'div','');
-      add(line,'span',i?'FanDuel':'DraftKings');
+      add(line,'span',i?rivals[row.rival]:'DraftKings');
       add(line,'span',price(side.prices[i]));
       add(line,'strong',dollars(amount));
     });
@@ -131,7 +140,7 @@ function showTotals(item, sides) {
 }
 
 function render(board, time) {
-  const {rows,complete}=inspect(board,time ? current.key : example.sport_key);
+  const {rows,complete}=inspect(board,time ? current.key : example.sport_key,time ? rival : 'fanduel');
   const list=document.createDocumentFragment();
   // Keep every incomplete game visible. The download preserves response order.
   const totals=new Map(rows.map(row=>[row,payouts(row)]));
@@ -153,14 +162,14 @@ function render(board, time) {
     const pair=comparePair(row);
     const sides=totals.get(row);
     if(time && pair) showTimes(item,row,time);
-    if(sides) showTotals(item,sides);
+    if(sides) showTotals(item,sides,row);
     else if(pair) add(item,'p',pair.clockGapMs>120000 ? 'Updates are over two minutes apart. No payout comparison.' : 'A price is outside the range for this $100 example.');
     const info=pair ? add(item,'details','') : item;
     if(pair) add(info,'summary','Update times and win estimates');
     const split=add(info,'div','');
     split.className='split';
     row.quotes.forEach((q,i)=>{
-      const box=add(split,'div',i?'FanDuel':'DraftKings');
+      const box=add(split,'div',i?rivals[row.rival]:'DraftKings');
       add(box,'strong',q.state==='Pair'?price(q.away)+' / '+price(q.home):q.state);
       if(q.updated) {
         const stamp=add(box,'small','');
@@ -219,11 +228,11 @@ let active;
 function reset(showExample=false){
   active?.abort();
   active=null;
-  if(fromGame && !showExample) {
+  if(!rival || ((fromGame || rival!=='fanduel') && !showExample)) {
     clearSample();
     el('output').hidden=true;
   } else render(example);
-  el('check').disabled=false;
+  el('check').disabled=!rival;
 }
 el('reset').onclick=()=>reset(true);
 window.addEventListener('hashchange',()=>{
@@ -251,7 +260,19 @@ choices.forEach(input=>{
     history.replaceState(null,'',url);
   };
 });
+menu.onchange=()=>{
+  rival=Object.hasOwn(rivals,menu.value) ? menu.value : null;
+  const url=new URL(location.href);
+  if(rival) {
+    url.searchParams.set('vs',rival);
+    history.replaceState(null,'',url);
+    if(!menu.options[0].value) menu.remove(0);
+  }
+  updateLinks();
+  reset();
+};
 el('check').onclick=async()=>{
+  if(!rival) return;
   const request=new AbortController();
   active=request;
   el('check').disabled=true;
@@ -281,3 +302,4 @@ el('check').onclick=async()=>{
 updateLinks();
 reset();
 el('leagues').hidden=false;
+el('rival-label').hidden=false;

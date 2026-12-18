@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<title>Compare DraftKings and FanDuel moneylines for NBA, NFL and NHL | ParlayAPI</title>
-<meta name="description" content="See what a winning $100 would return for each team at DraftKings and FanDuel. Check up to five NBA, NFL or NHL games and see when each price was reported.">
+<title>Compare DraftKings moneylines with FanDuel, BetRivers and more | ParlayAPI</title>
+<meta name="description" content="See what a winning $100 would return for each team at DraftKings versus FanDuel, BetRivers, BetMGM, Caesars or bet365. Check up to five NBA, NFL or NHL games and see when each price was reported.">
 <link rel="canonical" href="https://jacobiusmakes.github.io/parlayapi-collections/two-books/">
 <link rel="stylesheet" href="../console.css">
-<link rel="stylesheet" href="court.css?v=returns5">
-<script type="module" src="./app.mjs?v=budget8"></script>
+<link rel="stylesheet" href="court.css?v=pair9">
+<script type="module" src="./app.mjs?v=pair9"></script>
 </head>
 <body>
 <header><a class="brand" href="../">ParlayAPI</a><a href="../postgres-books/">Run the SQL check ↗</a></header>
@@ -27,6 +27,8 @@
 <label><input type="radio" name="league" value="nhl"><span>NHL</span></label>
 </div>
 </fieldset>
+<label hidden id="rival-label" for="rival">Compare DraftKings with
+<select id="rival"></select></label>
 <button disabled id="check">Check the NBA sample →</button>
 <p>No key or account needed. Each check requests a new sample.</p>
 <a id="raw" href="https://parlay-api.com/v1/try/basketball_nba/odds">Open the NBA JSON</a>
@@ -68,12 +70,12 @@
 <p>“Check terms” flags a restricted or ambiguous quote. For hockey and football, verify overtime and tie rules at both books. Two team prices alone cannot confirm settlement terms.</p>
 <p>“Book absent” means its key was missing for that game in this response. Unknown or incomplete rows stay in view. One sample cannot establish league coverage, freshness or the availability of a price for betting.</p></details>
 <details><summary>Check the same response in Node.js</summary>
-<p>Download <a href="./check.mjs?v=match6" download>check.mjs</a> into an empty folder and place the downloaded <code>board.json</code> beside it. Run this command from that folder with Node 20 or later. It reads your local file.</p>
+<p>Download <a href="./check.mjs?v=pair9" download>check.mjs</a> into an empty folder and place the downloaded <code>board.json</code> beside it. Run this command from that folder with Node 20 or later. It reads your local file. The last argument selects the second book. Use <code>fanduel</code>, <code>betrivers</code>, <code>betmgm</code>, <code>caesars</code> or <code>bet365</code>.</p>
 <pre><code>node --input-type=module -e '
 import {readFileSync} from "node:fs"
 import {inspect} from "./check.mjs"
 const board = JSON.parse(readFileSync("board.json","utf8"))
-console.log(JSON.stringify(inspect(board,board.sport_key),null,2))
+console.log(JSON.stringify(inspect(board,board.sport_key,"<span id="cli-book">fanduel</span>"),null,2))
 '</code></pre>
 </details>
 <p><a href="./?via=share" id="share">Share this check with a teammate</a> <span id="copied" role="status">Only the test link is shared. Each reader runs a fresh request.</span></p>

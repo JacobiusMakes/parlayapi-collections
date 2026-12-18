@@ -215,3 +215,46 @@ test('an exact linked game needs one supported league and a complete local ID',(
       assert.equal(linkedGame(query,'#game='+id),null);
   }
 });
+
+import {initialRival, rivals} from '../docs/two-books/check.mjs';
+
+test('a shared link selects one supported rival and a separate local game',()=>{
+  const id='a'.repeat(32);
+  assert.equal(initialRival('?via=reddit&league=nhl'),'fanduel');
+  for(const key of Object.keys(rivals)){
+    const q='?via=reddit&league=nhl&vs='+key;
+    assert.equal(initialRival(q),key);
+    assert.equal(linkedGame(q,'#game='+id),id);
+    assert.equal(initialLeague(q).key,'icehockey_nhl');
+    assert.equal(initialRival(q+'&vs='+key),null);
+  }
+  for(const key of ['', 'other','draftkings','toString','__proto__']){
+    assert.equal(initialRival('?vs='+key),null);
+    assert.throws(()=>inspect(example,example.sport_key,key));
+  }
+});
+
+test('selected quotes, payouts and clocks never borrow another book’s prices',()=>{
+  const data=structuredClone(example);
+  const game=data.events[0];
+  const source=structuredClone(game.bookmakers[1]);
+  source.key='betrivers';
+  source.markets[0].outcomes.find(o=>o.name===game.away_team).price=145;
+  game.bookmakers.unshift(source);
+  const pick=()=>inspect(data,data.sport_key,'betrivers').rows[0];
+  assert.equal(payouts(pick())[0].difference,2000);
+  assert.equal(payouts(inspect(data).rows[0])[0].difference,500);
+  assert.match(compareClocks(pick()),/DraftKings.*5 s.*BetRivers/);
+  source.markets[0].last_update='2026-01-10T19:02:05Z';
+  assert.match(compareClocks(pick()),/BetRivers.*6 s.*DraftKings/);
+  source.markets[0].last_update='2026-01-10T19:07:05Z';
+  assert.equal(payouts(pick()),null);
+  source.markets[0].suspended=true;
+  assert.equal(pick().quotes[1].state,'Check terms');
+  game.bookmakers.push(structuredClone(source));
+  assert.equal(pick().quotes[1].state,'Unknown');
+  game.bookmakers.shift();
+  game.bookmakers.pop();
+  assert.equal(pick().quotes[1].state,'Book absent');
+  assert.equal(payouts(pick()),null);
+});

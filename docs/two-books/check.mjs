@@ -29,6 +29,12 @@ export function linkedGame(query, hash) {
 
 export const endpoint=selection('nba').endpoint;
 export const books=['draftkings','fanduel'];
+export const rivals=Object.freeze({fanduel:'FanDuel',betrivers:'BetRivers',betmgm:'BetMGM',caesars:'Caesars',bet365:'bet365'});
+export function initialRival(query) {
+  const values=new URLSearchParams(query).getAll('vs');
+  if(!values.length) return 'fanduel';
+  return values.length===1 && Object.hasOwn(rivals,values[0]) ? values[0] : null;
+}
 const sport='basketball_nba';
 const text=v=>typeof v==='string' && v.trim().length>0;
 const list=a=>Array.isArray(a) && a.every(v=>text(v?.key));
@@ -76,7 +82,8 @@ function quote(event,key) {
 }
 
 // Preserve the original NBA-only default for existing imports.
-export function inspect(board, expected=sport) {
+export function inspect(board, expected=sport, rival='fanduel') {
+  if(typeof rival!=='string' || !Object.hasOwn(rivals,rival)) throw Error('Unsupported comparison book.');
   if (![...leagues.values()].includes(expected)) throw Error('Unsupported league.');
   if (board?.sport_key!==expected || !Array.isArray(board.events) || board.events.length>5 ||
      ('events_returned' in board && board.events_returned!==board.events.length))
@@ -87,8 +94,8 @@ export function inspect(board, expected=sport) {
        !text(e.away_team) || e.home_team.trim().toLowerCase()===e.away_team.trim().toLowerCase())
       throw Error('Ambiguous game.');
     seen.add(e.id.trim());
-    const quotes=books.map(key=>quote(e,key));
-    return {id:e.id,away:e.away_team,home:e.home_team,quotes,complete:quotes.every(q=>q.state==='Pair')};
+    const quotes=['draftkings',rival].map(key=>quote(e,key));
+    return {rival,id:e.id,away:e.away_team,home:e.home_team,quotes,complete:quotes.every(q=>q.state==='Pair')};
   });
   return {rows,complete:rows.filter(r=>r.complete).length};
 }
@@ -131,11 +138,12 @@ export function comparePair(row) {
 // Compare two market timestamps in one response. Never infer a refresh rate.
 export function compareClocks(row) {
   if (!row.complete) return null;
-  const [dk, fd] = row.quotes.map(q => Date.parse(q.updated));
-  if (!Number.isFinite(dk) || !Number.isFinite(fd)) return null;
-  if (dk === fd) return 'Both books report the same market timestamp.';
-  const [first, second] = dk < fd ? ['DraftKings', 'FanDuel'] : ['FanDuel', 'DraftKings'];
-  const ms = Math.abs(dk - fd);
+  const [dk, other] = row.quotes.map(q => Date.parse(q.updated));
+  if (!Number.isFinite(dk) || !Number.isFinite(other)) return null;
+  if (dk === other) return 'Both books report the same market timestamp.';
+  const otherName = rivals[row.rival ?? 'fanduel'];
+  const [first, second] = dk < other ? ['DraftKings', otherName] : [otherName, 'DraftKings'];
+  const ms = Math.abs(dk - other);
   const hours = Math.floor(ms / 3600000);
   const minutes = Math.floor(ms / 60000) % 60;
   const seconds = (ms % 60000) / 1000;
