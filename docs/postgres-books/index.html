@@ -37,6 +37,7 @@
   JSON.stringify(events), ["draftkings", "fanduel"]
 ]);</code></pre>
   <p>For a saved API response, first confirm HTTP 200, the requested sport, an <code>events</code> array and a matching <code>events_returned</code> count. Pass that array to the query. A successful empty board gives zero fixture rows. Inspect unknown and duplicate states before joining results to another table.</p>
+  <p>Same teams twice in a day? <a href="../baseball-doubleheader/">See how an import can drop the second game of a doubleheader</a> before you join the odds.</p>
   <p>A listed bookmaker can still have no priced selection for the market you need. <a href="../fanduel-nba/">Check the two moneyline outcomes separately</a>.</p>
   <h2>What happened in the NBA sample?</h2>
   <p>At 22:12 UTC on December 11, 2026, one NBA preview returned five games. Filtering the expanded bookmaker rows to the two requested keys produced eight rows across four games. The fixture-first query returned all ten checks. DraftKings and FanDuel were both absent from the fifth fixture in that response.</p>
