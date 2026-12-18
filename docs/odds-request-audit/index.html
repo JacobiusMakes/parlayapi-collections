@@ -40,11 +40,31 @@ footer{border-top:1px solid #b8c8bd;padding:19px 0 40px}
 #lines details p{margin:12px 0 0}#lines details[open]{border-color:#377b65;background:#eef9df}
 #lines pre{white-space:pre-wrap;overflow-wrap:anywhere}
 #lines code{hyphens:none}#lines pre span{white-space:nowrap}
+#share-board{scroll-margin-top:16px}
+#share-board .board{align-items:stretch}
+#round-options{display:flex;gap:7px;flex-wrap:wrap}
+#round-options button{font-size:14px;padding:11px 12px}
+#round-options [aria-pressed=true]{background:#bcf67a;color:#103033;border-color:#bcf67a}
+#board-lanes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:18px 0}
+#board-lanes div{display:grid;gap:4px;border:1px solid #64968a;border-top:5px solid #bcf67a;border-radius:8px;padding:14px 8px;color:#ecffe4;text-align:center}
+#board-lanes .later{border-top-color:#ffb27a;color:#ffd6b5}
+#board-lanes b{font-variant-numeric:tabular-nums;font-size:clamp(22px,4vw,40px);line-height:1.25;letter-spacing:-.04em}
+#board-lanes span,#board-lanes small{font-size:14px}
+#board-plan .routes{display:flex;flex-wrap:wrap;gap:8px}
+#board-monthly{background:#bcf67a;border-color:#a7d667}
+#board-plan h3{font-variant-numeric:tabular-nums}
+#board-plan small{line-height:1.45}
+#board-result{min-height:4.5em}
+#share-board pre{white-space:pre-wrap;overflow-wrap:anywhere}
+#share-board details{margin-top:18px}
+#share-board summary{font-weight:700;cursor:pointer}
+#share-board details p{margin:12px 0;max-width:74ch}
+@media(max-width:430px){#board-lanes{gap:5px}#board-lanes div{padding:12px 1px}#board-lanes span,#board-lanes small{font-size:12px}#round-options button{flex:auto}}
 </style></head><body>
 <nav><b>ParlayAPI</b><a href="../odds-api-cost/">Price a schedule ↗</a></nav>
 <main>
 <header><div><span class="tag">Developer tools / Request audit</span><h1>Are you paying for the same odds twice?</h1></div>
-<p>A scoreboard, an alert and a model can all ask for the same price at the same instant. See what changes if they can share one response.</p></header>
+<p>A scoreboard, an alert and a model can all ask for the same price at the same instant. <a href="#share-board">Try sharing one read in JavaScript</a> or compare your monthly totals below.</p></header>
 <div id="fallback"><p>Three identical requests per minute for three NBA markets in one region cost 194,400 credits over 30 twelve-hour days. A single shared request would cost 64,800. The local Python check below works without JavaScript.</p></div>
 <div id="controls" hidden>
 <div class="row"><button type="button" data-example="nba">NBA · 3 readers</button><button type="button" data-example="desk">NBA + NHL</button><button type="button" data-example="tiny">Six sample calls</button><a href="#local" class="button">Check your logs ↓</a><a href="#processes" class="button">Break down by app</a></div>
@@ -62,6 +82,43 @@ footer{border-top:1px solid #b8c8bd;padding:19px 0 40px}
 <small>Based on monthly credit volume alone. <a href="https://parlay-api.com/pricing">Verify current plans</a> and access limits. Customer-facing use and redistribution require separate rights.</small>
 </section></div></div>
 <p class="small">Matches are candidates for review. Two readers may need separate responses even when their calls look identical. Never share across customers or credentials. A plan change depends on the rest of your usage.</p>
+<section id="share-board" class="work" aria-labelledby="share-title">
+<span class="tag">JavaScript / Fictional NBA prices</span>
+<h2 id="share-title">Three views ask for odds. How many calls go out?</h2>
+<p>Try three scenarios inside one private app. This replay runs the downloadable JavaScript helper against a simulated response. It makes no odds requests.</p>
+<p id="board-fallback">Three views can share one unfinished request. A view that starts after it finishes makes a fresh request. Use a browser with JavaScript and structuredClone for the replay.</p>
+<div class="board" id="board-lab" hidden>
+<div class="panel reading">
+<span class="tag">Home team to win · American odds</span>
+<div id="round-options" role="group" aria-label="Choose a replay">
+<button type="button" data-mode="together">All at once</button>
+<button type="button" data-mode="late">Model arrives late</button>
+<button type="button" data-mode="limited">Rate limited</button>
+</div>
+<div id="board-lanes"></div>
+<p id="board-result" role="status"></p>
+</div>
+<div class="panel choice" id="board-plan" hidden>
+<span class="tag">Separate calls → shared reads</span>
+<h3 id="board-volume"></h3>
+<p>One NBA moneyline market in one US region, every minute for six hours on 30 nights. Assume one credit per successful call, identical timing each round and no other usage.</p>
+<p id="board-why"></p>
+<div class="routes"><a class="button" id="board-monthly"></a> <a id="board-test" class="button">Test for free</a></div>
+<small><a href="https://parlay-api.com/pricing">Check current terms and access</a>. This schedule is independent of the file audit.</small>
+</div>
+</div>
+<p><a href="share-board.mjs" download>Download share-board.mjs</a> · <a href="share-board-license.txt">MIT license</a></p>
+<details><summary>Use this with a fixed request in Node.js 18+</summary>
+<p>Have <code>readOneBoard</code> return parsed JSON. Check HTTP status and give the underlying request a timeout. Keep keys on your server. Create the wrapper once for a single request, user and permission set.</p>
+<pre><code>import {shareInFlight} from './share-board.mjs';
+
+export function buildViews(readOneBoard) {
+  const read = shareInFlight(readOneBoard);
+  return () =&gt; Promise.all([read(), read(), read()]);
+}</code></pre>
+<p>Each call to <code>buildViews</code> creates a separate wrapper. Only use it when all readers can accept the same snapshot. The helper keeps nothing after completion and never retries. It only works within one process or browser tab. It cannot check credentials or permissions for you. Use a separate wrapper for each user, request and access level.</p>
+</details>
+</section>
 <section id="local" class="work"><span class="tag">No account or key needed</span><h2>Run a private check with Python</h2>
 <p>Prepare a redacted CSV on your computer. Give the script only successful, billed game odds calls from a single provider. Use the credits already charged for each call. For a ParlayAPI plan estimate, use ParlayAPI credits.</p>
 <div class="columns">
@@ -127,4 +184,5 @@ Line 4 matches line 3 | same process</code></pre>
 </section>
 </main><footer><a href="../">API examples</a><a href="../odds-stream-timing/#polling">Check polling intervals</a><a href="https://parlay-api.com/support">Talk to support</a></footer>
 <script src="audit.js"></script>
+<script type="module" src="board-lab.mjs"></script>
 </body></html>
