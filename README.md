@@ -16,6 +16,8 @@ Explore sports odds, inspect a player prop or rehearse a request against fiction
 
 [Did NBA odds move, or did the clock?](https://jacobiusmakes.github.io/parlayapi-collections/nba-odds-api/price-changes/) See how two pregame snapshots compared across 80 markets and test your own pair of public previews. No API key or installation needed.
 
+[How far apart are the books?](https://jacobiusmakes.github.io/parlayapi-collections/consensus-odds/) Remove the margin from each pair of NBA prices and compare each book with the median of the others. Run the [JavaScript calculation](docs/consensus-odds/compare.js) offline or check the public preview in your browser.
+
 [Which NBA games split the sportsbooks?](https://jacobiusmakes.github.io/parlayapi-collections/nba-splits/) Check a public sample in the browser or use the [xbar and SwiftBar plugin](docs/nba-splits/nba-splits.10m.js) on your Mac. The same file compares two-sided prices and market updates in both places. No key required.
 
 **Em português** · [Compare as datas do arquivo do Brasileirão](https://jacobiusmakes.github.io/parlayapi-collections/brasileirao/) antes de escolher um período para estudar. A consulta de cobertura dispensa chave.
