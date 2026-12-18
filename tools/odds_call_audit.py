@@ -55,7 +55,7 @@ def audit(stream):
     return summarize(stream, by_process=False)[0]
 
 
-def summarize(stream, by_process):
+def summarize(stream, by_process, matches=None):
     """Count billed work by reader without changing which calls can match."""
     header = HEADER + (",process" if by_process else "")
     if stream.readline(256).rstrip("\r\n") != header:
@@ -64,7 +64,7 @@ def summarize(stream, by_process):
     # The same call can appear twice within one reader and across readers.
     # Count internal repeats first so no excess charge is counted twice.
     readers = {}
-    observed = set()
+    observed = {}
     calls = credits = shared_credits = 0
     while True:
         line = stream.readline(256)
@@ -82,11 +82,21 @@ def summarize(stream, by_process):
             raise ValueError
         key = (instant(timestamp), scope, request)
         cost = int(amount)
+        # The header is line 1. Matching lines refer to this export, in file order.
+        number = calls + 2
         if key not in seen:
-            seen[key] = cost
+            seen[key] = cost, number
             shared_credits += cost
-        elif cost != seen[key]:
+        elif cost != seen[key][0]:
             raise ValueError
+        elif matches is not None and len(matches) < 20:
+            first = seen[key][1]
+            kind = ""
+            if by_process:
+                internal = observed.get((slot, key))
+                kind = " | same process" if internal else " | across processes"
+                first = internal or first
+            matches.append(f"Line {number} matches line {first}{kind}")
         if by_process:
             reader = readers.setdefault(slot, dict(calls=0, credits=0, repeats=0, repeated=0))
             reader["calls"] += 1
@@ -95,7 +105,7 @@ def summarize(stream, by_process):
                 reader["repeats"] += 1
                 reader["repeated"] += cost
             else:
-                observed.add((slot, key))
+                observed[slot, key] = number
         calls += 1
         credits += cost
     if not calls:
@@ -132,7 +142,7 @@ def print_readers(totals, readers):
 class Parser(argparse.ArgumentParser):
     def error(self, message):
         # Do not repeat unexpected arguments, which may contain private data.
-        self.exit(2, "Use --demo or one local CSV path, optionally with --by-process or --json.\n")
+        self.exit(2, "Use --demo or one local CSV path, optionally with --by-process, --show-lines or --json.\n")
 
 
 def main(argv=None):
@@ -143,12 +153,15 @@ def main(argv=None):
     parser.add_argument("--json", action="store_true", help="Print only the six totals")
     parser.add_argument("--by-process", action="store_true",
                         help="Read a fifth process column. Show the split only in plain text.")
+    parser.add_argument("--show-lines", action="store_true",
+                        help="Print the first 20 matching CSV line pairs in plain text only.")
     args = parser.parse_args(argv)
+    matches = [] if args.show_lines and not args.json else None
     try:
         if not args.demo and ("://" in args.path or args.path.startswith(("//", "\\\\"))):
             raise ValueError
         with (io.StringIO(demo_csv(args.by_process)) if args.demo else open(args.path, encoding="utf-8", newline="")) as stream:
-            totals, readers = summarize(stream, args.by_process)
+            totals, readers = summarize(stream, args.by_process, matches)
     except (OSError, ValueError, csv.Error):
         header = HEADER + (",process" if args.by_process else "")
         print(f"Could not audit file. Check the exact header {header} "
@@ -164,6 +177,11 @@ def main(argv=None):
         print("If all matches can share: {shared_calls:,} calls, {shared_credits:,} credits".format(**totals))
         if args.by_process:
             print_readers(totals, readers)
+        if matches is not None:
+            print(f"Showing {len(matches)} of {totals['duplicate_calls']} repeats in file order. "
+                  "CSV header is line 1.")
+            for pair in matches:
+                print(pair)
         print("Check permission boundaries and timestamp precision before sharing any result.")
     return 0
 

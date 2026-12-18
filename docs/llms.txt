@@ -23,7 +23,7 @@ The rate-limited previews show at most five events per request. Missing games an
 
 - [Sports Odds Lab](https://jacobiusmakes.github.io/parlayapi-collections/odds-lab/) uses fictional basketball data. Try [polling intervals](https://jacobiusmakes.github.io/parlayapi-collections/odds-lab/sampling/), [price versus point spread changes](https://jacobiusmakes.github.io/parlayapi-collections/odds-lab/point-spreads/), [Brier scores at two times](https://jacobiusmakes.github.io/parlayapi-collections/odds-lab/forecast-scoring/) and [two equal records with different odds](https://jacobiusmakes.github.io/parlayapi-collections/odds-lab/team-records/). No key is required for these four exercises.
 
-- [Find repeated sports odds API calls](https://jacobiusmakes.github.io/parlayapi-collections/odds-request-audit/) in a locally redacted CSV. Compare six anonymous totals against monthly credit limits without uploading request logs.
+- [Find repeated sports odds API calls](https://jacobiusmakes.github.io/parlayapi-collections/odds-request-audit/) in a locally redacted CSV. The optional --show-lines flag pairs up to 20 repeats with matching CSV lines for local review. Compare six anonymous totals against monthly credit limits without uploading request logs.
 
 - [Check two-sided sportsbook prices with Codex or Claude Code](https://github.com/JacobiusMakes/parlayapi-agent-tools/tree/main/plugins/odds-check). This provider-maintained plugin can also use a saved file.
 

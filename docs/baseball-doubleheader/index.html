@@ -121,6 +121,7 @@ DH-102 Owls 1 Foxes 4</pre>
 </div>
 <p>Check <a href="https://parlay-api.com/pricing">current allowances and terms</a>. Estimates cover game odds only. The builder does not schedule requests. More checks can return the same price, and a response may contain neither game.</p>
 </section>
+<p>Once both game IDs survive the import, <a href="../postgres-books/">check which books appear for each game in PostgreSQL</a>. The query keeps a row for every required book, even when that book is missing.</p>
 <footer><a href="../">More developer tools</a><a href="../same-line/">Compare identical lines across books</a></footer>
 </main>
 <script>

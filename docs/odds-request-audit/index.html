@@ -32,6 +32,14 @@ footer{border-top:1px solid #b8c8bd;padding:19px 0 40px}
 #processes td:last-child{font-weight:700;color:#075a51}
 #processes .hint{background:#e5f2d8;padding:13px 16px;border-left:4px solid #2e704a}
 @media(max-width:500px){#processes th,#processes td{padding:9px 6px;font-size:14px}#processes table{line-height:1.3}}
+#lines{scroll-margin-top:1rem}
+#lines .trace{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px}
+#lines details{background:#fff;border:1px solid #c6d7cc;border-radius:12px;padding:16px;align-self:start}
+#lines summary{cursor:pointer;font-weight:700}
+#lines summary:focus-visible{outline:3px solid #d35f14;outline-offset:5px}
+#lines details p{margin:12px 0 0}#lines details[open]{border-color:#377b65;background:#eef9df}
+#lines pre{white-space:pre-wrap;overflow-wrap:anywhere}
+#lines code{hyphens:none}#lines pre span{white-space:nowrap}
 </style></head><body>
 <nav><b>ParlayAPI</b><a href="../odds-api-cost/">Price a schedule ↗</a></nav>
 <main>
@@ -68,9 +76,10 @@ footer{border-top:1px solid #b8c8bd;padding:19px 0 40px}
 <div><h3>2. Generate six totals locally</h3>
 <p>Save <a href="https://raw.githubusercontent.com/JacobiusMakes/parlayapi-collections/main/tools/odds_call_audit.py">odds_call_audit.py</a> next to <code>calls.csv</code>. Use Python 3.9 or later. No dependencies are needed.</p>
 <pre tabindex="0"><code>python3 odds_call_audit.py --demo
+python3 odds_call_audit.py calls.csv --show-lines
 python3 odds_call_audit.py calls.csv --json &gt; totals.json</code></pre>
 <h3>3. Open totals.json</h3>
-<p>Review matches in your local CSV before modeling shared calls. Six totals cannot identify the rows for you. The browser reads only the small summary you choose. Leave your CSV on your computer. The page sends no file data or usage figures to ParlayAPI. A signup click includes the plan and fixed campaign labels.</p>
+<p>Use <a href="#lines">the line numbers in your terminal</a> to review matching calls. The JSON file contains only six totals. The browser reads only the small summary you choose. Leave your CSV on your computer. The page sends no file data or usage figures to ParlayAPI. A signup click includes the plan and fixed campaign labels.</p>
 <label for="file" class="tag">Local summary · JSON only</label>
 <input type="file" id="file" accept="application/json,.json" disabled>
 <p class="small">Loading a summary moves the focus to the results above.</p></div>
@@ -99,6 +108,23 @@ python3 odds_call_audit.py calls.csv --json &gt; totals.json</code></pre>
 python3 odds_call_audit.py readers.csv --by-process --json &gt; totals.json</code></pre>
 <p>The first command ranks readers by credits. The second saves just the same six overall totals for the <a href="#file">monthly plan check</a>. Enable JavaScript for that step. Use a complete billing month to choose a plan. This example covers a fraction of a second.</p>
 </div></div></section>
+<section id="lines" class="work" aria-labelledby="trace-heading">
+<span class="tag">Debug a duplicate request</span>
+<h2 id="trace-heading">Why did the bot pay twice?</h2>
+<p>In the <a href="readers.csv">six-call CSV</a>, the scoreboard pulls the NBA board on line 2. The bot asks for the same board on lines 3 and 4. Open each line to see which requests you could investigate before changing the refresh rate.</p>
+<div class="trace">
+<details><summary>Line 3 · Bot and scoreboard</summary><p>Line 3 matches line 2. The two apps asked at the same instant, in the same scope. Check whether both could read from one authorized response.</p></details>
+<details><summary>Line 4 · Bot repeats its call</summary><p>Line 4 matches line 3. The bot made both requests. Check for a second scheduled job or a retry. Count these three credits once, even though line 4 also matches the scoreboard.</p></details>
+<details><summary>Line 5 · Model</summary><p>No match. The model asked one millisecond later. It may have seen a different price. Line 6 also stays separate because the permission scope changed.</p></details>
+</div>
+<p>Save the <a href="#local">Python checker</a> and the example CSV in the same folder. Run this to find both pairs on your computer.</p>
+<pre tabindex="0"><code>python3 odds_call_audit.py readers.csv <span>--by-process</span> <span>--show-lines</span></code></pre>
+<p>Output includes these two matches.</p>
+<pre tabindex="0" id="pairs"><code>Line 3 matches line 2 | across processes
+Line 4 matches line 3 | same process</code></pre>
+<p>The header counts as line 1. The checker lists the first 20 repeats in file order. It pairs each repeat with the first match in that process when available, otherwise with the first match in the file. For a four-column log, omit <code>--by-process</code>. Line numbers stay out of <code>--json</code>.</p>
+<p><a href="#local">Load your monthly totals</a> after reviewing which calls can share. If each request needs its own snapshot, <a href="../odds-api-cost/">price your actual schedule</a>.</p>
+</section>
 </main><footer><a href="../">API examples</a><a href="../odds-stream-timing/#polling">Check polling intervals</a><a href="https://parlay-api.com/support">Talk to support</a></footer>
 <script src="audit.js"></script>
 </body></html>
