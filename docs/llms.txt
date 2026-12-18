@@ -4,6 +4,8 @@
 
 ## Practice with fictional data
 
+- [NFL receiving yards projection calculator](https://jacobiusmakes.github.io/parlayapi-collections/nfl-forecast-replay/) runs in the browser. Grade saved forecasts, with optional game totals for a second comparison.
+
 - [Baseball doubleheader CSV import](https://jacobiusmakes.github.io/parlayapi-collections/baseball-doubleheader/) with a Python script, spreadsheet checks and an MLB request budget.
 
 ## No-key requests
