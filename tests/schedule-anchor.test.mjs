@@ -35,7 +35,7 @@ function jump(hash, options = {}) {
 
 test('all section links remain native anchors and preserve an active schedule on ordinary or keyboard clicks',()=>{
   const anchors = Array.from(page.matchAll(/<a [^>]*href="(#[^"]+)"/g), m=>m[1]);
-  assert.deepEqual(anchors,['#nfl-board','#switch-cost','#prices','#prices','#decision']);
+  assert.deepEqual(anchors,['#nfl-board','#switch-cost','#prices','#prices','#prices','#decision']);
   for(const anchor of anchors) {
     assert.ok(page.includes('id="'+anchor.slice(1)+'"'));
     for(const detail of [0,1]) assert.deepEqual(jump(schedule,{anchor,detail}),['prevent',[{keep:true},''],'focus','scroll']);

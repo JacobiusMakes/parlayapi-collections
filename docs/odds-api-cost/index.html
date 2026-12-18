@@ -80,6 +80,18 @@ aside{margin:12px 0 22px}aside p,details p{margin:12px 0}details{border-top:1px 
 .track span{display:block;height:14px;background:#ffbb91}
 #nfl-shared{background:#bcf67a;width:8.33333%}
 @media(max-width:480px){#nfl-board .duo{grid-template-columns:1fr;gap:0}}
+#replay{background:#fff;border:1px solid #bdd1cb;border-radius:14px;margin:0 0 18px;padding:14px 18px}
+#replay[hidden]{display:none}
+#replay summary{color:#125548;line-height:1.35}
+#replay-grid{display:grid;grid-template-columns:repeat(15,minmax(0,1fr));column-gap:3px;max-width:680px;background:#142c32;color:white;border-radius:10px;padding:10px 6px 8px;margin:12px 0 8px}
+#replay-grid span{text-align:center;align-self:end;font:600 clamp(10px,2.8vw,14px)/1.1 ui-monospace,monospace}
+#replay-grid span:before{display:block;background:#47656b;margin-bottom:7px;border-radius:3px;height:24px;content:"";line-height:24px;color:white;font-size:16px}
+#replay-grid .peak:before{height:42px;line-height:42px;background:#bcf67a;color:#142c32}
+#replay-grid .tick:before{content:"●"}
+#replay-start{display:inline-block;width:auto;margin:0 8px}
+#replay-answer{font-weight:650;color:#0c5341}
+#replay p{max-width:74ch;margin:9px 0}
+@media(max-width:390px){#replay{padding:12px}#replay-grid{column-gap:1px}}
 </style>
 </head>
 <body>
@@ -89,6 +101,17 @@ aside{margin:12px 0 22px}aside p,details p{margin:12px 0}details{border-top:1px 
 <h1>What would your odds feed cost?</h1>
 <p>Compare The Odds API and ParlayAPI for the same schedule. Pick a league, set a monthly budget and see how often you can check prices. <a href="#nfl-board">Check an NFL dashboard for duplicate calls</a>. Already have a quote? <a href="#switch-cost">Calculate your break-even month</a>.</p><a id="mobile" href="#prices">ParlayAPI $5 · The Odds API $30 ↓</a></header>
 <p id="restored" role="status" hidden></p>
+<details id="replay" hidden>
+<summary>Would your checks catch a two-minute price move?</summary>
+<p>In this fictional NBA game, the home team’s decimal odds jump from 1.90 to 2.10 at 6:07 p.m. and return to 1.90 at 6:09. Each dot is one check.</p>
+<div id="replay-grid" aria-hidden="true"></div>
+<label>First check<select id="replay-start"></select></label>
+<span id="replay-rate" class="small"></span>
+<p id="replay-answer" role="status"></p>
+<p class="small" id="replay-cost"></p>
+<p class="small">Choose a five-minute interval below, then switch the first check between 6:00 and 6:03. This example assumes instant responses. Shifting the first check only changes this replay.</p>
+<a href="#prices">See the monthly comparison ↓</a>
+</details>
 <div class="board">
 <section class="panel">
 <h2>Build your scoreboard</h2>
@@ -124,7 +147,7 @@ aside{margin:12px 0 22px}aside p,details p{margin:12px 0}details{border-top:1px 
 <div class="buttons"><a id="paid" class="cta" href="https://parlay-api.com/signup?tier=starter&amp;billing_interval=month&amp;utm_source=github_pages&amp;utm_medium=migration_lab&amp;utm_campaign=odds_cost_compare&amp;utm_content=monthly_starter">Choose Starter monthly ↗</a><a id="signup" class="cta test" href="https://parlay-api.com/signup?next=%2Fplayground%3Fsport%3Dbasketball_nba%26markets%3Dh2h%26interval%3D1%26hours%3D6%26days%3D30%26live%3D0%23project&amp;utm_source=github_pages&amp;utm_medium=migration_lab&amp;utm_campaign=odds_cost_compare&amp;utm_content=signup">Test for free ↗</a></div>
 <div id="routes"><a href="https://parlay-api.com/pricing">Check current plans</a><a id="project" href="https://parlay-api.com/playground?sport=basketball_nba&amp;markets=h2h&amp;interval=1&amp;hours=6&amp;days=30&amp;live=0#project">Open this setup</a></div>
 <p id="worked" hidden><span>Try a fictional basketball example</span><a id="exercise" target="_blank" rel="noopener noreferrer"></a></p>
-<small id="plan-source-note">Signup links can indicate a reopened schedule, the NFL example, the consensus tool or a social link to the two-book comparison. Monthly links can also indicate a visit from Google or the feed comparison. The label includes no search text or calculator inputs.</small>
+<small id="plan-source-note">Signup links can indicate a reopened schedule, the NFL example, the R or Python example, the consensus tool or a social link to the two-book comparison. Monthly links can also indicate a visit from Google or the feed comparison. The label includes no search text or calculator inputs.</small>
 <small id="fit">A free key gives you 1,000 credits to test. The full schedule here needs a paid plan.</small>
 <div id="share-workload" hidden>
 <button id="share-plan" type="button" aria-describedby="share-info">Copy schedule link</button>
@@ -308,7 +331,16 @@ aside{margin:12px 0 22px}aside p,details p{margin:12px 0}details{border-top:1px 
         return null;
     }
   }
-  return {exercise,estimate,withinBudget,parlay,odds,compareQuote,nflBoard,scheduleHash,readSchedule};
+  // Match the base R exercise. The move occupies [6:07, 6:09).
+  function windowChecks(interval,offset){
+    if(![1,5,15].includes(interval) || !Number.isInteger(offset) || offset<0 || offset>=interval)
+      throw new Error('Choose a first observation within the polling interval.');
+    return Array.from({length:15},(_,minute)=>({
+      price:minute>=7 && minute<9 ? 2.10 : 1.90,
+      checked:minute%interval===offset
+    }));
+  }
+  return {windowChecks,exercise,estimate,withinBudget,parlay,odds,compareQuote,nflBoard,scheduleHash,readSchedule};
 })();
 </script>
 <script>(() => {
@@ -413,16 +445,34 @@ aside{margin:12px 0 22px}aside p,details p{margin:12px 0}details{border-top:1px 
   }
   // Both preview pages suppress referrers. A supplied referrer takes priority.
   const comparison=document.referrer ? null : comparisonEntry(location.search);
+  // A lesson is a specific entry link, never arbitrary query or referrer text.
+  function readerEntry(search,hash,referrer) {
+    if(!/^#schedule-v1\/nba\/(1|5|15)\/6\/30\/1\/h2h$/.test(hash)) return null;
+    if(referrer){
+      try {
+        const u=new URL(referrer);
+        if(u.origin!=='https://github.com'||u.username||u.password)return null;
+      } catch { return null; }
+    }
+    if(search==='?via=r_sampling' || (search==='?via=r_shift' && hash.includes('/nba/5/')))
+      return ['github','r_tutorial','point_in_time_replay'];
+    if(search==='?via=python_scoreboard' && hash.includes('/nba/1/'))
+      return ['python_sdk','readme','python_no_key'];
+    return null;
+  }
+  const entryHash=location.hash;
+  const reader=readerEntry(location.search,entryHash,document.referrer);
   // Tag an unchanged imported schedule or a deliberate selection from the NFL example.
   // Keep the referral label and never copy arbitrary URL parameters.
   let boardChoice=null;
   function planLink(href,c){
     const key=JSON.stringify(c);
     const link=new URL(href);
-    if(key===boardChoice || key===sharedChoice){
+    const lesson=key===sharedChoice && key!==boardChoice && priceModel.scheduleHash(c)===entryHash && reader;
+    if(!lesson && (key===boardChoice || key===sharedChoice)){
       link.searchParams.set('utm_campaign',key===boardChoice?'nfl_board_check':'schedule_reopen');
-    } else if(comparison) {
-      const [source,medium,campaign]=comparison;
+    } else if(lesson || comparison) {
+      const [source,medium,campaign]=lesson || comparison;
       link.searchParams.set('utm_source',source);
       link.searchParams.set('utm_medium',medium);
       link.searchParams.set('utm_campaign',campaign);
@@ -430,7 +480,9 @@ aside{margin:12px 0 22px}aside p,details p{margin:12px 0}details{border-top:1px 
     }
     return link.href;
   }
+  const text = (id,v)=>el(id).textContent=v;
   function paint(){
+    el('replay').hidden=true;
     ++generation;
     const paid=el('paid');
     paid.hidden=true;
@@ -472,11 +524,11 @@ aside{margin:12px 0 22px}aside p,details p{margin:12px 0}details{border-top:1px 
       return;
     }
     activePlan = r.a;
+    drawWindow(c,r);
     showQuote();
     el('result').hidden=false;
     el('copy').disabled=false;
     el('error').textContent='';
-    const text = (id,v)=>el(id).textContent=v;
     const offer=priceModel.withinBudget(c,Number(ceiling.value));
     if (!offer) {
       text('limitText','Even hourly checks exceed that budget. Try fewer hours, days, markets or leagues.');
@@ -530,6 +582,40 @@ aside{margin:12px 0 22px}aside p,details p{margin:12px 0}details{border-top:1px 
       'https://parlay-api.com/pricing','https://the-odds-api.com/',
       shareLink].join('\n');
   }
+  function drawWindow(c,r){
+    const box=el('replay'), start=el('replay-start'), grid=el('replay-grid');
+    if(c.league!=='nba'||c.sports!==1||c.hours!==6||c.days!==30||
+       c.markets.length!==1||c.markets[0]!=='h2h'||c.interval===60)return;
+    const clock=i=>'6:'+String(i).padStart(2,'0');
+    const period=c.interval;
+    if(start.options.length!==period){
+      start.replaceChildren();
+      for(let i=0;i<period;++i) start.add(new Option(clock(i),String(i)));
+    }
+    start.disabled=period===1;
+    const ticks=priceModel.windowChecks(period,Number(start.value));
+    const hits=[];
+    grid.replaceChildren();
+    ticks.forEach(({price,checked},i)=>{
+      const bar=document.createElement('span');
+      bar.textContent=clock(i).slice(-2);
+      if(price===2.10)bar.classList.add('peak');
+      if(checked)bar.classList.add('tick');
+      if(checked && price===2.10)hits.push(clock(i));
+      grid.append(bar);
+    });
+    text('replay-rate',period===1?'Every minute':'Every '+period+' minutes');
+    text('replay-answer',hits.length?'Caught 2.10 at '+hits.join(' and ')+'.':'Missed it. Every check saw 1.90.');
+    const perNight=r.usage/c.days;
+    const nights=Math.min(c.days,Math.floor(priceModel.parlay[0][0]/perNight));
+    text('replay-cost',fmt(perNight)+' credits per six-hour night. The free ParlayAPI allowance covers '+
+      (nights===c.days?'all ':'')+nights+' of these 30 nights with no other usage. Starting later costs the same.');
+    box.hidden=false;
+  }
+  el('replay-start').addEventListener('change',()=>{
+    const c=choice();
+    if(!el('replay').hidden)drawWindow(c,priceModel.estimate(c));
+  });
   // Only update an existing, valid shared schedule after a reader edits it.
   // Reuse the public fragment from paint(), without adding a browser history step.
   function paintEdit(event) {
@@ -538,7 +624,10 @@ aside{margin:12px 0 22px}aside p,details p{margin:12px 0}details{border-top:1px 
     const hash = new URL(shareLink).hash;
     if (hash === location.hash) return;
     try {
-      history.replaceState(history.state, '', hash);
+      // A changed schedule is no longer the tutorial starting point.
+      const target=location.search && /^\?via=(r_sampling|r_shift|python_scoreboard)$/.test(location.search)
+        ? location.pathname+hash : hash;
+      history.replaceState(history.state, '', target);
     } catch {
       // Restricted browsers can still use the explicit Copy schedule link.
     }
@@ -643,6 +732,14 @@ aside{margin:12px 0 22px}aside p,details p{margin:12px 0}details{border-top:1px 
   window.addEventListener('hashchange',restore);
   restore();
   paint();
+  if(reader && sharedChoice){
+    el('replay').open=true;
+    el('replay').scrollIntoView({block:'start'});
+    if(location.search==='?via=r_shift'){
+      el('replay-start').value='3';
+      paint();
+    }
+  }
   el('controls').disabled=false;
   el('limitBox').hidden=false;
   el('three').hidden=false;
