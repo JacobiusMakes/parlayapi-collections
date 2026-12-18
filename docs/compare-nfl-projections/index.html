@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>Compare NFL receiving yard projections on the same games | ParlayAPI</title>
+<meta name="description" content="Did your NFL projections improve, or did the harder games drop out? Compare two sets of receiving yard forecasts in your browser or download the Python script.">
+<link rel="canonical" href="https://jacobiusmakes.github.io/parlayapi-collections/compare-nfl-projections/">
+<style>
+:root{--ink:#102e35;--paper:#f5f6ef;--dark:#062e35;--green:#c6ff72;--mint:#67dbc5;--amber:#ffcd76;--faint:#c9dcd9;--small:#435d60}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+main{max-width:1140px;margin:auto;padding:0 clamp(14px,4vw,42px) 50px}
+header,.row,.controls{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+header{padding:20px 0;border-bottom:1px solid #b9c9c5;justify-content:space-between}
+header b{font-size:1.35rem;letter-spacing:-1px}
+a{color:#07594e;text-underline-offset:4px;overflow-wrap:anywhere}
+.label{font:700 .81rem/1.4 ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;margin:0}
+h1,h2,p{margin:0}
+h1{font-size:clamp(2.15rem,5vw,4.55rem);line-height:1;letter-spacing:-.048em;max-width:970px;margin:12px 0 16px;text-wrap:balance}
+h2{line-height:1.12;letter-spacing:-.03em;font-size:1.56rem;margin-bottom:12px}
+.lead{max-width:790px;font-size:1.14rem;line-height:1.45}
+.intro{margin:30px 0 24px}
+.desk,.next{display:grid;gap:18px;grid-template-columns:minmax(0,1fr) minmax(0,1.18fr)}
+section,.card{min-width:0;border:1px solid #cbd6ce;background:white;border-radius:20px;padding:clamp(16px,2.5vw,28px)}
+section p+p,.card p+p{margin-top:12px}
+.tag{font-size:.84rem;font-weight:700;padding:5px 10px;border-radius:30px;background:#e1f4d5;color:#194231}
+.row{justify-content:space-between;margin-bottom:12px}
+label{display:block;font-weight:650}
+textarea{display:block;width:100%;resize:vertical;min-height:159px;margin:8px 0 12px;background:#f5f8f6;border:1px solid #7b9d92;border-radius:8px;padding:12px;font:16px/1.55 ui-monospace,monospace;color:var(--ink);tab-size:4}
+button,.primary{line-height:1.4;font-family:inherit;font-weight:700;font-size:.98rem;cursor:pointer;border:1px solid #788b86;border-radius:8px;padding:10px 14px;min-height:44px;background:#fff;color:var(--ink)}
+.primary{background:#0c584b;color:white;border-color:#0c584b;text-decoration:none;display:inline-block}
+button:hover,.primary:hover{box-shadow:0 0 0 2px #54978d}
+button:disabled{cursor:default;opacity:.6}
+:focus-visible{outline:3px solid #d88815;outline-offset:3px}
+.note,details{color:var(--small);font-size:.93rem}
+details{margin:12px 0}
+summary{font-weight:700;cursor:pointer}
+details p{margin-top:9px}
+#issue{color:#912300;font-weight:700}
+#issue:empty{display:none}
+#issue:not(:empty){margin-top:12px}
+.result{background:var(--dark);border-color:var(--dark);color:white;font-variant-numeric:tabular-nums}
+.result .label{color:var(--green)}
+#verdict{font-size:clamp(1.55rem,3vw,2.12rem);margin-top:14px;text-wrap:balance}
+.reading{display:flex;gap:10px;align-items:baseline;justify-content:space-between;margin:12px 0 4px}
+.reading b{white-space:nowrap;font-size:1.28rem}
+.track{height:12px;border-radius:3px;background:#294950}
+.track i{height:100%;display:block;background:var(--mint);border-radius:3px}
+#barB{background:var(--amber)}
+.result p{font-size:1rem;color:var(--faint)}
+#sample{color:white;margin-top:12px}
+#naive{border-top:1px solid #507477;padding-top:14px;margin-top:18px}
+#fallback{color:white}
+.next{margin-top:18px;grid-template-columns:1fr 1fr}
+.card{border-radius:12px}
+.actions{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-top:17px}
+code{font-size:.88rem;overflow-wrap:anywhere}
+@media(max-width:770px){.desk,.next{grid-template-columns:1fr}.intro{margin:22px 0 18px}body{font-size:16px}.lead{font-size:1rem}.desk{gap:12px}.controls{gap:8px}button{padding:9px 11px}textarea{font-size:16px;line-height:1.35;min-height:135px}.result{scroll-margin-top:12px}}
+</style>
+</head>
+<body>
+<main>
+<header><b>ParlayAPI</b><a href="https://jacobiusmakes.github.io/parlayapi-collections/nfl-forecast-replay/">Grade a single forecast</a></header>
+<div class="intro">
+<p class="label">NFL receiving yards / Model comparison</p>
+<h1>Did your model get better, or did it skip the hardest game?</h1>
+<p class="lead">In these five fictional games, the average miss looks like it fell from 12 yards to 5.5. The revised model skipped the receiver who finished 40 yards short. See what happens when both models have to play the same schedule.</p>
+</div>
+<noscript><p>The original missed by 5 yards on average across the four shared games. The revision missed by 5.5. Enable JavaScript to try your own rows or use the Python download below.</p></noscript>
+<div class="desk">
+<section>
+<div class="row"><h2 style="margin:0">Your forecasts</h2><span id="source" class="tag">Fictional example</span></div>
+<label for="rows">Game ID, original, revised, final yards</label>
+<textarea id="rows" rows="5" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" wrap="off" aria-describedby="instructions" disabled>A,62,66,60
+B,49,50,55
+C,84,80,87
+D,41,46,50
+E,75,,35</textarea>
+<div class="controls">
+<button class="primary" id="compare" disabled>Compare</button>
+<button id="clear" disabled>Clear</button>
+<button id="example" disabled>Example</button>
+</div>
+<p id="issue" role="alert"></p>
+<p class="note" id="instructions" style="margin-top:14px">Choose one receiver per game in advance. Paste one row per game without headers. Use anonymous IDs. Leave missing numbers blank. Zero is a result.</p>
+<details>
+<summary>Before you compare</summary>
+<p>Save both projections for the same receiver before kickoff. Use the same information cutoff to isolate a model change. A later revision with extra information tests a different workflow.</p>
+<p>Use commas or tabs throughout. IDs can have 1 to 64 letters, digits or . _ : - and must be unique regardless of case. Use numbers below 10,000 in magnitude with up to two decimal places. Negative yards count. Limit the batch to 1,000 games and 128 KiB.</p>
+</details>
+<p class="note">Runs in this tab. The page never uploads your rows.</p>
+</section>
+<section class="result" aria-live="polite" aria-atomic="true" aria-label="Comparison results" tabindex="-1">
+<p class="label" id="label">Matched games</p>
+<h2 id="verdict">Compare two saved forecasts</h2>
+<div id="pairs" hidden>
+<p>Mean absolute error in yards. Lower is closer.</p>
+<div class="reading"><span>Original</span><b id="a"></b></div>
+<div class="track" aria-hidden="true"><i id="barA"></i></div>
+<div class="reading"><span>Revised</span><b id="b"></b></div>
+<div class="track" aria-hidden="true"><i id="barB"></i></div>
+<p id="sample"></p>
+</div>
+<div id="coverage" hidden>
+<p id="naive"></p>
+<p id="fallback"></p>
+<p id="caution"></p>
+</div>
+</section>
+</div>
+<div class="next">
+<div class="card">
+<h2>Reproduce the score</h2>
+<p>In the example, try deleting row E. The original’s overall score changes. Both scores on the shared games stay put.</p>
+<p>Run <code>python3 compare_yards.py five-games.csv</code> with Python 3.9 or later. Divide each error sum by 100 and its game count to get yards per game. The fallback uses the original count. Skip averages with zero games.</p>
+<div class="actions"><a href="five-games.csv" download>Five-game CSV</a><a href="compare_yards.py" download>Python script</a></div>
+</div>
+<div class="card">
+<h2>Testing game totals next?</h2>
+<p>Try using the sportsbook’s full-game total in points as one input to a revised receiving yards forecast. Keep the original. Freeze both before kickoff and grade them against that receiver’s final yards on new games.</p>
+<p>You supply the forecasts and results. Check availability for your sport and book before scheduling requests.</p>
+<div class="actions"><a id="signup" class="primary" href="https://parlay-api.com/signup?utm_source=github_pages&amp;utm_medium=developer_tool&amp;utm_campaign=nfl_projection_error&amp;utm_content=paired_model&amp;next=%2Fplayground%3Fsport%3Damericanfootball_nfl%26markets%3Dtotals%23project">Set up NFL totals</a><a href="https://jacobiusmakes.github.io/parlayapi-collections/odds-api-cost/#schedule-v1/nfl/15/8/4/1/totals">Estimate requests</a></div>
+</div>
+</div>
+</main>
+<script id="math">
+function score(text) {
+  if(new TextEncoder().encode(text).length>131072) throw Error('Limit the input to 128 KiB.');
+  const out={rows:0, original_n:0, revised_n:0, paired_n:0, original_sum:0, revised_sum:0,
+    paired_original_sum:0, paired_revised_sum:0, fallback_sum:0, closer:0, farther:0, tied:0};
+  const ids=new Set();
+  let delimiter;
+  for(const [index,line] of text.split(/\r\n?|\n/).entries()){
+    const fail=message=>{throw Error('Line '+(index+1)+'. '+message)};
+    if(/^[ \t]*$/.test(line)) continue;
+    if(out.rows>=1000) fail('Limit the input to 1,000 games.');
+    if(!delimiter) delimiter=line.includes(',')?',':'\t';
+    const fields=line.split(delimiter).map(s=>{
+      let i=0,j=s.length;
+      while(i<j && s[i]===' ') i++;
+      while(j>i && s[j-1]===' ') j--;
+      return s.slice(i,j);
+    });
+    if(fields.length!==4) fail('Use four columns and the same separator throughout.');
+    const id=fields[0];
+    if(!/^[a-zA-Z0-9_.:-]{1,64}$/.test(id)) fail('Use a short anonymous game ID.');
+    if(ids.has(id.toLowerCase())) fail('That game ID appears twice.');
+    ids.add(id.toLowerCase());
+    const [original,revised,final]=fields.slice(1).map(cell=>{
+      if(!cell) return null;
+      if(!/^[+-]?[0-9]{1,4}(?:\.[0-9]{1,2})?$/.test(cell)) fail('Use numbers with up to two decimals, or leave a number blank.');
+      return Math.round(Number(cell)*100);
+    });
+    out.rows++;
+    if(final===null) continue;
+    const a=original===null?null:Math.abs(original-final);
+    const b=revised===null?null:Math.abs(revised-final);
+    if(b!==null){out.revised_n++;out.revised_sum+=b;}
+    if(a===null) continue;
+    out.original_n++;
+    out.original_sum+=a;
+    out.fallback_sum+=b??a;
+    if(b===null) continue;
+    out.paired_n++;
+    out.paired_original_sum+=a;
+    out.paired_revised_sum+=b;
+    out[b<a?'closer':b>a?'farther':'tied']++;
+  }
+  if(!out.rows) throw Error('Paste at least one game or choose Example.');
+  return out;
+}
+</script>
+<script>
+const el=id=>document.getElementById(id);
+const put=(id,text)=>{el(id).textContent=text};
+const input=el('rows'), demo=input.defaultValue;
+const games=n=>n+(n===1?' game':' games');
+const avg=(sum,n)=>(Math.round(sum/n)/100).toFixed(2);
+function reset(){
+  put('source',input.value===demo?'Fictional example':input.value.trim()?'Your rows':'Empty');
+  el('pairs').hidden=true;
+  el('coverage').hidden=true;
+  put('label','Matched games');
+  put('verdict','Choose Compare to update the scores.');
+  put('issue','');
+}
+function format(label,sum,count){
+  return label+(count?' missed by an average of '+avg(sum,count)+' yards across '+games(count):' has no scored games')+'.';
+}
+function report(){
+  reset();
+  let r;
+  try{r=score(input.value)}
+  catch(error){put('issue',error.message); return;}
+  const n=r.paired_n;
+  put('label',n+' of '+games(r.rows)+' with both forecasts and a result');
+  if(n){
+    const a=r.paired_original_sum,b=r.paired_revised_sum,top=Math.max(a,b,1);
+    put('a',avg(a,n));put('b',avg(b,n));
+    el('barA').style.width=100*a/top+'%';
+    el('barB').style.width=100*b/top+'%';
+    const gap=Math.abs(b-a);
+    const distance=gap<n?'less than 0.01':avg(gap,n);
+    put('verdict',!gap?'Same average miss on the shared games.':
+      'The revision missed by '+distance+(distance==='1.00'?' yard ':' yards ')+(b>a?'more':'less')+' per game.');
+    put('sample','The revision was closer in '+r.closer+', farther off in '+r.farther+' and tied in '+r.tied+'.');
+    el('pairs').hidden=false;
+  }else{
+    put('verdict','No game has all three numbers. A comparison needs at least one.');
+  }
+  put('naive','Across available results, '+format('the original',r.original_sum,r.original_n)+' '+format('The revision',r.revised_sum,r.revised_n));
+  const skipped=r.original_n-n;
+  put('fallback',skipped?'Across the original’s '+games(r.original_n)+', the average miss is '+avg(r.fallback_sum,r.original_n)+' yards if you use the revision where available and the original for the remaining '+games(skipped)+'.':'');
+  el('fallback').hidden=!skipped;
+  put('caution',n?'Compare the same games, even when the two counts happen to match. A small sample can swing on one catch.':'Only rows with a final result can be graded.');
+  el('coverage').hidden=false;
+}
+input.addEventListener('input',reset);
+el('compare').onclick=()=>{
+  report();
+  if(!el('coverage').hidden && window.matchMedia('(max-width:770px)').matches) document.querySelector('.result').focus();
+};
+el('clear').onclick=()=>{input.value='';reset();input.focus()};
+el('example').onclick=()=>{input.value=demo;report()};
+input.value=demo;
+report();
+for(const control of [input,el('compare'),el('clear'),el('example')]) control.disabled=false;
+</script>
+</body>
+</html>
