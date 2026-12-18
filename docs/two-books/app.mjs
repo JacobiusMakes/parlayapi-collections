@@ -40,9 +40,13 @@ function updateLinks() {
   signup.searchParams.set('next',current.next);
   signup.searchParams.set('utm_content',suffix);
   el('signup').href=signup.href;
-  // Carry only the selected league. Game identifiers and campaign values stay here.
+  // Use a fixed entry label. Never copy the page query, book or game fragment.
   const budget=el('budget');
-  if(budget) budget.href='../odds-api-cost/?league='+current.code;
+  const source=signup.searchParams.get('utm_source');
+  const social=signup.searchParams.get('utm_campaign')==='odds_watch' &&
+    ['reddit','instagram','threads','x'].includes(source);
+  if(budget) budget.href='../odds-api-cost/?league='+current.code+
+    (social ? '&via='+source+'_board' : '');
   pairedURL=new URL(signup);
   pairedURL.searchParams.set('utm_content','pair_'+suffix);
   el('raw').href=current.endpoint;
@@ -194,7 +198,9 @@ function render(board, time) {
     if(time && row===firstPair) {
       const prompt=el('continue').content.cloneNode(true);
       prompt.querySelectorAll('[data-league]').forEach(n=>n.textContent=current.label);
-      prompt.querySelector('a').href=pairedURL.href;
+      prompt.querySelector('#paired-signup').href=pairedURL.href;
+      const costs=prompt.querySelector('#paired-cost');
+      if(costs && el('budget')) costs.href=el('budget').href;
       list.append(prompt);
     }
   }

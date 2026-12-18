@@ -1,0 +1,90 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {runInNewContext} from 'node:vm';
+const read=path=>readFileSync(new URL('../docs/'+path,import.meta.url),'utf8');
+const html=read('odds-api-cost/index.html');
+const two=read('two-books/app.mjs');
+const model=html.split('<script id="model">')[1].split('</script>')[0];
+const code=html.slice(html.indexOf('  function monthlyEntry('),html.indexOf('  const checks ='))+
+ html.slice(html.indexOf('  function comparisonEntry('),html.indexOf('  function paint()'));
+const defaults={league:'nba',days:30,hours:6,interval:1,sports:1,markets:['h2h']};
+function calc(search,c=defaults,mode='',referrer=''){
+ const document={referrer,getElementById:id=>id==='plan-source-note'};
+ return runInNewContext(model+';let sharedChoice=null;'+code+`
+    if(mode==='share') sharedChoice=JSON.stringify(c);
+    if(mode==='board') boardChoice=JSON.stringify(c);
+    const r=priceModel.estimate(c);
+    ({paid:r.monthly&&monthlyEntry(planLink(r.monthly,c)),free:planLink(r.signup,c),
+       credits:r.usage,share:priceModel.scheduleHash(c)});
+ `,{document,URL,URLSearchParams,location:{search},c,mode});
+}
+function fromChecker(league,source,campaign='odds_watch'){
+ const nodes={signup:{},budget:{}};
+ const budget=two.split('function updateLinks() {')[1].split('  pairedURL=')[0];
+ const signupBase='https://parlay-api.com/signup?utm_source='+source+'&utm_campaign='+campaign;
+ runInNewContext(budget,{URL,signupBase,content:'nba_check',current:{code:league,next:'/playground'},el:key=>nodes[key]});
+ return nodes.budget.href;
+}
+const get=u=>Object.fromEntries(new URL(u).searchParams);
+const networks=['reddit','instagram','threads','x'];
+test('the two-book labels are fixed and unrelated campaigns still use the default schedule',()=>{
+ for(const league of ['nba','nhl','nfl']){
+  for(const net of networks) assert.equal(fromChecker(league,net),'../odds-api-cost/?league='+league+'&via='+net+'_board');
+  for(const source of ['r','unknown','share','via=reddit','constructor'])
+   assert.equal(fromChecker(league,source),'../odds-api-cost/?league='+league);
+  assert.equal(fromChecker(league,'reddit','other'),'../odds-api-cost/?league='+league);
+ }
+ assert.match(two,/querySelector\('#paired-signup'\)\.href=pairedURL\.href/);
+ assert.match(read('two-books/index.html'),/id="paired-cost"/);
+});
+const fits=[[1,1,'starter'],[2,1,'pro'],[10,1,'business'],[30,4,'enterprise'],[50,4,'scale']];
+for(const origin of [...networks,'consensus']){
+ test(origin+' reaches the calculator and preserves the chosen plan or free project',()=>{
+  for(const league of origin==='consensus'?['nba']:['nba','nhl','nfl']){
+   const href=origin==='consensus'?read('consensus-odds/index.html').match(/id="compare-cost" href="([^"]+)"/)[1].replace('&amp;','&'):fromChecker(league,origin);
+   const search=new URL(href,'https://example.org/two-books/').search;
+   const tags=origin==='consensus'?['github','developer_tool','consensus_odds']:[origin,'organic_social','odds_watch'];
+   for(const [sports,ratio,tier] of fits){
+    const c={...defaults,league,sports,hours:6*ratio,markets:ratio===1?['h2h']:['h2h','spreads','totals']};
+    const r=calc(search,c);
+    const paid=get(r.paid),free=get(r.free);
+    for(const entry of [paid,free]) assert.deepEqual([entry.utm_source,entry.utm_medium,entry.utm_campaign],tags);
+    assert.equal(paid.tier,tier);
+    assert.equal(paid.billing_interval,'month');
+    assert.equal(paid.utm_content,'budget_monthly_'+tier);
+    assert.equal(paid.next,undefined);
+    assert.equal(free.utm_content,'budget_signup');
+    assert.ok(free.next.includes('_'+league+'&markets='));
+    assert.equal(free.tier,undefined);
+    assert.equal(r.share,calc('',c).share);
+   }
+   const light=calc(search,{...defaults,league,interval:15});
+   assert.equal(light.paid,null);assert.equal(light.credits,720);
+   assert.equal(get(light.free).utm_content,'budget_signup');
+  }
+ });
+}
+test('no accidental campaign when entry is ambiguous or supplied with private fields',()=>{
+ for(const search of ['','?league=nhl&via=consensus','?league=nba&via=wrong','?league=nba&via=reddit_board&via=x_board',
+ '?league=nfl&league=nfl&via=x_board','?via=reddit_board','?league=nba&via=reddit_board&book=SECRET','?league=nba&via=x_board#SECRET']){
+  const r=calc(search);
+  assert.equal(get(r.paid).utm_campaign,'odds_cost_compare');
+  assert.equal(get(r.free).utm_campaign,'odds_cost_compare');
+  assert.ok(!JSON.stringify(r).includes('SECRET'));
+ }
+});
+test('Google, vendor trials, unchanged shared schedules and the NFL scenario keep existing labels',()=>{
+ const q='?league=nba&via=reddit_board';
+ for(const [ref,tag] of [['https://www.google.com/search?q=SECRET','gref_'],['https://jacobiusmakes.github.io/awesome-sports-betting-data/compare-odds-feeds/','trial_']]){
+  const r=calc(q,defaults,'',ref);
+  assert.equal(get(r.free).utm_campaign,'odds_cost_compare');
+  assert.equal(get(r.paid).utm_content,tag+'monthly_starter');
+  assert.equal(get(r.paid).utm_campaign,'odds_cost_compare');
+  assert.ok(!JSON.stringify(r).includes('SECRET'));
+ }
+ for(const [mode,campaign] of [['board','nfl_board_check'],['share','schedule_reopen']]){
+  const r=calc(q,defaults,mode);
+  for(const u of [r.paid,r.free]) assert.equal(get(u).utm_campaign,campaign);
+ }
+});

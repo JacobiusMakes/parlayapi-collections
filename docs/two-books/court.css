@@ -112,3 +112,6 @@ summary:focus-visible {outline:3px solid #a74417;outline-offset:1px}
 #rival {display:block;width:100%;min-height:44px;margin:.45rem 0 .9rem;background:#fcfbf7;color:#123536;padding:.5rem .6rem;border:1px solid #86ada5;border-radius:6px;font:inherit;font-size:1rem;font-weight:700}
 #rival:focus-visible {outline:3px solid #d1fa7d;outline-offset:2px}
 @media(max-width:350px){.payout>div {font-size:.86rem}.payout>div strong {font-size:.9rem}}
+
+.handoff #paired-cost {color:#d1fa7d;text-underline-offset:.18em}
+.handoff #paired-cost:focus-visible {outline:3px solid #fff;outline-offset:2px}
