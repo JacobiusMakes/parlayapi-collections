@@ -8,6 +8,8 @@
 
 ## No-key requests
 
+- [API de apuestas de fútbol y calculadora 1X2 en español](https://jacobiusmakes.github.io/parlayapi-collections/es/cuotas-futbol/). Convierte cuotas americanas a decimales y calcula el margen por casa. La consulta opcional de la Premier League devuelve hasta cinco partidos.
+
 - [OpenAPI definition](https://raw.githubusercontent.com/JacobiusMakes/parlayapi-collections/main/openapi/sports-data-preview.json) for two public read operations.
 - [Check a game date against a sportsbook archive](https://jacobiusmakes.github.io/parlayapi-collections/archive-check/) for NBA, NFL, NHL or MLB. The browser form also estimates the plan window and credits for one US moneyline request per day, stopping at the last reported date or today UTC, whichever is earlier. The optional WebMCP tool `check_sportsbook_archive` accepts league, source and UTC date. A date inside the reported range does not confirm any particular price or game.
 - [Browser console](https://jacobiusmakes.github.io/parlayapi-collections/) with direct JSON links and curl examples.

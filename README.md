@@ -20,6 +20,8 @@ Explore sports odds, inspect a player prop or rehearse a request against fiction
 
 [Which NBA games split the sportsbooks?](https://jacobiusmakes.github.io/parlayapi-collections/nba-splits/) Check a public sample in the browser or use the [xbar and SwiftBar plugin](docs/nba-splits/nba-splits.10m.js) on your Mac. The same file compares two-sided prices and market updates in both places. No key required.
 
+**En español** · [Convierte las cuotas de la Premier League a decimales](https://jacobiusmakes.github.io/parlayapi-collections/es/cuotas-futbol/) y calcula el margen del 1X2 sin combinar casas.
+
 **Em português** · [Compare as datas do arquivo do Brasileirão](https://jacobiusmakes.github.io/parlayapi-collections/brasileirao/) antes de escolher um período para estudar. A consulta de cobertura dispensa chave.
 
 [Time the first NBA odds update in Python](https://jacobiusmakes.github.io/parlayapi-collections/odds-stream-timing/) · Run the fictional example offline. With Business or higher access you can test one SSE connection. Separate the starting board, heartbeats and the first update carrying a home moneyline. [See which price changes a 15-second check can miss](https://jacobiusmakes.github.io/parlayapi-collections/odds-stream-timing/#polling).
