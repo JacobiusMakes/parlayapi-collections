@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>API de apuestas de fútbol y calculadora de cuotas 1X2 | ParlayAPI</title>
+<meta name="description" content="Convierte cuotas americanas a decimales. Calcula el margen de cada casa para el 1, la X y el 2. Prueba la API con una muestra de la Premier League sin clave.">
+<link rel="canonical" href="https://jacobiusmakes.github.io/parlayapi-collections/es/cuotas-futbol/">
+<link rel="stylesheet" href="campo.css">
+<script type="module" src="partidos.mjs"></script>
+</head>
+<body>
+<header><a class="brand" href="../../" lang="en"><i aria-hidden="true">P</i>ParlayAPI</a><a href="#proyecto">Planes y consumo ↓</a></header>
+<main>
+<section id="inicio" aria-labelledby="titulo">
+  <div class="copy">
+    <p class="label">Fútbol &nbsp; / &nbsp; Calculadora 1X2</p>
+    <h1>¿De dónde sale ese <em>7,14 %?</em></h1>
+    <p>Local, empate o visitante. Si conviertes las tres cuotas del ejemplo en probabilidades y las sumas, sale un 107,14 %. Esos 7,14 puntos de más son el margen teórico de la casa.</p>
+    <a class="action" href="#muestra">Probar la API de apuestas ↓</a>
+    <p class="fine">Muestra de la Premier League sin clave ni registro.</p>
+  </div>
+  <div class="ticket" id="calculadora">
+    <div class="head"><h2>Cuotas de fútbol</h2><button id="reset" type="button" disabled>Restablecer</button></div>
+    <p id="subject">Ejemplo ficticio · Edita las cuotas americanas</p>
+    <div class="prices">
+      <label for="home"><b>1</b> Local<input id="home" disabled type="text" value="-125" inputmode="text" autocomplete="off" spellcheck="false"></label>
+      <label for="draw"><b>X</b> Empate<input id="draw" disabled type="text" value="+260" inputmode="text" autocomplete="off" spellcheck="false"></label>
+      <label for="away"><b>2</b> Visitante<input id="away" disabled type="text" value="+320" inputmode="text" autocomplete="off" spellcheck="false"></label>
+    </div>
+    <div aria-live="polite" aria-atomic="true">
+      <p class="tag">En decimales</p>
+      <div class="prices decimals"><span id="d1">1,80</span><span id="dx">3,60</span><span id="d2">4,20</span></div>
+      <div class="score"><span>Margen teórico</span><strong id="margin">7,14 %</strong></div>
+      <p class="detail" id="info">Suma de probabilidades implícitas del 107,14 %.</p>
+    </div>
+    <p class="tiny" id="help">Tus cifras se calculan en este dispositivo. Introduce un entero de 100 a 10.000, positivo o negativo.</p>
+  </div>
+</section>
+<noscript>La calculadora interactiva requiere JavaScript. Puedes abrir el JSON y seguir el cálculo manual de abajo.</noscript>
+<section class="block" id="muestra">
+  <p class="label">Premier League &nbsp; / &nbsp; Datos de ParlayAPI</p>
+  <h2>Un partido, varias casas</h2>
+  <p>Consulta hasta cinco partidos. Elige una fila para probar las tres cuotas de una misma casa en la calculadora. La X representa el empate.</p>
+  <div class="actions"><button class="action" type="button" id="read" disabled>Consultar cuotas 1X2</button><a href="https://parlay-api.com/v1/try/soccer_epl/odds">Abrir el JSON ↗</a></div>
+  <p id="status" role="status">Cada consulta manual hace una petición. No se actualiza sola.</p>
+  <div id="games"></div>
+  <details><summary>¿Por qué puede faltar una casa?</summary>
+    <p>Esta muestra es limitada. Solo mostramos partidos con una hora de inicio indicada en la respuesta y posterior a la consulta. Usamos una lista de casas identificadas por su nombre y clave. Se excluyen las bolsas de apuestas. De cada casa admitida exigimos un mercado <code>h2h</code> con tres precios válidos y sin duplicados, uno por resultado. Si falta el empate, descartamos la fila entera.</p>
+    <p>En el momento de la consulta comprobamos que las marcas de tiempo de la casa y del mercado tengan como máximo cinco minutos de antigüedad según el reloj del dispositivo. Las horas visibles son las del mercado. Las cuotas pueden cambiar o dejar de estar disponibles. Confirma las reglas de liquidación por separado.</p>
+  </details>
+</section>
+<section class="block" id="formula">
+  <p class="label">Cálculo paso a paso</p>
+  <h2>¿Cómo se calcula el margen?</h2>
+  <p>Con una cuota positiva como +260, divide 260 entre 100 y suma 1. Obtienes 3,60. Con una negativa como −125, divide 100 entre 125 y suma 1. Obtienes 1,80.</p>
+  <p>Divide 1 entre cada cuota decimal para obtener la probabilidad implícita. Suma los tres valores, resta 1 y multiplica por 100.</p>
+  <p class="math">(1/1,80 + 1/3,60 + 1/4,20 − 1) × 100 ≈ <strong>7,14 %</strong></p>
+  <p>Usamos las cuotas sin redondear. El margen mide cuánto se desvía la suma del 100 %. Por sí solo no predice el resultado ni lo que ganará la casa.</p>
+  <details><summary>Repetir la consulta con curl</summary>
+    <p>Cada ejecución consulta la API una sola vez.</p>
+    <pre><code>curl -fsS https://parlay-api.com/v1/try/soccer_epl/odds</code></pre>
+    <p>Busca <code>home_team</code>, <code>Draw</code> y <code>away_team</code> por nombre dentro de cada mercado. El orden de las filas puede variar.</p>
+    <p><a href="market.mjs" download>Descargar el cálculo en JavaScript</a> · <a href="../../soccer-draw/" lang="en">Check the draw with jq</a></p>
+  </details>
+</section>
+<section class="block" id="proyecto">
+  <p class="label">De la muestra a tu aplicación</p>
+  <h2>¿Cada minuto o cada 15?</h2>
+  <p>Imagina un panel que consulta la Premier League seis horas al día durante 30 días. Con una sola petición por consulta para el mercado 1X2 de la región de EE. UU., el intervalo cambia lo que necesitas.</p>
+  <div class="plans">
+    <div><h3>Cada 15 minutos</h3><strong>720 <small>consultas</small></strong><p>Prueba el proyecto de fútbol con una clave gratuita.</p>
+    <a id="signup" href="https://parlay-api.com/signup?next=%2Fplayground%3Fsport%3Dsoccer_epl%26markets%3Dh2h%26interval%3D15%26hours%3D6%26days%3D30%26live%3D0%23project&amp;utm_source=github_pages&amp;utm_medium=developer_tool&amp;utm_campaign=cuotas_futbol&amp;utm_content=proyecto_1x2">Crear mi proyecto gratis ↗</a></div>
+    <div><h3>Cada minuto</h3><strong>10.800 <small>consultas</small></strong><p>Para esta frecuencia, revisa el plan Starter mensual.</p>
+    <a id="monthly" href="https://parlay-api.com/signup?tier=starter&amp;billing_interval=month&amp;utm_source=github_pages&amp;utm_medium=developer_tool&amp;utm_campaign=cuotas_futbol&amp;utm_content=monthly_starter">Elegir Starter mensual ↗</a></div>
+  </div>
+  <p class="fine">Estimación para el servicio con clave a un crédito por petición facturable, sin reintentos ni otras consultas. Una nueva consulta puede devolver las mismas cuotas. <a href="https://parlay-api.com/pricing">Ver precios y límites actuales</a>.</p>
+</section>
+</main>
+<footer><a href="https://parlay-api.com/">ParlayAPI</a><a href="https://jacobiusmakes.github.io/parlayapi-notebooks/es/laliga-1x2/">Resultados históricos de La Liga ↗</a></footer>
+</body></html>
