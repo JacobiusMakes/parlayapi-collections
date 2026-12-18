@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Consensus odds in JavaScript · Compare NBA moneylines | ParlayAPI</title>
+<meta name="description" content="Use a sports betting odds API to compare NBA moneylines across sportsbooks. Remove the margin from both sides and measure each book against the other books in JavaScript.">
+<link rel="canonical" href="https://jacobiusmakes.github.io/parlayapi-collections/consensus-odds/">
+<link rel="stylesheet" href="page.css">
+<script defer src="../nba-splits/nba-splits.10m.js"></script>
+<script defer src="compare.js"></script>
+<script defer src="view.js"></script>
+</head>
+<body>
+<header><a class="brand" href="../"><i aria-hidden="true">P</i> ParlayAPI</a><a href="#code">JavaScript example ↓</a></header>
+<main>
+<section class="lead">
+  <div>
+    <p class="label">NBA &nbsp;/&nbsp; Consensus odds</p>
+    <h1>Different prices.<br>Same <em>34.88%.</em></h1>
+    <p>One book offers +170 on the away team, another +180. Take the margin out of both pairs of prices and the two books agree. A third puts the away team 4.23 percentage points higher.</p>
+    <a class="button" href="#preview">Try the NBA comparison ↓</a>
+  </div>
+  <div class="card" aria-labelledby="demo">
+    <h2 id="demo">Fictional example <span>Moneyline</span></h2>
+    <p>Each book’s away and home prices, then the away percentage after removing the margin.</p>
+    <ol>
+      <li><div><strong>Book A</strong> +170 / −224 <b>34.88%</b></div><div class="scale"><i></i></div></li>
+      <li><div><strong>Book B</strong> +180 / −200 <b>34.88%</b></div><div class="scale"><i></i></div></li>
+      <li><div><strong>Book C</strong> +150 / −165 <b>39.11%</b></div><div class="scale"><i></i></div></li>
+    </ol>
+    <div class="axis"><span>30%</span><span>35%</span><span>40%</span></div>
+    <div class="difference"><strong>+4.23 pp</strong>Book C vs the median of A and B</div>
+  </div>
+</section>
+<section id="preview">
+  <p class="label">01 &nbsp;/&nbsp; Public sample</p>
+  <h2>Which books differ on the away team?</h2>
+  <p>Check up to five NBA games. Each click sends one rate-limited request to ParlayAPI. No API key required.</p>
+  <button id="read" hidden>Check NBA prices ↗</button>
+  <a href="https://parlay-api.com/v1/try/basketball_nba/odds">Open the raw JSON</a>
+  <p id="notice" role="status"></p>
+  <div id="games"></div>
+  <p class="aside">A positive gap means a higher away percentage than the median of the other books. Gaps use unrounded values. A gap alone cannot establish fair value or that the prices were available together.</p>
+  <details><summary>How do prices qualify?</summary>
+    <p>We use the <a href="../nba-splits/">NBA favorite comparison’s filters</a> and require at least three distinct eligible sportsbook IDs per game. The sample checks 11 supported books for scheduled games with a reported future start. Each book needs one two-sided game moneyline (<code>h2h</code>) with named teams and whole American odds of magnitude 100–5000. We skip ambiguous pairs, repeat IDs and flagged suspensions.</p>
+    <p>Market timestamps must be within ten minutes of the check and two minutes of the newest eligible market for the game. We also check reported book ages and update times. These times reflect reported updates. They cannot establish when a price last changed. Always verify settlement rules and account for shared feeds before grouping books.</p>
+  </details>
+</section>
+<section class="next">
+  <div><h2>Building an NBA odds dashboard?</h2><p>Start with NBA moneylines in the playground after signup. Review <a href="https://parlay-api.com/pricing">plan limits</a> before using a key.</p></div>
+  <a class="button" href="https://parlay-api.com/signup?next=%2Fplayground%3Fsport%3Dbasketball_nba%26markets%3Dh2h%23project&amp;utm_source=github&amp;utm_medium=developer_tool&amp;utm_campaign=consensus_odds&amp;utm_content=nba_comparison">Get a free API key ↗</a>
+</section>
+<section id="code">
+  <p class="label">02 &nbsp;/&nbsp; JavaScript</p>
+  <h2>Calculate consensus odds in Node.js</h2>
+  <p>Download <a href="compare.js" download="compare.js">compare.js</a> to an empty folder. Save this example beside it as <code>demo.cjs</code> and run <code>node demo.cjs</code> with Node.js 22. It runs offline.</p>
+<pre tabindex="0"><code>const compare = require('./compare.js');
+const oneGame = [
+  {book:'A', away:170, home:-224},
+  {book:'B', away:180, home:-200},
+  {book:'C', away:150, home:-165}
+];
+const [first] = compare(oneGame);
+console.log(first.book, first.gapPoints.toFixed(2));
+// C 4.23</code></pre>
+  <p>For your own data, pass one validated price pair per book for a single game with the same market and rules. Match the outcomes by team name. The function expects clean rows and sorts by absolute gap. The <a href="view.js">browser example</a> uses a separate <a href="../nba-splits/nba-splits.10m.js">NBA response reader</a> to check events and clocks first.</p>
+  <h3>How the math works</h3>
+  <p>At +170, the implied percentage is 100 ÷ 270, or 37.04%. At −224, it’s 224 ÷ 324, or 69.14%. The total exceeds 100% because the book builds in a margin.</p>
+  <p>Divide the away figure by the sum of both figures. That gives 34.88% with the proportional no-vig method. Then exclude the book you’re checking and take the median of the remaining away percentages. For an even count, average the middle two. Subtract that median from the book’s percentage to get the gap in percentage points (pp).</p>
+</section>
+</main>
+<footer><a href="../two-books/">Compare two payouts</a> &nbsp;·&nbsp; <a href="../nba-odds-api/price-changes/">Did the prices move or just the clock?</a> &nbsp;·&nbsp; <a href="../">All examples</a></footer>
+</body>
+</html>
