@@ -125,3 +125,14 @@ summary:focus-visible {outline:3px solid #a74417;outline-offset:1px}
 .method {max-width:70ch;margin-top:1.35rem}
 .method summary {color:#075a4a;font-weight:700;cursor:pointer}
 #again {margin:0 .9rem .55rem 0;font-size:.97rem}
+
+.handoff.schedule {display:block}
+.schedule .choices {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;margin:.9rem 0}
+.choices>div {border-top:1px solid #54847a;padding-top:.7rem}
+.schedule a {display:inline;margin:0}
+.schedule .jump {display:block;text-align:center;margin-top:.6rem}
+.schedule #paired-signup {background:#e5efea}
+.schedule a:focus-visible {outline-color:white}
+@media(max-width:680px) {
+  .schedule .choices {grid-template-columns:1fr}
+}

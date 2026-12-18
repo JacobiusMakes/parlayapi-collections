@@ -50,3 +50,28 @@ export function movement(previous,current,eventId) {
   }
   return {before:previous.receivedIso,after:current.receivedIso,changes};
 }
+
+export function pickComparison(ordered,totals,changes) {
+  // A new game can appear ahead of the game that was just checked.
+  return ordered.find(row=>totals.get(row) && changes.get(row)) ??
+    ordered.find(row=>totals.get(row));
+}
+
+export function schedules(pairedURL,league) {
+  // Start from the fixed campaign link. Never pass along a game or a quote.
+  const free=new URL(pairedURL);
+  const params=free.searchParams;
+  const project=new URL(league.next,free);
+  for(const [key,value] of Object.entries({interval:15,hours:6,days:30,live:0}))
+    project.searchParams.set(key,value);
+  params.set('next',project.pathname+project.search+project.hash);
+  const directory=params.get('utm_medium')==='directory' && params.get('utm_campaign')==='two_book_sample';
+  const label=directory ? 'directory_'+league.code : params.get('utm_content').replace(/^pair_/,'');
+  params.set('utm_content','repeat_'+label);
+  const paid=new URL(free);
+  paid.searchParams.delete('next');
+  paid.searchParams.set('tier','starter');
+  paid.searchParams.set('billing_interval','month');
+  paid.searchParams.set('utm_content','monthly_'+label);
+  return {free:free.href,paid:paid.href};
+}

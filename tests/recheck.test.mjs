@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {example} from '../docs/two-books/check.mjs';
-import {capture,movement} from '../docs/two-books/recheck.mjs';
+import {example,selection} from '../docs/two-books/check.mjs';
+import {capture,movement,pickComparison,schedules} from '../docs/two-books/recheck.mjs';
 
 const id='a'.repeat(32);
 const at=seconds=>new Date(Date.parse('2026-01-10T19:02:00Z')+seconds*1000).toISOString();
@@ -105,4 +105,40 @@ test('Freshness is checked at receipt on both sides, even for synchronized books
   assert.equal(movement(snap(old,before),snap(board()),id),null);
   const b=board();
   assert.equal(movement(snap(b,before),snap(b,at(16+901)),id),null);
+});
+
+test('newly listed games do not hide a comparable repeat or change response order',()=>{
+  const first=snap(board(),before);
+  const next=board();
+  next.events.unshift({...structuredClone(next.events[0]),id:'b'.repeat(32)});
+  next.events_returned=2;
+  const second=snap(next);
+  const rows=next.events.slice();
+  const totals=new Map(rows.map(row=>[row,true]));
+  const changes=new Map(rows.map(row=>[row,movement(first,second,row.id)]));
+  assert.equal(pickComparison(rows,totals,changes),rows[1]);
+  assert.equal(rows[1].id,id);
+  assert.deepEqual(changes.get(rows[1]).changes,[]);
+  assert.equal(pickComparison(rows,totals,new Map()),rows[0]);
+  totals.delete(rows[1]);
+  assert.equal(pickComparison(rows,totals,changes),rows[0]);
+  assert.equal(pickComparison(rows,new Map(),changes),undefined);
+});
+
+test('repeat schedules separate a free project from a monthly paid selection',()=>{
+  for(const code of ['nba','nfl','nhl']){
+    const league=selection(code);
+    const base=new URL('https://parlay-api.com/signup');
+    base.search=new URLSearchParams({next:league.next,utm_source:'github',utm_medium:'directory',utm_campaign:'two_book_sample',utm_content:'pair_directory'});
+    const {free,paid}=schedules(base,league);
+    const project=new URL(free).searchParams;
+    assert.equal(project.get('next'),'/playground?sport='+league.key+'&markets=h2h&interval=15&hours=6&days=30&live=0#project');
+    assert.equal(project.has('tier') || project.has('billing_interval'),false);
+    assert.equal(project.get('utm_content'),'repeat_directory_'+code);
+    assert.deepEqual(Object.fromEntries(new URL(paid).searchParams),{
+      tier:'starter',billing_interval:'month',utm_source:'github',utm_medium:'directory',
+      utm_campaign:'two_book_sample',utm_content:'monthly_directory_'+code
+    });
+    assert.equal(base.searchParams.get('next'),league.next);
+  }
 });
