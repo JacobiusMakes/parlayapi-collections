@@ -24,7 +24,7 @@ Explore sports odds, inspect a player prop or rehearse a request against fiction
 
 [Try four interactive sports odds examples](https://jacobiusmakes.github.io/parlayapi-collections/odds-lab/) · An opening and closing price can be identical even when a five-minute sample records 11 changes. Adjust the interval, compare spreads, score a forecast or explore a missing quote with fictional basketball data.
 
-[Audit your own odds requests](https://jacobiusmakes.github.io/parlayapi-collections/odds-request-audit/) · Find out whether multiple readers asked for the same board at the same instant. Run the local [Python check](tools/odds_call_audit.py) with a redacted CSV and open only the six totals in your browser.
+[Audit your own odds requests](https://jacobiusmakes.github.io/parlayapi-collections/odds-request-audit/) · Find out whether multiple readers asked for the same board at the same instant. Run the local [Python check](tools/odds_call_audit.py) with a redacted CSV and open only the six totals in your browser. The [per-app breakdown](https://jacobiusmakes.github.io/parlayapi-collections/odds-request-audit/#processes) shows how a bot and a model can spend the same number of credits while only one repeats a call.
 
 [Compare monthly API costs](https://jacobiusmakes.github.io/parlayapi-collections/odds-api-cost/) · Price a US odds feed on The Odds API and ParlayAPI. Adjust polling frequency, leagues and markets to see the first plan that fits each credit budget. [Compare a private quote and your switching cost](https://jacobiusmakes.github.io/parlayapi-collections/odds-api-cost/#switch-cost) to see the break-even month and first-year difference.
 

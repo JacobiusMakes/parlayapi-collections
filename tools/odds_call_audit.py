@@ -4,7 +4,9 @@ Provide one row per successful billable game odds request. Use one complete
 billing month for monthly totals. Exclude failures, nonbillable calls and
 duplicate log entries. The file cannot establish those conditions itself.
 
-Export only at_utc,scope,request,credits. Use the actual request timestamp
+Export at_utc,scope,request,credits. For --by-process add a fifth column,
+process. Give each reader a made-up number from 1 to 99. Keep the mapping
+private. Do not use real process IDs. Use the actual request timestamp
 without rounding. Assign a different scope alias to each account, permission
 boundary or independent snapshot requirement. Assign a different request alias
 to each distinct normalized request, including all result-affecting parameters.
@@ -49,10 +51,20 @@ def instant(value):
 
 
 def audit(stream):
-    """Return aggregate counts only. Reject the whole input on any invalid row."""
-    if stream.readline(256).rstrip("\r\n") != HEADER:
+    """Return the original six totals for a four-column log."""
+    return summarize(stream, by_process=False)[0]
+
+
+def summarize(stream, by_process):
+    """Count billed work by reader without changing which calls can match."""
+    header = HEADER + (",process" if by_process else "")
+    if stream.readline(256).rstrip("\r\n") != header:
         raise ValueError
     seen = {}
+    # The same call can appear twice within one reader and across readers.
+    # Count internal repeats first so no excess charge is counted twice.
+    readers = {}
+    observed = set()
     calls = credits = shared_credits = 0
     while True:
         line = stream.readline(256)
@@ -60,7 +72,12 @@ def audit(stream):
             break
         if len(line) == 256 or calls >= 100_000:
             raise ValueError
-        timestamp, scope, request, amount = next(csv.reader([line], strict=True))
+        fields = next(csv.reader([line], strict=True))
+        if by_process:
+            if len(fields) != 5 or not re.fullmatch(r"[1-9][0-9]?", fields[-1]):
+                raise ValueError
+            slot = int(fields.pop())
+        timestamp, scope, request, amount = fields
         if not (ALIAS.fullmatch(scope) and ALIAS.fullmatch(request) and COST.fullmatch(amount)):
             raise ValueError
         key = (instant(timestamp), scope, request)
@@ -70,19 +87,52 @@ def audit(stream):
             shared_credits += cost
         elif cost != seen[key]:
             raise ValueError
+        if by_process:
+            reader = readers.setdefault(slot, dict(calls=0, credits=0, repeats=0, repeated=0))
+            reader["calls"] += 1
+            reader["credits"] += cost
+            if (slot, key) in observed:
+                reader["repeats"] += 1
+                reader["repeated"] += cost
+            else:
+                observed.add((slot, key))
         calls += 1
         credits += cost
     if not calls:
         raise ValueError
-    return dict(calls=calls, credits=credits, duplicate_calls=calls - len(seen),
-                duplicate_credits=credits - shared_credits, shared_calls=len(seen),
-                shared_credits=shared_credits)
+    totals = dict(calls=calls, credits=credits, duplicate_calls=calls - len(seen),
+                  duplicate_credits=credits - shared_credits, shared_calls=len(seen),
+                  shared_credits=shared_credits)
+    return totals, readers
+
+
+def demo_csv(by_process):
+    if not by_process:
+        return DEMO
+    slots = (1, 2, 2, 3, 3, 1)
+    rows = DEMO.splitlines()[1:]
+    return HEADER + ",process\n" + "".join(
+        f"{row},{slot}\n" for row, slot in zip(rows, slots)
+    )
+
+
+def print_readers(totals, readers):
+    extra_calls = totals["duplicate_calls"]
+    extra_credits = totals["duplicate_credits"]
+    for slot in sorted(readers, key=lambda k: (-readers[k]["credits"], k)):
+        row = readers[slot]
+        print(f"Process {slot} | calls {row['calls']:,} | credits {row['credits']:,} | "
+              f"internal repeats {row['repeats']:,} | repeat credits {row['repeated']:,}")
+        extra_calls -= row["repeats"]
+        extra_credits -= row["repeated"]
+    print(f"Across processes | calls {extra_calls:,} | credits {extra_credits:,}")
+    print("Across processes counts additional matches after internal repeats are removed.")
 
 
 class Parser(argparse.ArgumentParser):
     def error(self, message):
         # Do not repeat unexpected arguments, which may contain private data.
-        self.exit(2, "Use --demo or one local CSV path, optionally with --json.\n")
+        self.exit(2, "Use --demo or one local CSV path, optionally with --by-process or --json.\n")
 
 
 def main(argv=None):
@@ -91,14 +141,17 @@ def main(argv=None):
     source.add_argument("--demo", action="store_true", help="Use six fictional calls")
     source.add_argument("path", nargs="?", help="Local redacted CSV file")
     parser.add_argument("--json", action="store_true", help="Print only the six totals")
+    parser.add_argument("--by-process", action="store_true",
+                        help="Read a fifth process column. Show the split only in plain text.")
     args = parser.parse_args(argv)
     try:
         if not args.demo and ("://" in args.path or args.path.startswith(("//", "\\\\"))):
             raise ValueError
-        with (io.StringIO(DEMO) if args.demo else open(args.path, encoding="utf-8", newline="")) as stream:
-            totals = audit(stream)
+        with (io.StringIO(demo_csv(args.by_process)) if args.demo else open(args.path, encoding="utf-8", newline="")) as stream:
+            totals, readers = summarize(stream, args.by_process)
     except (OSError, ValueError, csv.Error):
-        print("Could not audit file. Check the exact header at_utc,scope,request,credits "
+        header = HEADER + (",process" if args.by_process else "")
+        print(f"Could not audit file. Check the exact header {header} "
               "and 1–100000 redacted rows. Use valid UTC timestamps ending in Z, "
               "short aliases and consistent positive integer charges.", file=sys.stderr)
         return 2
@@ -109,6 +162,8 @@ def main(argv=None):
         print("Recorded: {calls:,} calls, {credits:,} credits".format(**totals))
         print("Repeated calls to review: {duplicate_calls:,} calls, {duplicate_credits:,} credits".format(**totals))
         print("If all matches can share: {shared_calls:,} calls, {shared_credits:,} credits".format(**totals))
+        if args.by_process:
+            print_readers(totals, readers)
         print("Check permission boundaries and timestamp precision before sharing any result.")
     return 0
 
