@@ -6,6 +6,8 @@ Explore sports odds, inspect a player prop or rehearse a request against fiction
 
 [Keep both baseball games in your CSV import](https://jacobiusmakes.github.io/parlayapi-collections/baseball-doubleheader/) · Reproduce the missing win in a doubleheader and fix it with Python or a spreadsheet.
 
+[Did the revised NFL model improve?](https://jacobiusmakes.github.io/parlayapi-collections/compare-nfl-projections/) The average miss appears to drop from 12 yards to 5.5 in five fictional games. Match the games in your browser or [run the same test in Python](docs/compare-nfl-projections/compare_yards.py).
+
 [Grade NFL receiving yards projections](https://jacobiusmakes.github.io/parlayapi-collections/nfl-forecast-replay/) · Paste a saved week of forecasts and results. Compare rising and falling game totals when you have two observations.
 
 [Check NFL player prop links in Python](https://jacobiusmakes.github.io/parlayapi-collections/nfl-odds-api/#prop-links) · Compare each side’s selection ID with its URL in a fictional example, then [estimate passing yards requests](https://jacobiusmakes.github.io/parlayapi-collections/odds-api-cost/#nfl-props).

@@ -4,6 +4,8 @@
 
 ## Practice with fictional data
 
+- [Compare two NFL projection models](https://jacobiusmakes.github.io/parlayapi-collections/compare-nfl-projections/) grades both receiving yard forecasts on the same games. Includes a fictional CSV, missing forecast example and offline Python script. You provide forecasts and results.
+
 - [NFL receiving yards projection calculator](https://jacobiusmakes.github.io/parlayapi-collections/nfl-forecast-replay/) runs in the browser. Grade saved forecasts, with optional game totals for a second comparison.
 
 - [Baseball doubleheader CSV import](https://jacobiusmakes.github.io/parlayapi-collections/baseball-doubleheader/) with a Python script, spreadsheet checks and an MLB request budget.
