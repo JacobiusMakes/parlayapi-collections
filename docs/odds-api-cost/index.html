@@ -29,6 +29,9 @@ aside{margin:12px 0 22px}aside p,details p{margin:12px 0}details{border-top:1px 
 #decision .cta{display:inline-flex;align-items:center;min-height:46px;text-align:center;justify-content:center}
 #decision .test{color:#fff;background:transparent;box-shadow:inset 0 0 0 1px #83aaa0}
 #decision .test:hover{background:#254d46}
+#worked{margin:16px 0 14px;padding:10px 12px 12px;border-left:3px solid #b4ec98;background:#ffffff0d}
+#worked span{display:block;color:#ccedbe;font-size:13px;font-weight:650;margin:0 0 3px}
+#worked a{color:#fff;display:block;line-height:1.4;font-size:16px;text-decoration:underline;text-underline-offset:3px}
 #share-workload{margin:18px 0 2px;border-top:1px solid #48665f;padding-top:15px}
 #share-workload button{font-size:15px;color:#153b35;background:#def4e6;min-height:44px}
 #share-workload small{margin-top:8px;line-height:1.45}
@@ -120,6 +123,7 @@ aside{margin:12px 0 22px}aside p,details p{margin:12px 0}details{border-top:1px 
 <p id="room" aria-live="polite">Starter would leave 9,200 credits for the month (9,200 more full refreshes). Check coverage and current terms before buying.</p>
 <div class="buttons"><a id="paid" class="cta" href="https://parlay-api.com/signup?tier=starter&amp;billing_interval=month&amp;utm_source=github_pages&amp;utm_medium=migration_lab&amp;utm_campaign=odds_cost_compare&amp;utm_content=monthly_starter">Choose Starter monthly ↗</a><a id="signup" class="cta test" href="https://parlay-api.com/signup?next=%2Fplayground%3Fsport%3Dbasketball_nba%26markets%3Dh2h%26interval%3D1%26hours%3D6%26days%3D30%26live%3D0%23project&amp;utm_source=github_pages&amp;utm_medium=migration_lab&amp;utm_campaign=odds_cost_compare&amp;utm_content=signup">Test for free ↗</a></div>
 <div id="routes"><a href="https://parlay-api.com/pricing">Check current plans</a><a id="project" href="https://parlay-api.com/playground?sport=basketball_nba&amp;markets=h2h&amp;interval=1&amp;hours=6&amp;days=30&amp;live=0#project">Open this setup</a></div>
+<p id="worked" hidden><span>Try a fictional basketball example</span><a id="exercise" target="_blank" rel="noopener noreferrer"></a></p>
 <small id="plan-source-note">Signup links can indicate a reopened schedule or use of the NFL example. Monthly links can also indicate a visit from Google or the feed comparison. The label includes no search text or calculator inputs.</small>
 <small id="fit">A free key gives you 1,000 credits to test. The full schedule here needs a paid plan.</small>
 <div id="share-workload" hidden>
@@ -289,7 +293,22 @@ aside{margin:12px 0 22px}aside p,details p{margin:12px 0}details{border-top:1px 
       return scheduleHash(c)===hash ? c : null;
     } catch { return null; }
   }
-  return {estimate,withinBudget,parlay,odds,compareQuote,nflBoard,scheduleHash,readSchedule};
+  // Match an example using only the validated public schedule. Keep the estimate open.
+  function exercise(c) {
+    switch (scheduleHash(c)) {
+      case '#schedule-v1/nba/1/12/30/3/h2h-spreads-totals':
+        return {slug:'point-spreads', title:'A team loses by four. What changes between +4 and +4.5?'};
+      case '#schedule-v1/nba/5/4/12/1/h2h':
+        return {slug:'sampling', title:'The price was 2.10 at 6 and 8 p.m. What did five-minute checks catch?'};
+      case '#schedule-v1/nba/1/6/30/1/h2h':
+        return {slug:'forecast-scoring', title:'Score the same four forecasts against early and late prices.'};
+      case '#schedule-v1/nba/15/6/30/1/h2h':
+        return {slug:'team-records', title:'Both teams are 18–12. Compare their opponents and prices.'};
+      default:
+        return null;
+    }
+  }
+  return {exercise,estimate,withinBudget,parlay,odds,compareQuote,nflBoard,scheduleHash,readSchedule};
 })();
 </script>
 <script>(() => {
@@ -396,6 +415,9 @@ aside{margin:12px 0 22px}aside p,details p{margin:12px 0}details{border-top:1px 
     paid.removeAttribute('href');
     paid.textContent='';
     el('copyResult').replaceChildren();
+    el('worked').hidden=true;
+    el('exercise').removeAttribute('href');
+    el('exercise').textContent='';
     el('share-feedback').replaceChildren();
     el('share-workload').hidden=true;
     shareLink='';
@@ -471,6 +493,12 @@ aside{margin:12px 0 22px}aside p,details p{margin:12px 0}details{border-top:1px 
     text('project',(c.sports===1?'Open the ':'Open one ')+c.league.toUpperCase()+(c.sports===1?' setup':' example'));
     text('fit',(r.usage>1000?'A free key gives you 1,000 credits to test. The full schedule here needs a paid plan.':'This schedule fits the free credit budget if it is your only usage.')+(c.sports>1?' The sample project carries one league with these markets and hours.':''));
     shareLink='https://jacobiusmakes.github.io/parlayapi-collections/odds-api-cost/'+priceModel.scheduleHash(c);
+    const example=priceModel.exercise(c);
+    if (example) {
+      el('exercise').href='https://jacobiusmakes.github.io/parlayapi-collections/odds-lab/'+example.slug+'/';
+      text('exercise',example.title+' ↗');
+      el('worked').hidden=false;
+    }
     el('share-workload').hidden=false;
     brief=['Current odds budget · US region · 15 Dec 2026 price snapshot',
       'Example league: '+c.league.toUpperCase()+'. '+c.sports+' league(s), every '+c.interval+' min, '+c.hours+' h/day for '+c.days+' days. Markets include '+c.markets.join(', ')+'.',
