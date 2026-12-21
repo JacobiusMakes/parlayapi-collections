@@ -61,6 +61,23 @@
     <noscript>Use the direct response links above with JavaScript off.</noscript>
     <p id="status" role="status" hidden></p>
     <div id="swagger-ui"></div>
+    <section id="nba-budget" aria-labelledby="nba-budget-title">
+      <h3 id="nba-budget-title">Why would 720 NBA requests cost 2,160 credits?</h3>
+      <p>The preview above is free. Suppose your project switches to the keyed odds endpoint and checks one US region every 15 minutes for six hours a day. Over 30 days that’s 4 × 6 × 30 = 720 requests.</p>
+      <div class="reads">
+        <section>
+          <h4>Moneyline only</h4>
+          <p>One market per call means <strong>720 credits</strong>. That fits the Free allowance if you have no other usage.</p>
+          <a href="https://parlay-api.com/playground?sport=basketball_nba&amp;markets=h2h&amp;interval=15&amp;hours=6&amp;days=30&amp;live=0&amp;utm_source=github_pages&amp;utm_medium=api_reference&amp;utm_campaign=nba_market_budget&amp;utm_content=moneyline#plan">Edit the one-market schedule ↗</a>
+        </section>
+        <section>
+          <h4>Moneyline, spread and total</h4>
+          <p>You can ask for all three at once. The call count stays the same, but three credits per call puts you at <strong>2,160 credits</strong>.</p>
+          <a class="jump" href="https://parlay-api.com/playground?sport=basketball_nba&amp;markets=h2h%2Cspreads%2Ctotals&amp;interval=15&amp;hours=6&amp;days=30&amp;live=0&amp;utm_source=github_pages&amp;utm_medium=api_reference&amp;utm_campaign=nba_market_budget&amp;utm_content=game_lines#plan">Check the Starter monthly estimate ↗</a>
+        </section>
+      </div>
+      <p class="hint">Both examples open the ParlayAPI calculator without making an odds request. Change the schedule to include your actual polling window. Allow extra credits for retries and other sports.</p>
+    </section>
   </section>
 
   <section id="guides">
