@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swagger-ui-dist@5.36.0/swagger-ui.css" integrity="sha384-z/AtSaOHGn5MJ5auAHXUypohywlIWLBZo1jeGmhdpVIbCnFhxAH92cwdV41oyINc" crossorigin="anonymous">
   <link rel="stylesheet" href="console.css">
   <script defer src="https://cdn.jsdelivr.net/npm/swagger-ui-dist@5.36.0/swagger-ui-bundle.js" integrity="sha384-fUpRgC19yPykTqzdrUbdAg8NTiu16NEKf9U12J+IJWCg8/1mEI8f2+PEIz60Wyd+" crossorigin="anonymous"></script>
-  <script defer src="console.js?v=2"></script>
+  <script defer src="console.js?v=3"></script>
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "CollectionPage", "name": "Try a sports odds API in your browser", "url": "https://jacobiusmakes.github.io/parlayapi-collections/", "publisher": {"@type": "Organization", "name": "ParlayAPI", "url": "https://parlay-api.com/"}, "hasPart": [{"@type": "WebPage", "name": "NBA odds API without a key", "url": "https://jacobiusmakes.github.io/parlayapi-collections/nba-odds-api/"}, {"@type": "WebPage", "name": "NFL odds API without a key", "url": "https://jacobiusmakes.github.io/parlayapi-collections/nfl-odds-api/"}, {"@type": "WebPage", "name": "NHL odds API without a key", "url": "https://jacobiusmakes.github.io/parlayapi-collections/nhl-odds-api/"}]}</script>
 </head>
 <body>
@@ -51,8 +51,9 @@
       </section>
       <section>
         <h3>Archive coverage</h3>
-        <p>Try <code>basketball_nba</code> and <code>draftkings</code>. Check row counts and the first and last game dates. The range can have gaps or rows without prices.</p>
+        <p>Use <code>basketball_nba</code> and clear the source field to list the available keys. Then try <code>draftkings</code> and <code>draftkings_open</code> separately. Date ranges can have gaps or rows without prices.</p>
         <a href="https://parlay-api.com/v1/historical/coverage?sport_key=basketball_nba&amp;source=draftkings">Open the archive response ↗</a>
+        <p><a href="https://github.com/JacobiusMakes/parlayapi-collections/tree/main/openapi#which-nba-dates-can-i-request">Check the plan for your game date ↗</a></p>
       </section>
     </div>
     <p class="hint">An empty <code>events</code> array on HTTP 200 means zero events in that preview. A failed request leaves the count unknown.</p>
