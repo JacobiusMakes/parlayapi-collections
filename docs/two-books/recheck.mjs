@@ -75,3 +75,30 @@ export function schedules(pairedURL,league) {
   paid.searchParams.set('utm_content','monthly_'+label);
   return {free:free.href,paid:paid.href};
 }
+
+// UTC minute ticks in [start - 60 min, start). A single league request
+// serves all overlapping games. Require explicit start provenance here.
+export function windowBudget(events,receivedIso) {
+  const received=instant(receivedIso);
+  if (received===null || !events.length) return null;
+  const ticks=new Set();
+  for (const event of events) {
+    const start=instant(event.commence_time);
+    if (event.commence_time_reported!==true || start===null || start>received) return null;
+    const end=Math.ceil(start/60000);
+    for(let i=end-60;i<end;i++) ticks.add(i);
+  }
+  return {minutes:ticks.size,hours:Math.ceil(ticks.size/60)};
+}
+
+export function budgetLink(league,hours,base) {
+  // base is the fixed signup template for this entry, never the page URL.
+  const origin=base.searchParams;
+  const url=new URL('/playground#plan',base);
+  url.search=new URLSearchParams({
+    sport:league.key,markets:'h2h',interval:1,hours,days:20,live:0,
+    utm_source:origin.get('utm_source'),utm_medium:origin.get('utm_medium'),
+    utm_campaign:'two_book_windows',utm_content:origin.get('utm_content')+'_'+league.code
+  });
+  return url;
+}
