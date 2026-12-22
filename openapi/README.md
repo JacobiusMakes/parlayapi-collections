@@ -7,6 +7,25 @@ Use the [OpenAPI schema](https://raw.githubusercontent.com/JacobiusMakes/parlaya
 | `getMoneylinePreview` | “Show the first NBA game returned. Quote both teams’ prices from one bookmaker and give the market update time in UTC.” | In `events`, match both named outcomes inside the same bookmaker’s `h2h` market. Prices are American odds. |
 | `getHistoricalCoverage` | “Which dates bound the archived NBA rows for the draftkings source, and how many rows were recorded?” | Use `basketball_nba` and `draftkings`. Read `summary.total_rows`, `earliest_date` and `latest_date` after checking the returned sport and source. |
 
+## Find the right source before a backtest
+
+> Which NBA archive keys contain “draftkings”? List the exact keys, row counts and game dates separately. Then check the one ending in <code>_open</code> on its own.
+
+Call `getHistoricalCoverage` with only `sport_key=basketball_nba`. In the browser console, clear the example source first. Check that `filters_applied.source` is null. Read `by_source` and copy the exact key for the second request. If you previously imported the schema with a mandatory source, import version 1.1.0 to use discovery.
+
+On December 22, 2026, [draftkings](https://parlay-api.com/v1/historical/coverage?sport_key=basketball_nba&source=draftkings) started on May 10 in the NBA summary, while [draftkings_open](https://parlay-api.com/v1/historical/coverage?sport_key=basketball_nba&source=draftkings_open) started on October 5. A June game falls outside the second span. The first span alone cannot tell you whether that game has a closing price. Check a priced sample before choosing a plan. These dates describe fixtures, not when a quote reached a client.
+
+## Which NBA dates can I request?
+
+Both public tools work without a key. For a **separate keyed historical odds query**, count back from the time of your request to midnight UTC on the game date. Budget 10 credits for one NBA date, one moneyline market and one US region. Checking the archive summary does not download those odds.
+
+| Time since that UTC midnight | Example for one game date |
+|---|---|
+| 36 hours | [Start on Free](https://parlay-api.com/signup?utm_source=github&utm_medium=openapi&utm_campaign=nba_source_dates&utm_content=free_36h) with up to 48 hours of history |
+| 120 hours | [Choose Starter monthly](https://parlay-api.com/signup?tier=starter&billing_interval=month&utm_source=github&utm_medium=openapi&utm_campaign=nba_source_dates&utm_content=starter_120h) at $5 per month with up to 168 hours of history |
+
+[Estimate another date](https://jacobiusmakes.github.io/parlayapi-collections/archive-check/) for a listed source or [compare plan limits](https://parlay-api.com/pricing). The date checker covers selected source keys. Keep variants such as `draftkings_open` separate. If you have an account, [check your current plan](https://parlay-api.com/dashboard/billing).
+
 ## Import and test
 
 Open the [interactive browser console](https://jacobiusmakes.github.io/parlayapi-collections/) to execute either operation and inspect the response before connecting a client.
@@ -17,7 +36,9 @@ You can inspect the same requests directly.
 
 ```sh
 curl --fail --show-error 'https://parlay-api.com/v1/try/basketball_nba/odds'
+curl --fail --show-error 'https://parlay-api.com/v1/historical/coverage?sport_key=basketball_nba'
 curl --fail --show-error 'https://parlay-api.com/v1/historical/coverage?sport_key=basketball_nba&source=draftkings'
+curl --fail --show-error 'https://parlay-api.com/v1/historical/coverage?sport_key=basketball_nba&source=draftkings_open'
 ```
 
 ## Check a preview and archive together
@@ -30,7 +51,7 @@ uvx --from 'arazzo-runner==0.9.6' arazzo-runner execute-workflow openapi/check-s
   --inputs '{"sport_key":"basketball_nba","archive_source":"draftkings"}'
 ```
 
-The second request uses the sport key returned by the preview. The workflow checks the returned archive filters and reports the preview event count, source, archive row count and first and last game dates. A valid empty archive has zero rows and null date bounds. If a step fails or an output is missing, leave the result unknown. The preview and archive describe different scopes. Matching sport keys alone cannot establish that an archived row contains a particular live quote.
+The second request uses the sport key returned by the preview. The workflow checks the returned archive filters and reports the preview event count, source, archive row count and first and last game dates. A valid empty archive has zero rows and no date bounds. The service can return empty strings or null for those dates. If a step fails or an output is missing, leave the result unknown. The preview and archive describe different scopes. Matching sport keys alone cannot establish that an archived row contains a particular live quote.
 
 ## Interpret the response
 

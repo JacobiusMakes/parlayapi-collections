@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "ParlayAPI sports data preview",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "description": "Two public read-only operations for an odds preview and an archive coverage check."
   },
   "servers": [
@@ -71,8 +71,8 @@
     "/v1/historical/coverage": {
       "get": {
         "operationId": "getHistoricalCoverage",
-        "summary": "Check archive rows for one sport and one source",
-        "description": "Returns the reported count and date span for the two filters together. A span does not establish daily or market completeness.",
+        "summary": "List archive sources for a sport or check one exact source",
+        "description": "Omit source to list by_source entries for the sport. Copy an exact source key to narrow the query and check filters_applied. Keep source variants separate. Counts are archive rows. Game dates can include future fixtures, gaps or rows without prices. They do not establish quote times or complete coverage.",
         "parameters": [
           {
             "name": "sport_key",
@@ -88,8 +88,8 @@
           {
             "name": "source",
             "in": "query",
-            "required": true,
-            "description": "Exact archive source key.",
+            "required": false,
+            "description": "Omit this parameter to discover source keys. To filter, use an exact by_source[].source value.",
             "schema": {
               "type": "string",
               "minLength": 1,
@@ -99,7 +99,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Filtered archive summary. A valid pair can have zero recorded rows.",
+            "description": "Sport summary and source breakdown, optionally filtered to one source. Zero rows is a valid result.",
             "content": {
               "application/json": {
                 "schema": {
@@ -120,7 +120,39 @@
                         "total_rows": 0,
                         "earliest_date": "",
                         "latest_date": ""
-                      }
+                      },
+                      "by_source": []
+                    }
+                  },
+                  "sourceDiscovery": {
+                    "summary": "Fictional counts showing separate source keys for one sport",
+                    "value": {
+                      "filters_applied": {
+                        "sport_key": "basketball_nba",
+                        "source": null
+                      },
+                      "coverage_scope": {
+                        "counts_and_dates": "sport_source_intersection"
+                      },
+                      "summary": {
+                        "total_rows": 5,
+                        "earliest_date": "2026-05-01",
+                        "latest_date": "2026-05-04"
+                      },
+                      "by_source": [
+                        {
+                          "source": "draftkings",
+                          "rows": 3,
+                          "first_d": "2026-05-01",
+                          "last_d": "2026-05-04"
+                        },
+                        {
+                          "source": "draftkings_open",
+                          "rows": 2,
+                          "first_d": "2026-05-03",
+                          "last_d": "2026-05-04"
+                        }
+                      ]
                     }
                   }
                 }
@@ -278,6 +310,13 @@
           },
           "summary": {
             "$ref": "#/components/schemas/ArchiveSummary"
+          },
+          "by_source": {
+            "type": "array",
+            "description": "Use the exact keys returned for this sport. A source key does not establish a specific price or settlement rule.",
+            "items": {
+              "$ref": "#/components/schemas/ArchiveSource"
+            }
           }
         },
         "required": [
@@ -293,7 +332,11 @@
             "type": "string"
           },
           "source": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Null when no source was requested."
           }
         },
         "required": [
@@ -341,6 +384,38 @@
           "total_rows",
           "earliest_date",
           "latest_date"
+        ]
+      },
+      "ArchiveSource": {
+        "type": "object",
+        "properties": {
+          "source": {
+            "type": "string"
+          },
+          "rows": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "first_d": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Earliest reported game date."
+          },
+          "last_d": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Latest reported game date."
+          }
+        },
+        "required": [
+          "source",
+          "rows",
+          "first_d",
+          "last_d"
         ]
       }
     }
