@@ -25,6 +25,8 @@ aside{margin:12px 0 22px}aside p,details p{margin:12px 0}details{border-top:1px 
 @media(max-width:380px){.panel{padding:15px}.switches button{font-size:13px;padding:8px}.line small{font-size:12px}.amount{font-size:32px}.line strong{font-size:16px}}
 #room{font-size:14px;line-height:1.45;color:#dfece9;margin:0 0 16px}
 #decision{border-top:1px solid #48665f;padding-top:16px}
+#plan-source-note{font-size:13px;line-height:1.45;margin-top:14px;color:#ceded7}
+#fit{margin-top:10px}
 #decision .buttons{justify-content:flex-start;gap:10px 18px}
 #decision .cta{display:inline-flex;align-items:center;min-height:46px;text-align:center;justify-content:center}
 #decision .test{color:#fff;background:transparent;box-shadow:inset 0 0 0 1px #83aaa0}
@@ -45,6 +47,10 @@ aside{margin:12px 0 22px}aside p,details p{margin:12px 0}details{border-top:1px 
 #limitBox p{font-size:15px;line-height:1.45;margin:8px 0}#limitBox select{margin-bottom:5px}
 #applyLimit,#three{border:1px solid #28674f;background:#fff;color:#15583d;font-size:15px}
 #applyLimit{margin-top:6px;width:100%}#three{margin-top:12px}
+#windows{margin-top:12px;border-top:1px solid #b9d3c2;padding-top:10px}
+#windows strong{font-size:15px;color:#124934}
+#windows button{background:white;color:#15583d;font-size:15px;line-height:1.4;border:1px solid #28674f;width:100%;margin-top:7px;white-space:normal}
+#windows button:hover,#windows button:focus-visible{background:#15583d;color:white}
 #limitBox [hidden]{display:none}#limitText{font-variant-numeric:tabular-nums}
 #scenario{margin:12px 0}#scenario p{max-width:75ch;margin-top:9px}
 
@@ -127,6 +133,12 @@ aside{margin:12px 0 22px}aside p,details p{margin:12px 0}details{border-top:1px 
 <label>My ParlayAPI budget per month<select id="ceiling"></select></label>
 <p id="limitText" role="status" aria-live="polite"></p>
 <button id="applyLimit" type="button" hidden></button>
+<div id="windows" hidden>
+<strong id="window-title"></strong>
+<p>Keep every league and market. Choose how much of the month to cover.</p>
+<button type="button" id="fitDays" hidden></button>
+<button type="button" id="fitHours" hidden></button>
+</div>
 </div>
 </fieldset>
 <p class="small">Count one call per league per refresh. Adding a market increases the credits each call uses. A faster check can return the same price. The budget compares 1, 5, 15 and 60 minutes using a full monthly allowance.</p>
@@ -137,6 +149,7 @@ aside{margin:12px 0 22px}aside p,details p{margin:12px 0}details{border-top:1px 
 <div id="result">
 <div aria-live="polite" aria-atomic="true">
 <div id="usage">10,800 credits each</div>
+<small id="cadence">Every minute · 6 hours a day · 30 days</small>
 <small id="calc">10,800 calls × 1 market × 1 region</small>
 <div class="line"><div><strong>ParlayAPI</strong><small id="planA">Starter · 20,000 credits</small></div><div class="amount"><b id="priceA">$5</b><span> /mo</span></div></div>
 <div class="line"><div><strong>The Odds API</strong><small id="planB">20K · 20,000 credits</small></div><div class="amount"><b id="priceB">$30</b><span> /mo</span></div></div>
@@ -147,7 +160,7 @@ aside{margin:12px 0 22px}aside p,details p{margin:12px 0}details{border-top:1px 
 <div class="buttons"><a id="paid" class="cta" href="https://parlay-api.com/signup?tier=starter&amp;billing_interval=month&amp;utm_source=github_pages&amp;utm_medium=migration_lab&amp;utm_campaign=odds_cost_compare&amp;utm_content=monthly_starter">Choose Starter monthly ↗</a><a id="signup" class="cta test" href="https://parlay-api.com/signup?next=%2Fplayground%3Fsport%3Dbasketball_nba%26markets%3Dh2h%26interval%3D1%26hours%3D6%26days%3D30%26live%3D0%23project&amp;utm_source=github_pages&amp;utm_medium=migration_lab&amp;utm_campaign=odds_cost_compare&amp;utm_content=signup">Test for free ↗</a></div>
 <div id="routes"><a href="https://parlay-api.com/pricing">Check current plans</a><a id="project" href="https://parlay-api.com/playground?sport=basketball_nba&amp;markets=h2h&amp;interval=1&amp;hours=6&amp;days=30&amp;live=0#project">Open this setup</a></div>
 <p id="worked" hidden><span>Try a fictional basketball example</span><a id="exercise" target="_blank" rel="noopener noreferrer"></a></p>
-<small id="plan-source-note">Signup links can indicate a reopened schedule, the NFL example, the R or Python example, the consensus tool or the two-book comparison. For the comparison, the label may identify a link from the directory, the JavaScript SDK or social media. Monthly links can also indicate a visit from Google or the feed comparison. The label includes no search text or calculator inputs.</small>
+<small id="plan-source-note">Signup links can label the example, a shared schedule or your choice of days or hours. Monthly links can also label Google or the feed comparison. The labels omit search text, quotes and custom budgets.</small>
 <small id="fit">A free key gives you 1,000 credits to test. The full schedule here needs a paid plan.</small>
 <div id="share-workload" hidden>
 <button id="share-plan" type="button" aria-describedby="share-info">Copy schedule link</button>
@@ -277,6 +290,19 @@ aside{margin:12px 0 22px}aside p,details p{margin:12px 0}details{border-top:1px 
     }
     return null;
   }
+  // Keep each tick intact. Shorten only one dimension, in whole days or hours.
+  function windows(c,cap) {
+    const full=estimate(c);
+    const tier=parlay.find(row=>row[1]===cap);
+    if(!tier) throw new Error('Choose a monthly price limit.');
+    if(full.usage<=tier[0])return [];
+    const options=[];
+    for(const field of ['days','hours']){
+      const value=Math.floor(tier[0]/(full.usage/c[field]));
+      if(value>0)options.push({field,value,result:estimate({...c,[field]:value})});
+    }
+    return options;
+  }
   function compareQuote(planDollars, otherFee, switchFee) {
     function cents(text) {
       const parts = /^([0-9]{1,8})(?:\.([0-9]{1,2}))?$/.exec(text.trim());
@@ -340,7 +366,7 @@ aside{margin:12px 0 22px}aside p,details p{margin:12px 0}details{border-top:1px 
       checked:minute%interval===offset
     }));
   }
-  return {windowChecks,exercise,estimate,withinBudget,parlay,odds,compareQuote,nflBoard,scheduleHash,readSchedule};
+  return {windows,windowChecks,exercise,estimate,withinBudget,parlay,odds,compareQuote,nflBoard,scheduleHash,readSchedule};
 })();
 </script>
 <script>(() => {
@@ -468,11 +494,20 @@ aside{margin:12px 0 22px}aside p,details p{margin:12px 0}details{border-top:1px 
   // Tag an unchanged imported schedule or a deliberate selection from the NFL example.
   // Keep the referral label and never copy arbitrary URL parameters.
   let boardChoice=null;
+  const nbaStart='#schedule-v1/nba/1/6/30/1/h2h-spreads-totals';
+  const nbaEntry=location.search==='?via=nba_window' && entryHash===nbaStart &&
+    (!document.referrer || document.referrer==='https://jacobiusmakes.github.io/parlayapi-collections/');
+  let windowSelection=null;
   function planLink(href,c){
     const key=JSON.stringify(c);
     const link=new URL(href);
     const lesson=key===sharedChoice && key!==boardChoice && priceModel.scheduleHash(c)===entryHash && reader;
-    if(!lesson && (key===boardChoice || key===sharedChoice)){
+    const fullExample=nbaEntry && key===sharedChoice && priceModel.scheduleHash(c)===nbaStart;
+    if(fullExample || (windowSelection && key===windowSelection.key)){
+      link.searchParams.set('utm_medium','api_reference');
+      link.searchParams.set('utm_campaign','nba_window_fit');
+      link.searchParams.set('utm_content',(fullExample?'full':windowSelection.field)+'_'+link.searchParams.get('utm_content'));
+    } else if(!lesson && (key===boardChoice || key===sharedChoice)){
       link.searchParams.set('utm_campaign',key===boardChoice?'nfl_board_check':'schedule_reopen');
     } else if(lesson || comparison) {
       const [source,medium,campaign]=lesson || comparison;
@@ -500,6 +535,11 @@ aside{margin:12px 0 22px}aside p,details p{margin:12px 0}details{border-top:1px 
     shareLink='';
     apply.hidden=true;
     el('limitText').textContent='';
+    el('windows').hidden=true;
+    for(const id of ['fitDays','fitHours']){
+      el(id).hidden=true;
+      text(id,'');
+    }
     const c=choice();
     if(JSON.stringify(c)!==boardChoice) boardChoice=null;
     if(sharedChoice && JSON.stringify(c)!==sharedChoice){
@@ -545,7 +585,21 @@ aside{margin:12px 0 22px}aside p,details p{margin:12px 0}details{border-top:1px 
         apply.hidden=false;
       }
     }
+    const options=priceModel.windows(c,Number(ceiling.value));
+    if(options.length){
+      text('window-title','Keep '+c.interval+'-minute checks');
+      for(const {field,value,result} of options){
+        const id=field==='days'?'fitDays':'fitHours';
+        const unit=field==='days'?'day':'hour';
+        const length=value+' '+unit+(value===1?'':'s')+(field==='days'?' per month':' per day');
+        text(id,'Use '+length+' · '+fmt(result.usage)+' credits · '+result.a[2]);
+        el(id).hidden=false;
+      }
+      el('windows').hidden=false;
+    }
     const calc=fmt(r.calls)+' calls × '+c.markets.length+' market'+(c.markets.length>1?'s':'')+' × 1 region';
+    const cadence=c.interval===1?'Every minute':'Every '+c.interval+' minutes';
+    text('cadence',cadence+' · '+c.hours+(c.hours===1?' hour':' hours')+' a day · '+c.days+(c.days===1?' day':' days'));
     text('calc',calc);
     text('mobile','ParlayAPI $'+r.a[1]+' · The Odds API $'+r.b[1]+' ↓');
     text('usage',fmt(r.usage)+' credits each');
@@ -557,7 +611,8 @@ aside{margin:12px 0 22px}aside p,details p{margin:12px 0}details{border-top:1px 
     text('gap',r.delta===0?'Both free plans have enough credits.':'The listed plans differ by $'+Math.abs(r.delta)+' a month.');
     const left=fmt(r.spare)+' credit'+(r.spare===1?'':'s');
     const refresh=fmt(r.slack)+' more full refresh'+(r.slack===1?'':'es');
-    text('room',r.a[2]+' would leave '+left+' for the month ('+refresh+').'+(r.monthly?' Check coverage and current terms before buying.':''));
+    const warning=r.a[1]>Number(ceiling.value)?'This schedule exceeds the selected budget. ':'';
+    text('room',warning+r.a[2]+' would leave '+left+' for the month ('+refresh+').'+(r.monthly?' Check coverage and current terms before buying.':''));
     if(r.monthly){
       paid.href=monthlyEntry(planLink(r.monthly,c));
       paid.textContent='Choose '+r.a[2]+' monthly ↗';
@@ -628,7 +683,7 @@ aside{margin:12px 0 22px}aside p,details p{margin:12px 0}details{border-top:1px 
     if (hash === location.hash) return;
     try {
       // A changed schedule is no longer the tutorial starting point.
-      const target=location.search && /^\?via=(r_sampling|r_shift|python_scoreboard)$/.test(location.search)
+      const target=location.search && /^\?via=(r_sampling|r_shift|python_scoreboard|nba_window)$/.test(location.search)
         ? location.pathname+hash : hash;
       history.replaceState(history.state, '', target);
     } catch {
@@ -636,6 +691,7 @@ aside{margin:12px 0 22px}aside p,details p{margin:12px 0}details{border-top:1px 
     }
   }
   function resetBrokenLink() {
+    windowSelection=null;
     if (brokenLink) {
       brokenLink=false;
       el('restored').hidden=true;
@@ -648,15 +704,27 @@ aside{margin:12px 0 22px}aside p,details p{margin:12px 0}details{border-top:1px 
     fields.forEach((key,j)=>el(key).value=presets[i][j]);
     checks.forEach((box,j)=>box.checked=j<presets[i][4]);paintEdit();
   }));
-  apply.addEventListener('click',()=>{
-    const c=choice();
-    let offer;
-    try {offer=priceModel.withinBudget(c,Number(ceiling.value));} catch { paint();return; }
-    if (!offer || ![1,5,15,60].includes(c.interval)) {paint();return;}
-    el('interval').value=String(offer.interval);
+  function fitBudget(field){
+    if(brokenLink)return;
+    const c=choice(), cap=Number(ceiling.value);
+    const fromExample=nbaEntry && sharedChoice===JSON.stringify(c) && cap===5;
+    windowSelection=null;
+    let value;
+    try {
+      value=field==='interval' ? priceModel.withinBudget(c,cap)?.interval :
+        priceModel.windows(c,cap).find(item=>item.field===field)?.value;
+    } catch { paint(); return; }
+    if(!value){paint();return;}
+    el(field).value=String(value);
+    if(fromExample && field!=='interval' && priceModel.scheduleHash(c)===nbaStart){
+      windowSelection={field,key:JSON.stringify(choice())};
+    }
     paintEdit();
     el('prices').focus();
-  });
+  }
+  apply.addEventListener('click',()=>fitBudget('interval'));
+  el('fitDays').addEventListener('click',()=>fitBudget('days'));
+  el('fitHours').addEventListener('click',()=>fitBudget('hours'));
   el('three').addEventListener('click',()=>{
     resetBrokenLink();
     fields.forEach((key,j)=>el(key).value=[1,8,30,3][j]);
@@ -713,6 +781,7 @@ aside{margin:12px 0 22px}aside p,details p{margin:12px 0}details{border-top:1px 
     if(!location.hash.startsWith('#schedule'))return;
     const found=priceModel.readSchedule(location.hash);
     const notice=el('restored');
+    windowSelection=null;
     brokenLink=!found;
     notice.hidden=false;
     notice.classList.toggle('invalid',!found);
@@ -745,6 +814,10 @@ aside{margin:12px 0 22px}aside p,details p{margin:12px 0}details{border-top:1px 
   }
   el('controls').disabled=false;
   el('limitBox').hidden=false;
+  if(nbaEntry && sharedChoice && ceiling.value==='5'){
+    el('restored').textContent='NBA moneylines, spreads and totals · One US region · Every minute for six hours a day, 30 days a month. Choose fewer days or shorter sessions below to stay within $5.';
+    el('restored').scrollIntoView({block:'start'});
+  }
   el('three').hidden=false;
   el('switch-controls').hidden=false;
   function nflCheck() {
