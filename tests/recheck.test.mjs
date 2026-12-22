@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {example,selection} from '../docs/two-books/check.mjs';
-import {capture,movement,pickComparison,schedules} from '../docs/two-books/recheck.mjs';
+import {capture,movement,pickComparison,schedules,windowBudget,budgetLink} from '../docs/two-books/recheck.mjs';
 
 const id='a'.repeat(32);
 const at=seconds=>new Date(Date.parse('2026-01-10T19:02:00Z')+seconds*1000).toISOString();
@@ -140,5 +140,34 @@ test('repeat schedules separate a free project from a monthly paid selection',()
       utm_campaign:'two_book_sample',utm_content:'monthly_directory_'+code
     });
     assert.equal(base.searchParams.get('next'),league.next);
+  }
+});
+
+const slate=(...starts)=>starts.map(commence_time=>({commence_time,commence_time_reported:true}));
+test('count distinct minute ticks in the hour before each reported start',()=>{
+  const five=slate('2026-12-22T00:40:00Z','2026-12-22T00:10:00Z','2026-12-22T00:11:00Z',
+                   '2026-12-22T03:30:00Z','2026-12-22T03:10:00Z');
+  const received='2026-12-22T03:56:59Z';
+  assert.deepEqual(windowBudget(five,received),{minutes:170,hours:3});
+  assert.deepEqual(windowBudget(five.reverse(),received),{minutes:170,hours:3});
+  assert.deepEqual(windowBudget(slate(before,before),before),{minutes:60,hours:1});
+  assert.deepEqual(windowBudget(slate(at(-3600),at(0)),before),{minutes:120,hours:2});
+  assert.deepEqual(windowBudget(slate(before,'2026-01-10T14:02:20-05:00'),after),{minutes:60,hours:1});
+  assert.deepEqual(windowBudget(slate(at(0),at(1)),after),{minutes:61,hours:2});
+});
+test('never infer a past slate from empty, mixed, invalid or unreported times',()=>{
+  for(const events of [[],slate(before,at(90)),slate(null),slate('2025-02-30T00:00:00Z'),
+    slate('2025-02-20T00:00:00'),[{commence_time:before}], [{commence_time:before,commence_time_reported:false}],
+    [{commence_time:before,commence_time_reported:'true'}]])
+    assert.equal(windowBudget(events,after),null);
+  assert.equal(windowBudget(slate(before),'bad'),null);
+});
+test('budget opens one league and one market without sharing any game data',()=>{
+  for(const league of ['nba','nfl','nhl']){
+    const current=selection(league);
+    const url=budgetLink(current,3,new URL('https://parlay-api.com/signup?utm_source=github&utm_medium=api_client&utm_content=collections&next=private#game=secret'));
+    assert.equal(url.origin+url.pathname+url.hash,'https://parlay-api.com/playground#plan');
+    assert.deepEqual(Object.fromEntries(url.searchParams),{sport:current.key,markets:'h2h',interval:'1',hours:'3',days:'20',live:'0',
+      utm_source:'github',utm_medium:'api_client',utm_campaign:'two_book_windows',utm_content:'collections_'+league});
   }
 });

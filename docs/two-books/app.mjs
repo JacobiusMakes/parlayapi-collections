@@ -1,5 +1,5 @@
 import {rivals, initialRival, inspect, linkedGame, example, selection, initialLeague, comparePair, compareClocks, payouts} from './check.mjs?v=pair9';
-import {capture, movement, pickComparison, schedules} from './recheck.mjs?v=2';
+import {capture, movement, pickComparison, schedules, windowBudget, budgetLink} from './recheck.mjs?v=3';
 
 const el=id=>document.getElementById(id);
 const campaigns=new Map([
@@ -171,6 +171,30 @@ function showMovement(item,compared) {
   add(box,'small','Prices could have moved between checks.');
 }
 
+function showBudget(list, games, {minutes,hours}) {
+  const card=add(list,'aside','');
+  card.className='handoff schedule';
+  add(card,'h3','Budget for a similar '+current.label+' slate');
+  const n=value=>value.toLocaleString('en-US');
+  const shared=games*60-minutes;
+  add(card,'p','Check once a minute for an hour before each start. One '+current.label+
+    ' request can cover overlapping games.'+(shared ? ' That takes '+minutes+' calls instead of '+games*60+'.' : ' That takes '+minutes+' calls.'));
+  const choices=add(card,'div','');
+  choices.className='choices';
+  const estimates=[['20 similar game days',minutes*20]];
+  if(minutes!==hours*60) estimates.push(['Calculator · '+hours+' h/day × 20',hours*60*20]);
+  for (const [label,amount] of estimates) {
+    const option=add(choices,'div','');
+    add(option,'strong',n(amount)+' credits');
+    add(option,'p',label);
+  }
+  add(card,'p','One US moneyline request per check. The calculator rounds up to whole hours. Try a slower interval to compare plans.');
+  const link=add(card,'a','Compare '+current.label+' plans ↗');
+  link.className='jump';
+  link.id='window-cost';
+  link.href=budgetLink(current,hours,signupBase).href;
+}
+
 function render(board, time) {
   const {rows,complete}=inspect(board,time ? current.key : example.sport_key,time ? rival : 'fanduel');
   const reading=time ? capture(board,current.key,rival,time) : null;
@@ -186,7 +210,9 @@ function render(board, time) {
     ordered.unshift(match);
   }
   const changes=new Map(ordered.map(row=>[row,movement(previous,reading,row.id)]));
-  const firstPair=pickComparison(ordered,totals,changes);
+  const budget=time && windowBudget(board.events,time);
+  if(budget) showBudget(list,rows.length,budget);
+  const firstPair=budget ? null : pickComparison(ordered,totals,changes);
   const count=rows.filter(row=>totals.get(row)).length;
   for(const row of ordered){
     const item=add(list,'article','');
@@ -257,9 +283,12 @@ function render(board, time) {
       : 'No match for your game in this sample.';
     if(!rows.length) el('receipt').textContent='The check returned zero games.';
   }
+  if(budget) {
+    el('receipt').textContent='Every scheduled start in this sample has passed. These are snapshots. Game status and current availability are unknown. '+el('receipt').textContent;
+  }
   el('reset').hidden=!time;
 
-  if(time && rows.length && !count) el('receipt').textContent+=' · Try another league or check your game in the request builder below.';
+  if(time && !budget && rows.length && !count) el('receipt').textContent+=' · Try another league or check your game in the request builder below.';
   el('again').hidden=!reading || !(target ? reading.games[target] : Object.keys(reading.games).length);
   previous=reading;
   savedSample=time ? board : null;
