@@ -22,3 +22,17 @@ An empty array gives `empty_response`. An HTTP error gives `http_error`. The sum
 Both exports ran in the n8n 2.49.9 Server CLI with outbound networking disabled. A separate credential test routed the HTTP node to a local fixture, which received one GET with the expected filters and a fictional header value. It returned an empty array. The workflow reported an empty response and read the fixture’s credit headers. The test used zero account credits.
 
 The exports disable saved manual executions and saved success and error data in their workflow settings. Your instance, editor, and infrastructure can still retain results. [n8n import instructions](https://docs.n8n.io/workflows/export-import/) · [Header Auth credentials](https://docs.n8n.io/integrations/builtin/credentials/httprequest/)
+
+## Odds to your own sheet or message, every hour
+
+[Workflow JSON](https://raw.githubusercontent.com/JacobiusMakes/parlayapi-collections/main/n8n/odds-to-sheet-or-message-hourly.json). You get one row per NBA game that has not started: the best moneyline for each side, the book, when that book was last read and a ready `message` line. The last step does nothing until you connect your own sheet, email or chat node.
+
+Cost: 1 credit per run. At one run an hour that is 24 a day, 720 in 30 days and 744 in 31, inside the free 1,000 credits a month if nothing else uses the key. Manual test runs cost 1 each.
+
+1. In n8n choose **Import from File** and select the download.
+2. On **Get NBA moneylines**, create a **Header Auth** credential with name `X-API-Key` and your key as the value. [Free key](https://parlay-api.com/signup), no card.
+3. Choose **Execute workflow**, check the rows, add your own last node, then publish (activate) the workflow.
+
+For another sport change `basketball_nba` in the URL. To compare only your books, fill `BOOKS` in the code step. Exchange and prediction market prices are before their fees. Check a price at the book before using it.
+
+For your own use; public display of odds needs a separate agreement ([Terms](https://parlay-api.com/terms)). Not betting advice. 21+.

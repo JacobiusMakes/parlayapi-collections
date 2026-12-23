@@ -1,0 +1,147 @@
+{
+  "name": "Odds to your own sheet or message, every hour",
+  "nodes": [
+    {
+      "id": "7b1c2e40-0000-4000-8000-000000000001",
+      "name": "Every hour",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        200
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 1
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "7b1c2e40-0000-4000-8000-000000000002",
+      "name": "Get NBA moneylines",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        240,
+        200
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "https://parlay-api.com/v1/sports/basketball_nba/odds",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "regions",
+              "value": "us"
+            },
+            {
+              "name": "markets",
+              "value": "h2h"
+            },
+            {
+              "name": "oddsFormat",
+              "value": "american"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 30000,
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "7b1c2e40-0000-4000-8000-000000000003",
+      "name": "Best price per side",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        200
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// One item comes in per game. One row goes out per game that has not started.\nconst BOOKS = [];      // e.g. ['draftkings', 'fanduel']; empty means every book in the response\nconst MAX_AGE_MIN = 15; // leave out books last read longer ago than this\n\nconst now = Date.now();\nconst rows = [];\nfor (const { json: game } of $input.all()) {\n  if (!game.home_team || !(Date.parse(game.commence_time) > now)) continue;\n  const best = {};\n  const used = new Set();\n  for (const book of game.bookmakers ?? []) {\n    if (BOOKS.length && !BOOKS.includes(book.key)) continue;\n    // The book's last_update is when it was last read. A market's last_update is when its\n    // price last changed, so a steady price would look old.\n    const time = book.last_update;\n    if (now - Date.parse(time) > MAX_AGE_MIN * 60000) continue;\n    for (const market of book.markets ?? []) {\n      if (market.key !== 'h2h') continue;\n      for (const o of market.outcomes ?? []) {\n        const side = o.name === game.home_team ? 'home'\n          : o.name === game.away_team ? 'away' : o.name === 'Draw' ? 'draw' : null;\n        if (!side || typeof o.price !== 'number') continue;\n        used.add(book.key);\n        // In American odds the larger number always pays more.\n        if (!best[side] || o.price > best[side].price) {\n          best[side] = { price: o.price, book: book.title ?? book.key, time };\n        }\n      }\n    }\n  }\n  if (!best.home || !best.away) continue;\n  const show = s => `${s.price > 0 ? '+' : ''}${s.price} at ${s.book}`;\n  rows.push({ json: {\n    checked_at: new Date(now).toISOString(),\n    starts_at: game.commence_time,\n    away_team: game.away_team,\n    home_team: game.home_team,\n    away_price: best.away.price,\n    away_book: best.away.book,\n    away_price_read_at: best.away.time,\n    home_price: best.home.price,\n    home_book: best.home.book,\n    home_price_read_at: best.home.time,\n    draw_price: best.draw?.price ?? '',\n    draw_book: best.draw?.book ?? '',\n    books_compared: used.size,\n    message: `${game.away_team} at ${game.home_team}: ${game.away_team} ${show(best.away)}, `\n      + `${game.home_team} ${show(best.home)}` + (best.draw ? `, draw ${show(best.draw)}` : ''),\n  } });\n}\nreturn rows;\n"
+      }
+    },
+    {
+      "id": "7b1c2e40-0000-4000-8000-000000000004",
+      "name": "Connect your sheet or message here",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        720,
+        200
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "7b1c2e40-0000-4000-8000-000000000005",
+      "name": "Read first",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        -120
+      ],
+      "parameters": {
+        "width": 560,
+        "height": 260,
+        "content": "## 1 credit per run\n1. On **Get NBA moneylines** create a Header Auth credential: Name `X-API-Key`, Value your key.\n2. Another sport: change `basketball_nba` in the URL.\n3. Add your Google Sheets, email or chat node after the last step.\n\nFor your own use. Public display of odds needs a separate agreement. Not betting advice. 21+."
+      }
+    }
+  ],
+  "connections": {
+    "Every hour": {
+      "main": [
+        [
+          {
+            "node": "Get NBA moneylines",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get NBA moneylines": {
+      "main": [
+        [
+          {
+            "node": "Best price per side",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Best price per side": {
+      "main": [
+        [
+          {
+            "node": "Connect your sheet or message here",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "tags": []
+}
