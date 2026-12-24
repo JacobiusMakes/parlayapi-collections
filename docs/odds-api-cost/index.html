@@ -205,7 +205,7 @@ aside{margin:12px 0 22px}aside p,details p{margin:12px 0}details{border-top:1px 
 </div>
 <p id="prop-total" role="status">384 refreshes × 4 queries × 1 page = 1,536 requests</p>
 <p class="small">Assumes the same page count each time and no retries. Count each additional page you actually fetch. Props use a separate route, so these requests stay outside the game odds plan estimate above. Check the current <a href="https://parlay-api.com/docs#credits">credit cost</a> before choosing a plan.</p>
-<p><a href="https://parlay-api.com/v1/sandbox/sports/americanfootball_nfl/props?markets=player_pass_yds">Open fictional NFL passing yards JSON without a key</a>. In <code>props[]</code>, match <code>player</code>, <code>bookmaker</code> and <code>line</code>. Inspect <code>over_price</code> and <code>under_price</code> separately. This sample tests parsing only.</p>
+<p><a href="https://parlay-api.com/v1/sandbox/sports/americanfootball_nfl/props?markets=player_pass_yds">Open fictional NFL passing yards JSON without a key</a>. The answer is a list of rows. In each row match <code>player</code>, <code>bookmaker</code> and <code>line</code>. Inspect <code>over_price</code> and <code>under_price</code> separately. This sample tests parsing only.</p>
 <p><a href="https://parlay-api.com/signup?utm_source=github_pages&amp;utm_medium=developer_example&amp;utm_campaign=nfl_passing_yards&amp;utm_content=props_coverage">Get a key for the NFL coverage check</a>. Run <code>GET /v1/sports/americanfootball_nfl/props/coverage</code> with your filters before requesting prices. Verify the exact player and side on a priced response.</p>
 </section>
 <section class="panel" id="switch-cost" aria-labelledby="switch-title">

@@ -123,28 +123,29 @@ CATALOG = [
     dict(folder="keyed", name="NFL odds (keyed)", method="GET", path="/v1/sports/americanfootball_nfl/odds",
          query=[["regions", "us"], ["markets", "h2h"]],
          headers=[["X-API-Key", "{{apiKey}}"]],
-         docs="Read US head-to-head odds for the NFL. Bookmaker availability varies by fixture, filters and plan. Review the odds route in /v1/meta/credit-costs before sending."),
+         docs="Costs 1 credit. Read US head-to-head odds for the NFL. Bookmaker availability varies by fixture, filters and plan. Other markets and regions cost more, see /v1/meta/credit-costs."),
     dict(folder="keyed", name="NFL player props (keyed)", method="GET",
          path="/v1/sports/americanfootball_nfl/props", query=[],
          headers=[["X-API-Key", "{{apiKey}}"]],
-         docs="Metered player props for an account with access. Use the keyless NFL sandbox request to practice. Check current plan access and costs before sending this request."),
+         docs="Costs 3 credits and works with a Free key. Use the keyless NFL sandbox request to practice. An empty list means no props are posted for the NFL right now."),
     dict(folder="keyed", name="NFL arbitrage (keyed)", method="GET",
          path="/v1/sports/americanfootball_nfl/arbitrage", query=[],
          headers=[["X-API-Key", "{{apiKey}}"]],
-         docs="Read available pre-match arbitrage opportunities. Check /v1/meta/credit-costs for this route before sending."),
+         docs="Costs 10 credits. Read available pre-match arbitrage opportunities. An empty list means none were found."),
     dict(folder="keyed", name="Account usage (keyed)", method="GET", path="/v1/account", query=[],
          headers=[["X-API-Key", "{{apiKey}}"]],
          docs="Check your remaining credits and current billing period usage. " + SIGNUP),
     dict(folder="keyed", name="the-odds-api compat: /v4/sports (keyed)", method="GET", path="/v4/sports",
-         query=[["apiKey", "{{apiKey}}"]],
-         docs="Read the /v4 sports catalogue using your private apiKey variable. Compare the sport and event identifiers, response fields and credit costs your application relies on before migrating."),
+         query=[],
+         headers=[["X-API-Key", "{{apiKey}}"]],
+         docs="Read the /v4 sports catalogue with your key in the X-API-Key header, so it stays out of the address. Compare the sport and event identifiers, response fields and credit costs your application relies on before migrating."),
     dict(folder="keyed", name="NBA player points across sportsbook and DFS sources (keyed)",
          method="GET", path="/v1/sports/basketball_nba/props",
          query=[["markets", "player_points"], ["bookmakers", "draftkings,prizepicks,underdog"],
                 ["dfsOdds", "midpoint"], ["limit", "25"]],
          headers=[["X-API-Key", "{{apiKey}}"]], bruno_slug="nba-player-points-dfs-keyed",
          insomnia_id="req_nba_player_points_dfs",
-         docs='Optional metered request. Requires a key with player-props access. Compare matching events, players, market periods and lines. For legacy flat-payout DFS rows, midpoint prices are normalized comparison values. A source can be absent and a 25-row page can be incomplete.'),
+         docs='Optional request, 3 credits, works with a Free key. Compare matching events, players, market periods and lines. For legacy flat-payout DFS rows, midpoint prices are normalized comparison values. A source can be absent and a 25-row page can be incomplete.'),
     # ---- MCP ----
     dict(folder="mcp", name="MCP: initialize", method="POST", path="/mcp/http", query=[],
          headers=[["Content-Type", "application/json"], ["Accept", "application/json, text/event-stream"]],
@@ -189,7 +190,7 @@ def write_bruno():
                    "ignore": ["node_modules", ".git"]}, f, indent=2)
         f.write("\n")
     with open(os.path.join(broot, "environments", "Default.bru"), "w") as f:
-        f.write("vars {\n  baseUrl: https://parlay-api.com\n  apiKey: paste_your_free_key_here\n}\n")
+        f.write("vars {\n  baseUrl: https://parlay-api.com\n  apiKey: YOUR_API_KEY\n}\n")
 
     seq_by_folder = {}
     for req in CATALOG:
@@ -308,7 +309,7 @@ def write_insomnia():
          "description": DESCRIPTION, "scope": "collection"},
         {"_id": "env_parlayapi_base", "_type": "environment", "parentId": "wrk_parlayapi",
          "name": "Base Environment",
-         "data": {"baseUrl": BASE, "apiKey": "paste_your_free_key_here"}},
+         "data": {"baseUrl": BASE, "apiKey": "YOUR_API_KEY"}},
     ]
     for i, (fkey, (display, _)) in enumerate(FOLDERS.items(), start=1):
         fid = f"fld_parlayapi_{fkey}"

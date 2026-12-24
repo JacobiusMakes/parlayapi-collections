@@ -1,7 +1,7 @@
 {
   "_type": "export",
   "__export_format": 4,
-  "__export_date": "2026-12-24T14:18:43.000Z",
+  "__export_date": "2026-12-24T16:35:25.000Z",
   "__export_source": "parlayapi-collections",
   "resources": [
     {
@@ -18,7 +18,7 @@
       "name": "Base Environment",
       "data": {
         "baseUrl": "https://parlay-api.com",
-        "apiKey": "paste_your_free_key_here"
+        "apiKey": "YOUR_API_KEY"
       }
     },
     {
@@ -361,7 +361,7 @@
       "_type": "request",
       "parentId": "fld_parlayapi_keyed",
       "name": "NFL odds (keyed)",
-      "description": "Read US head-to-head odds for the NFL. Bookmaker availability varies by fixture, filters and plan. Review the odds route in /v1/meta/credit-costs before sending.",
+      "description": "Costs 1 credit. Read US head-to-head odds for the NFL. Bookmaker availability varies by fixture, filters and plan. Other markets and regions cost more, see /v1/meta/credit-costs.",
       "method": "GET",
       "url": "{{ _.baseUrl }}/v1/sports/americanfootball_nfl/odds",
       "parameters": [
@@ -387,7 +387,7 @@
       "_type": "request",
       "parentId": "fld_parlayapi_keyed",
       "name": "NFL player props (keyed)",
-      "description": "Metered player props for an account with access. Use the keyless NFL sandbox request to practice. Check current plan access and costs before sending this request.",
+      "description": "Costs 3 credits and works with a Free key. Use the keyless NFL sandbox request to practice. An empty list means no props are posted for the NFL right now.",
       "method": "GET",
       "url": "{{ _.baseUrl }}/v1/sports/americanfootball_nfl/props",
       "parameters": [],
@@ -404,7 +404,7 @@
       "_type": "request",
       "parentId": "fld_parlayapi_keyed",
       "name": "NFL arbitrage (keyed)",
-      "description": "Read available pre-match arbitrage opportunities. Check /v1/meta/credit-costs for this route before sending.",
+      "description": "Costs 10 credits. Read available pre-match arbitrage opportunities. An empty list means none were found.",
       "method": "GET",
       "url": "{{ _.baseUrl }}/v1/sports/americanfootball_nfl/arbitrage",
       "parameters": [],
@@ -438,16 +438,16 @@
       "_type": "request",
       "parentId": "fld_parlayapi_keyed",
       "name": "the-odds-api compat: /v4/sports (keyed)",
-      "description": "Read the /v4 sports catalogue using your private apiKey variable. Compare the sport and event identifiers, response fields and credit costs your application relies on before migrating.",
+      "description": "Read the /v4 sports catalogue with your key in the X-API-Key header, so it stays out of the address. Compare the sport and event identifiers, response fields and credit costs your application relies on before migrating.",
       "method": "GET",
       "url": "{{ _.baseUrl }}/v4/sports",
-      "parameters": [
+      "parameters": [],
+      "headers": [
         {
-          "name": "apiKey",
+          "name": "X-API-Key",
           "value": "{{ _.apiKey }}"
         }
       ],
-      "headers": [],
       "metaSortKey": 600
     },
     {
@@ -455,7 +455,7 @@
       "_type": "request",
       "parentId": "fld_parlayapi_keyed",
       "name": "NBA player points across sportsbook and DFS sources (keyed)",
-      "description": "Optional metered request. Requires a key with player-props access. Compare matching events, players, market periods and lines. For legacy flat-payout DFS rows, midpoint prices are normalized comparison values. A source can be absent and a 25-row page can be incomplete.",
+      "description": "Optional request, 3 credits, works with a Free key. Compare matching events, players, market periods and lines. For legacy flat-payout DFS rows, midpoint prices are normalized comparison values. A source can be absent and a 25-row page can be incomplete.",
       "method": "GET",
       "url": "{{ _.baseUrl }}/v1/sports/basketball_nba/props",
       "parameters": [

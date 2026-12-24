@@ -106,7 +106,7 @@ Most of the collection needs **no API key at all**. Import it and press send.
 
 **Keyless folders**
 
-- **Sandbox**: sports list, NFL odds (h2h, spreads, totals), player props, arbitrage, events, scores. Labeled example data for rehearsing requests. The NFL sandbox props response wraps its rows in a `props` array. The default keyed props route returns a flat list.
+- **Sandbox**: sports list, NFL odds (h2h, spreads, totals), player props, arbitrage, events, scores. Labeled example data for rehearsing requests. The sandbox props answer and the default keyed props answer are both a flat list of rows.
 - **Live scoreboard**: sports on the board, event search, and the command center feed behind [parlay-api.com/live](https://parlay-api.com/live).
 - **Calculators**: Kelly stake sizing, edge/EV, hedging, and free bet conversion.
 - **Meta and discovery**: per-endpoint credit costs and machine-readable API info.
@@ -164,45 +164,31 @@ To explore the other requests, import [the v4 collection file](insomnia/ParlayAP
 ### HTTPie
 
 - **HTTPie Desktop / Web**: import the Postman collection file (HTTPie's importer accepts Postman v2.1).
+
 With [HTTPie CLI](https://httpie.io/docs/cli) installed, run this from the repository root to read one fictional NFL scoreboard. It needs no account key.
 
 ```sh
 sh httpie/keyless.sh --first
 ```
 
-Find a game with `is_sandbox: true` and `completed: true`. Match each entry in `scores` to the home or away team by its `name`. The December 5 sample returned three fictional games. One had the string `"0"` for both teams. Keep both zeroes when parsing the score. If a team's score is missing, leave it unknown.
+Find a game with `is_sandbox: true` and `completed: true`. Match each entry in `scores` to the home or away team by its `name`. On December 24, 2026 the sample had three fictional games, one with the string `"0"` for both teams. Keep both zeroes when parsing the score. If a team's score is missing, leave it unknown.
 
 Use `sh httpie/keyless.sh --all` for the full keyless collection. The script stops on an HTTP error, including a 429. The no-argument command also runs the full collection. For account-backed research, [set up your own API key](https://parlay-api.com/signup?utm_source=github&utm_medium=api_client&utm_campaign=httpie_first_score) and check access and request costs for the route you need.
 
 ## Verified against production
 
-The keyless folder is CI-runnable and was verified against live production on 2026-08-27 with `@usebruno/cli` 4.0.0 (`npx @usebruno/cli run keyless -r --env Default`). Each request asserts HTTP 200:
+All 16 keyless requests passed on 2026-12-24 with `@usebruno/cli` (16 of 16 requests and assertions). To run the same check today:
 
-```
-keyless/calculators/kelly-stake-calculator (200 OK) - 270 ms
-keyless/calculators/edge-calculator (200 OK) - 345 ms
-keyless/calculators/hedge-calculator (200 OK) - 199 ms
-keyless/calculators/free-bet-conversion-calculator (200 OK) - 136 ms
-keyless/live/live-sports-on-the-board (200 OK) - 297 ms
-keyless/live/live-search-events (200 OK) - 558 ms
-keyless/live/live-command-center (200 OK) - 721 ms
-keyless/meta/credit-costs-per-endpoint (200 OK) - 209 ms
-keyless/meta/api-info-and-discovery (200 OK) - 160 ms
-keyless/prediction-markets/search-prediction-markets (200 OK) - 7852 ms
-keyless/sandbox/list-sandbox-sports (200 OK) - 226 ms
-keyless/sandbox/sandbox-nfl-odds-h2h-spreads-totals (200 OK) - 236 ms
-keyless/sandbox/sandbox-nfl-player-props (200 OK) - 148 ms
-keyless/sandbox/sandbox-nfl-arbitrage (200 OK) - 135 ms
-keyless/sandbox/sandbox-nfl-events (200 OK) - 161 ms
-keyless/sandbox/sandbox-nfl-scores (200 OK) - 161 ms
-
-Status: PASS | Requests: 16 (16 Passed) | Assertions: 16/16
+```sh
+cd bruno/parlayapi
+npx @usebruno/cli run keyless -r --env Default
 ```
 
 ## Quotas, honestly
 
 - The **keyless folders cost nothing and need no account**: sandbox, live scoreboard, calculators, meta, and prediction-market search. The sandbox generates fictional examples. The scoreboard and prediction-market search return the current published records. Keyless surfaces are rate-limited per IP, so do not hammer them.
-- Keyed requests use your account's plan and the cost of the selected route and filters. Check [current plans](https://parlay-api.com/pricing) and [route cost metadata](https://parlay-api.com/v1/meta/credit-costs) before running a folder. A successful HTTP response can contain an empty market or event list.
+- Keyed requests use your account's plan and the cost of the selected route and filters. Check [current plans](https://parlay-api.com/pricing) and [route cost metadata](https://parlay-api.com/v1/meta/credit-costs) before running a folder. A successful HTTP response can contain an empty market or event list, for example when a sport is between seasons or no book has posted the market yet.
+- If a keyed request fails, read `detail.error` and `detail.message`. HTTP 401 means the key is missing or wrong. HTTP 403 with `OUT_OF_USAGE_CREDITS` means the month's credits are used up; retrying will not help before the reset, shown in `credits_reset_at`. HTTP 429 means too many requests; wait for the time in `Retry-After`.
 - Paid tiers and current prices: [parlay-api.com/pricing](https://parlay-api.com/pricing).
 
 ## Related

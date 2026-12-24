@@ -541,7 +541,7 @@
                 }
               ]
             },
-            "description": "Read US head-to-head odds for the NFL. Bookmaker availability varies by fixture, filters and plan. Review the odds route in /v1/meta/credit-costs before sending."
+            "description": "Costs 1 credit. Read US head-to-head odds for the NFL. Bookmaker availability varies by fixture, filters and plan. Other markets and regions cost more, see /v1/meta/credit-costs."
           },
           "response": []
         },
@@ -568,7 +568,7 @@
               ],
               "query": []
             },
-            "description": "Metered player props for an account with access. Use the keyless NFL sandbox request to practice. Check current plan access and costs before sending this request."
+            "description": "Costs 3 credits and works with a Free key. Use the keyless NFL sandbox request to practice. An empty list means no props are posted for the NFL right now."
           },
           "response": []
         },
@@ -595,7 +595,7 @@
               ],
               "query": []
             },
-            "description": "Read available pre-match arbitrage opportunities. Check /v1/meta/credit-costs for this route before sending."
+            "description": "Costs 10 credits. Read available pre-match arbitrage opportunities. An empty list means none were found."
           },
           "response": []
         },
@@ -628,9 +628,14 @@
           "name": "the-odds-api compat: /v4/sports (keyed)",
           "request": {
             "method": "GET",
-            "header": [],
+            "header": [
+              {
+                "key": "X-API-Key",
+                "value": "{{apiKey}}"
+              }
+            ],
             "url": {
-              "raw": "{{baseUrl}}/v4/sports?apiKey={{apiKey}}",
+              "raw": "{{baseUrl}}/v4/sports",
               "host": [
                 "{{baseUrl}}"
               ],
@@ -638,15 +643,9 @@
                 "v4",
                 "sports"
               ],
-              "query": [
-                {
-                  "key": "apiKey",
-                  "value": "{{apiKey}}",
-                  "description": ""
-                }
-              ]
+              "query": []
             },
-            "description": "Read the /v4 sports catalogue using your private apiKey variable. Compare the sport and event identifiers, response fields and credit costs your application relies on before migrating."
+            "description": "Read the /v4 sports catalogue with your key in the X-API-Key header, so it stays out of the address. Compare the sport and event identifiers, response fields and credit costs your application relies on before migrating."
           },
           "response": []
         },
@@ -694,7 +693,7 @@
                 }
               ]
             },
-            "description": "Optional metered request. Requires a key with player-props access. Compare matching events, players, market periods and lines. For legacy flat-payout DFS rows, midpoint prices are normalized comparison values. A source can be absent and a 25-row page can be incomplete."
+            "description": "Optional request, 3 credits, works with a Free key. Compare matching events, players, market periods and lines. For legacy flat-payout DFS rows, midpoint prices are normalized comparison values. A source can be absent and a 25-row page can be incomplete."
           },
           "response": []
         }

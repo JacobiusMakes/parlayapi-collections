@@ -5,9 +5,13 @@ meta {
 }
 
 get {
-  url: {{baseUrl}}/v4/sports?apiKey={{apiKey}}
+  url: {{baseUrl}}/v4/sports
   body: none
   auth: none
+}
+
+headers {
+  X-API-Key: {{apiKey}}
 }
 
 assert {
@@ -15,5 +19,5 @@ assert {
 }
 
 docs {
-  Read the /v4 sports catalogue using your private apiKey variable. Compare the sport and event identifiers, response fields and credit costs your application relies on before migrating.
+  Read the /v4 sports catalogue with your key in the X-API-Key header, so it stays out of the address. Compare the sport and event identifiers, response fields and credit costs your application relies on before migrating.
 }
