@@ -35,7 +35,7 @@ http --ignore-stdin --ignore-netrc --check-status --timeout=15 GET https://parla
 http --ignore-stdin --ignore-netrc --check-status --timeout=15 GET https://parlay-api.com/live/api/sports
 
 # Live: search events
-http --ignore-stdin --ignore-netrc --check-status --timeout=15 GET https://parlay-api.com/live/api/search q==yankees
+http --ignore-stdin --ignore-netrc --check-status --timeout=15 GET https://parlay-api.com/live/api/search q==lakers
 
 # Live: command center
 http --ignore-stdin --ignore-netrc --check-status --timeout=15 GET https://parlay-api.com/live/api/command_center limit==5

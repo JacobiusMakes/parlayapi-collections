@@ -17,15 +17,14 @@ assert {
 tests {
   test("Rows belong to the NFL sandbox sample", function () {
     const body = res.getBody();
-    expect(body.sport_key).to.equal("americanfootball_nfl");
-    expect(body.props).to.be.an("array");
-    expect(body.count).to.equal(body.props.length);
-    for (const row of body.props) {
+    expect(body).to.be.an("array");
+    for (const row of body) {
+      expect(row.sport_key).to.equal("americanfootball_nfl");
       expect(row.is_sandbox).to.equal(true);
     }
   });
 }
 
 docs {
-  Practice with labeled NFL example rows. An empty props array contains no usable observation.
+  Practice with labeled NFL example rows. An empty array contains no usable observation.
 }

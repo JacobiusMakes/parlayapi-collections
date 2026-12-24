@@ -67,13 +67,12 @@ CATALOG = [
          docs="Read fictional NFL prices. Inspect the event, bookmaker, market and outcomes before working with your own account."),
     dict(folder="sandbox", name="Sandbox NFL player props", method="GET",
          path="/v1/sandbox/sports/americanfootball_nfl/props", query=[],
-         docs="Practice with labeled NFL example rows. An empty props array contains no usable observation.",
+         docs="Practice with labeled NFL example rows. An empty array contains no usable observation.",
          bruno_tests="""  test("Rows belong to the NFL sandbox sample", function () {
     const body = res.getBody();
-    expect(body.sport_key).to.equal("americanfootball_nfl");
-    expect(body.props).to.be.an("array");
-    expect(body.count).to.equal(body.props.length);
-    for (const row of body.props) {
+    expect(body).to.be.an("array");
+    for (const row of body) {
+      expect(row.sport_key).to.equal("americanfootball_nfl");
       expect(row.is_sandbox).to.equal(true);
     }
   });"""),
@@ -90,7 +89,7 @@ CATALOG = [
     dict(folder="live", name="Live: sports on the board", method="GET", path="/live/api/sports", query=[],
          docs="Keyless and free. Sports that currently have live or upcoming games on the public live scoreboard."),
     dict(folder="live", name="Live: search events", method="GET", path="/live/api/search",
-         query=[["q", "yankees"]],
+         query=[["q", "lakers"]],
          docs="Keyless and free. Search live and upcoming events by team or league name."),
     dict(folder="live", name="Live: command center", method="GET", path="/live/api/command_center",
          query=[["limit", "5"]],

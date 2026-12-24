@@ -87,7 +87,7 @@
               ],
               "query": []
             },
-            "description": "Practice with labeled NFL example rows. An empty props array contains no usable observation."
+            "description": "Practice with labeled NFL example rows. An empty array contains no usable observation."
           },
           "response": []
         },
@@ -192,7 +192,7 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/live/api/search?q=yankees",
+              "raw": "{{baseUrl}}/live/api/search?q=lakers",
               "host": [
                 "{{baseUrl}}"
               ],
@@ -204,7 +204,7 @@
               "query": [
                 {
                   "key": "q",
-                  "value": "yankees",
+                  "value": "lakers",
                   "description": ""
                 }
               ]
