@@ -171,7 +171,7 @@ With [HTTPie CLI](https://httpie.io/docs/cli) installed, run this from the repos
 sh httpie/keyless.sh --first
 ```
 
-Find a game with `is_sandbox: true` and `completed: true`. Match each entry in `scores` to the home or away team by its `name`. On December 24, 2026 the sample had three fictional games, one with the string `"0"` for both teams. Keep both zeroes when parsing the score. If a team's score is missing, leave it unknown.
+Find a game with `is_sandbox: true` and `completed: true`. Match each entry in `scores` to the home or away team by its `name`. The sample numbers change every minute. Scores are strings, and `"0"` is a real score, so keep it when parsing. If a team's score is missing, leave it unknown.
 
 Use `sh httpie/keyless.sh --all` for the full keyless collection. The script stops on an HTTP error, including a 429. The no-argument command also runs the full collection. For account-backed research, [set up your own API key](https://parlay-api.com/signup?utm_source=github&utm_medium=api_client&utm_campaign=httpie_first_score) and check access and request costs for the route you need.
 
