@@ -6,7 +6,7 @@ Explore sports odds, inspect a player prop or rehearse a request against fiction
 
 ## First result in one command
 
-No key and nothing to import. This prints the start of a fictional NFL odds response from the sandbox:
+No key and nothing to import. In a macOS or Linux shell with Python 3, this prints the start of a fictional NFL odds response from the sandbox (on any system you can instead [open the same response in a browser](https://parlay-api.com/v1/sandbox/sports/americanfootball_nfl/odds)):
 
 ```sh
 curl -s https://parlay-api.com/v1/sandbox/sports/americanfootball_nfl/odds | python3 -m json.tool | head -40
@@ -14,7 +14,7 @@ curl -s https://parlay-api.com/v1/sandbox/sports/americanfootball_nfl/odds | pyt
 
 To do the same in an API client, go to [Read your first response](#read-your-first-response).
 
-## Examples in your browser
+## Examples
 
 [Is a game date in the sportsbook archive?](https://jacobiusmakes.github.io/parlayapi-collections/archive-check/) Test one date against the reported range for DraftKings, FanDuel, BetMGM or Caesars. The free browser form estimates which plan reaches that date and the cost in credits of a daily US moneyline backtest. Compatible browser assistants can use the read-only WebMCP tool `check_sportsbook_archive`. A date inside the bounds still needs a priced sample.
 
