@@ -25,14 +25,26 @@ The exports disable saved manual executions and saved success and error data in 
 
 ## Odds to your own sheet or message, every hour
 
-[Workflow JSON](https://raw.githubusercontent.com/JacobiusMakes/parlayapi-collections/main/n8n/odds-to-sheet-or-message-hourly.json). You get one row per NBA game that has not started: the best moneyline for each side, the book, when that book was last read and a ready `message` line. The last step does nothing until you connect your own sheet, email or chat node.
+[Download the inactive n8n workflow](https://raw.githubusercontent.com/JacobiusMakes/parlayapi-collections/main/n8n/odds-to-sheet-or-message-hourly.json). One request reads the US NBA moneyline board. Each qualifying game gets a row with the best returned price for each team, the books, their reported timestamps and a `message` field. The last step sends nothing.
 
-Cost: 1 credit per run. At one run an hour that is 24 a day, 720 in 30 days and 744 in 31, inside the free 1,000 credits a month if nothing else uses the key. Manual test runs cost 1 each.
+### What counts as a usable price?
 
-1. In n8n choose **Import from File** and select the download.
-2. On **Get NBA moneylines**, create a **Header Auth** credential with name `X-API-Key` and your key as the value. [Free key](https://parlay-api.com/signup), no card.
-3. Choose **Execute workflow**, check the rows, add your own last node, then publish (activate) the workflow.
+Suppose three books have the Owls at +210, +180 and +110. The first book has no timestamp, the second has a timestamp ten minutes in the future and the third reports a time one second ago. Only **+110** qualifies. You can [run that fixture](check_import.py) from the repository root with Node.js, Python 3 and Docker using `python3 n8n/check_import.py`. It runs a local copy with the network request replaced, without your key.
 
-For another sport change `basketball_nba` in the URL. To compare only your books, fill `BOOKS` in the code step. Exchange and prediction market prices are before their fees. Check a price at the book before using it.
+The workflow requires a future scheduled start, both teams and an American price for each side. It compares the bookmaker’s `last_update` with the workflow clock, accepting times from zero to 15 minutes old. A missing or invalid time excludes that book. The cutoff applies when the workflow runs. It cannot tell you when the price last moved or whether the book will still accept it. A run can spend a credit even if no row qualifies.
 
-For your own use; public display of odds needs a separate agreement ([Terms](https://parlay-api.com/terms)). Not betting advice. 21+.
+### Choose your refresh interval
+
+Budget one credit for each fresh request with the supplied filters, regardless of the number of games. For 30 days around the clock, assuming no other usage:
+
+- **Hourly** uses 720 credits. [Free includes 1,000 monthly credits](https://parlay-api.com/signup?utm_source=github&utm_medium=n8n&utm_campaign=nba_hourly_board&utm_content=hourly).
+- **Every 15 minutes** uses 2,880 credits. [Starter includes 20,000 for $5/month](https://parlay-api.com/signup?tier=starter&billing_interval=month&utm_source=github&utm_medium=n8n&utm_campaign=nba_hourly_board&utm_content=quarter_hour).
+
+For 31 days, allow 744 or 2,976 credits respectively. Include manual runs and retries when you [check your existing plan](https://parlay-api.com/dashboard/billing) or [price another schedule](https://parlay-api.com/cost).
+
+1. In n8n choose **Import from File** and select the download. Leave the workflow inactive.
+2. On **Get NBA moneylines**, create a private **Header Auth** credential. Set the header name to `X-API-Key` and the value to your key. Keep it out of the workflow JSON.
+3. Choose **Execute workflow** once. Budget one credit. Check the game, book times and prices before connecting your own private sheet or message node.
+4. Keep the hourly schedule or replace the existing trigger rule with one 15-minute rule. Publish only when you want scheduled requests. When updating a previous import, disable the old schedule first to avoid double billing.
+
+To compare selected books, set `BOOKS` in the code step. This filters locally and leaves the request cost unchanged. Exchange and prediction market prices are before fees. Check the current terms for public display in the [data agreement](https://parlay-api.com/terms). For private use. 21+.
