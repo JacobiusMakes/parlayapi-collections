@@ -1,4 +1,4 @@
-"""Import and run the two unchanged fictional branches in an isolated n8n CLI."""
+"""Import and run the fictional branches and an offline hourly replay in an isolated n8n CLI."""
 import json
 from pathlib import Path
 import subprocess
@@ -13,6 +13,7 @@ FILES = {
 
 
 def main():
+    subprocess.run(["node", "--test", str(ROOT / "hourly.test.mjs")], check=True)
     workflows = []
     for workflow_id, filename in FILES.items():
         workflow = json.loads((ROOT / filename).read_bytes())
@@ -21,10 +22,39 @@ def main():
         workflow["id"] = workflow_id
         workflows.append(workflow)
 
+    # Import the actual inactive workflow, but only execute its isolated copy.
+    hourly = json.loads((ROOT / "odds-to-sheet-or-message-hourly.json").read_bytes())
+    assert not hourly["active"] and not hourly["pinData"]
+    assert all("credentials" not in node for node in hourly["nodes"])
+    hourly["id"] = "HourlyImport"
+    workflows.append(hourly)
+    replay = json.loads(json.dumps(hourly))
+    replay["id"] = "HourlyFixture"
+    replay["name"] = "Offline NBA moneyline test"
+    trigger, fetch = replay["nodes"][:2]
+    trigger.update(type="n8n-nodes-base.manualTrigger", typeVersion=1, parameters={})
+    fetch.update(type="n8n-nodes-base.code", typeVersion=2, parameters={
+        "mode": "runOnceForAllItems",
+        "jsCode": """
+const now = Date.now();
+const book = (key, last_update, price) => ({
+  key, last_update, markets: [{ key: 'h2h', outcomes: [
+    {name: 'Owls', price}, {name: 'Stars', price: -120}
+  ]}]
+});
+return [{json: { home_team: 'Owls', away_team: 'Stars',
+  commence_time: new Date(now + 3600000).toISOString(),
+  bookmakers: [book('missing', null, 210), book('next', new Date(now + 600000).toISOString(), 180),
+    book('north', new Date(now - 1000).toISOString(), 110)] }}];
+""",
+    })
+    assert all(node["type"] != "n8n-nodes-base.httpRequest" for node in replay["nodes"])
+    workflows.append(replay)
+
     script = """
 set -eu
 n8n import:workflow --input=/fixtures/imports.json
-for workflow in TestFictional TestPrivate; do
+for workflow in TestFictional TestPrivate HourlyFixture; do
   echo "CASE $workflow"
   n8n execute --id "$workflow" --rawOutput
 done
@@ -45,8 +75,9 @@ done
             stdout=subprocess.PIPE, text=True, check=True,
         )
     cases = result.stdout.split("\nCASE ")[1:]
-    assert len(cases) == len(FILES)
-    for case, expected_id in zip(cases, FILES):
+    expected = [*FILES, "HourlyFixture"]
+    assert len(cases) == len(expected)
+    for case, expected_id in zip(cases, expected):
         workflow_id = case.splitlines()[0]
         assert workflow_id == expected_id
         start = case.index("\n{\n") + 1
@@ -54,6 +85,14 @@ done
         assert execution["finished"] and execution["status"] == "success"
         nodes = execution["data"]["resultData"]["runData"]
         assert "Own-key odds request" not in nodes
+        if workflow_id == "HourlyFixture":
+            results = nodes["Connect your sheet or message here"][0]["data"]["main"][0]
+            assert len(results) == 1
+            row = results[0]["json"]
+            assert row["home_book"] == "north" and row["home_price"] == 110
+            assert row["books_compared"] == 1 and row["away_price"] == -120
+            print("Offline hourly workflow kept the one book with a valid time.")
+            continue
         output = nodes["Coverage preflight summary"][0]["data"]["main"][0][0]["json"]
         report = json.loads(output["report_json"])
         assert report["mode"] == "synthetic"
