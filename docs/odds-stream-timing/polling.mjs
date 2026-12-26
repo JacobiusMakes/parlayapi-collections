@@ -15,6 +15,44 @@ export function starts(interval) {
     .filter(i => sample(interval, i).some(row => row.price === 105));
 }
 
+// One US NBA moneyline call per check, repeated for 20 nights.
+// All three intervals divide both windows evenly, including a shifted start.
+export function windowBudget(interval, minutes) {
+  if (![5, 15, 60].includes(interval) || ![30, 240].includes(minutes)) {
+    throw new RangeError('Unsupported polling window');
+  }
+  const total = minutes * 60 / interval * 20;
+  const [plan, cap, dollars] = [
+    ['Free', 1000, 0], ['Starter', 20000, 5], ['Pro', 100000, 20],
+  ].find(([, credits]) => total <= credits);
+  const link = new URL('https://parlay-api.com/signup');
+  if (dollars) {
+    link.searchParams.set('tier', plan.toLowerCase());
+    link.searchParams.set('billing_interval', 'month');
+  }
+  link.searchParams.set('utm_source', 'github_pages');
+  link.searchParams.set('utm_medium', 'developer_tool');
+  link.searchParams.set('utm_campaign', 'nba_poll_window');
+  link.searchParams.set('utm_content', interval + 's_' + minutes + 'm');
+  return {total, plan, cap, dollars, href: link.href};
+}
+
+function renderBudget(root, interval) {
+  const budget = root.querySelector('#poll-budget');
+  if (!budget) return;
+  const num = n => n.toLocaleString('en-US');
+  budget.querySelector('h3').textContent = 'Checking every ' + interval + ' seconds';
+  for (const el of budget.querySelectorAll('[data-minutes]')) {
+    const b = windowBudget(interval, Number(el.dataset.minutes));
+    el.querySelector('strong').textContent = num(b.total) + ' credits';
+    el.querySelector('small').textContent = num(b.cap - b.total) + ' of ' + num(b.cap) + ' left';
+    const link = el.querySelector('a');
+    link.textContent = b.dollars ? b.plan + ' · $' + b.dollars + '/month' : 'Start free · No card';
+    link.href = b.href;
+    link.setAttribute('aria-label', link.textContent + ' for ' + el.querySelector('span').textContent);
+  }
+}
+
 function mount(root) {
   const get = id => root.querySelector('#'+id);
   const slider = get('offset');
@@ -49,6 +87,7 @@ function mount(root) {
     control.textContent = valid.length === step ? 'Try a slower schedule' : hits.length ? 'Show a miss' : 'Catch the move';
   }
   function changeRate() {
+    renderBudget(root, interval());
     slider.max = interval() - 1;
     slider.value = 0;
     show();

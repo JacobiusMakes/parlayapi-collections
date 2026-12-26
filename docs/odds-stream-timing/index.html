@@ -14,8 +14,8 @@
 <meta property="og:type" content="website">
 <link rel="stylesheet" href="court.css">
 <script defer src="clock.js"></script>
-<link rel="stylesheet" href="polling.css">
-<script type="module" src="polling.mjs"></script>
+<link rel="stylesheet" href="polling.css?window=1">
+<script type="module" src="polling.mjs?window=1"></script>
 </head>
 <body>
 <header><a class="word" href="../"><span>P</span>ParlayAPI</a><a href="https://parlay-api.com/docs/streaming">Stream docs ↗</a></header>
@@ -99,7 +99,27 @@
 </div>
 </div>
 <p class="detail">Each dot is an instant REST snapshot. We count checks from 0 up to, but excluding, 60 seconds. The new price counts at 19 and is gone at 27. A stream would show both changes if the supplier published them and your client received both. Actual coverage, delays and missed updates vary.</p>
-<p><a href="../odds-api-cost/?league=nba">Estimate the cost of checking every minute</a> or <a href="#access">check which plan includes odds streaming</a>.</p>
+<div id="poll-budget" aria-live="polite" aria-atomic="true">
+<div class="budget-intro">
+<p class="kicker">NBA MONEYLINE / REST</p>
+<h3>Checking every 15 seconds</h3>
+<p>One US market at one credit per check, for 20 nights in a month. Moving the first check can change which prices you see. The cost stays the same.</p>
+</div>
+<div data-minutes="30">
+<span>30 minutes a night</span>
+<strong>2,400 credits</strong>
+<small>17,600 of 20,000 left</small>
+<a href="https://parlay-api.com/signup?tier=starter&amp;billing_interval=month&amp;utm_source=github_pages&amp;utm_medium=developer_tool&amp;utm_campaign=nba_poll_window&amp;utm_content=15s_30m" aria-label="Starter · $5/month for 30 minutes a night">Starter · $5/month</a>
+</div>
+<div data-minutes="240">
+<span>4 hours a night</span>
+<strong>19,200 credits</strong>
+<small>800 of 20,000 left</small>
+<a href="https://parlay-api.com/signup?tier=starter&amp;billing_interval=month&amp;utm_source=github_pages&amp;utm_medium=developer_tool&amp;utm_campaign=nba_poll_window&amp;utm_content=15s_240m" aria-label="Starter · $5/month for 4 hours a night">Starter · $5/month</a>
+</div>
+</div>
+<p class="detail">Estimates assume a full monthly allowance. Count retries and other requests separately. Already have a key? <a href="https://parlay-api.com/dashboard/billing">Check your usage</a>.</p>
+<p>Prefer a slower refresh? <a href="../odds-api-cost/?league=nba">Model a minute-by-minute schedule</a>. For updates between checks, <a href="#access">compare odds streaming on Business</a>.</p>
 <p>Two apps checking the same odds? <a href="../odds-request-audit/#lines">Find matching calls in a redacted log</a> before you slow either one down.</p>
 </section>
 <section id="run">

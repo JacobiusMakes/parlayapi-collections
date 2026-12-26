@@ -53,3 +53,41 @@ test('the static example matches the default schedule and links to both options'
   assert.ok(html.includes('href="../odds-api-cost/?league=nba"'));
   assert.ok(read('odds-api-cost/index.html').includes('href="../odds-stream-timing/#polling"'));
 });
+
+test('the two monthly budgets count checks in each selected window even when a move is missed', async () => {
+  const {windowBudget} = await import('../docs/odds-stream-timing/polling.mjs');
+  const expected = [
+    [60, 30, 600, 'Free', 1000, 0], [60, 240, 4800, 'Starter', 20000, 5],
+    [15, 30, 2400, 'Starter', 20000, 5], [15, 240, 19200, 'Starter', 20000, 5],
+    [5, 30, 7200, 'Starter', 20000, 5], [5, 240, 57600, 'Pro', 100000, 20],
+  ];
+  const tags = new Set();
+  for (const [every, minutes, total, plan, cap, dollars] of expected) {
+    const b = windowBudget(every, minutes);
+    assert.deepEqual([b.total, b.plan, b.cap, b.dollars], [total, plan, cap, dollars]);
+    for (let first = 0; first < every; first++) {
+      assert.equal(b.total, sample(every, first).length * minutes * 20);
+    }
+    const url = new URL(b.href);
+    assert.equal(url.origin + url.pathname, 'https://parlay-api.com/signup');
+    const q = url.searchParams;
+    assert.equal(q.get('tier'), dollars ? plan.toLowerCase() : null);
+    assert.equal(q.get('billing_interval'), dollars ? 'month' : null);
+    assert.equal(q.get('utm_campaign'), 'nba_poll_window');
+    tags.add(q.get('utm_content'));
+  }
+  assert.equal(tags.size, 6);
+  for (const [s, m] of [[0, 30], [5, 60], [15, -1], ['15', 30], [30, 240]]) {
+    assert.throws(() => windowBudget(s, m), RangeError);
+  }
+});
+
+test('script-free visitors see the matching 15-second signup choices', async () => {
+  const {windowBudget} = await import('../docs/odds-stream-timing/polling.mjs');
+  const html = readFileSync(new URL('../docs/odds-stream-timing/index.html', import.meta.url), 'utf8');
+  for (const minutes of [30, 240]) {
+    const result = windowBudget(15, minutes);
+    assert.ok(html.includes('href="' + result.href.replaceAll('&', '&amp;') + '"'));
+    assert.ok(html.includes(result.total.toLocaleString('en-US') + ' credits'));
+  }
+});
