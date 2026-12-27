@@ -39,16 +39,26 @@ export function movement(previous,current,eventId) {
   const a=previous.games[eventId], b=current.games[eventId];
   if (!a || !b || a.start!==b.start || a.canonical!==b.canonical || a.away!==b.away || a.home!==b.home) return null;
   const changes=[];
+  let evenMoney=false;
   for (const side of ['away','home']) {
     for (let i=0;i<2;i++) {
       const first=a.quotes[i], second=b.quotes[i];
       const from=first[side],to=second[side];
       const order=Date.parse(second.updated)-Date.parse(first.updated);
-      if (order<0 || (!order && from!==to)) return null;
+      if (order<0) return null;
+      // Both +100 and -100 return twice the stake. Keep the source
+      // signs in the snapshot, but compare economic changes separately.
+      if (from!==to && Math.abs(from)===100 && Math.abs(to)===100) {
+        evenMoney=true;
+        continue;
+      }
+      if (!order && from!==to) return null;
       if (from!==to) changes.push({team:a[side],book:i ? current.rival : 'draftkings',from,to});
     }
   }
-  return {before:previous.receivedIso,after:current.receivedIso,changes};
+  const result={before:previous.receivedIso,after:current.receivedIso,changes};
+  if (evenMoney) result.evenMoney=true;
+  return result;
 }
 
 export function pickComparison(ordered,totals,changes) {

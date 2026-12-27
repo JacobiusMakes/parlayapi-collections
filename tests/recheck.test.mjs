@@ -171,3 +171,47 @@ test('budget opens one league and one market without sharing any game data',()=>
       utm_source:'github',utm_medium:'api_client',utm_campaign:'two_book_windows',utm_content:'collections_'+league});
   }
 });
+
+test('both spellings of even money have the same value with unchanged or advancing clocks',()=>{
+  for(const price of [100,-100]) for(const tick of [11,40]){
+    const b=board(), first=markets(b)[0];
+    first.outcomes[0].price=price;
+    const a=snap(b,before);
+    first.outcomes[0].price=-price;
+    first.last_update=at(tick);
+    const later=snap(b);
+    assert.deepEqual(movement(a,later,id),{before,after,changes:[],evenMoney:true});
+    assert.equal(later.games[id].quotes[0].home,-price);
+    first.last_update=at(10);
+    assert.equal(movement(a,snap(b),id),null);
+  }
+});
+
+test('a simultaneous real change survives a sign flip, but still requires its own clock',()=>{
+  for(const rival of ['fanduel','betmgm','caesars','betrivers','bet365']){
+    const b=board(rival), [dk,other]=markets(b);
+    dk.outcomes[0].price=-100;
+    other.outcomes[1].price=100;
+    const a=snap(b,before,rival);
+    dk.outcomes[0].price=100;
+    other.outcomes[1].price=101;
+    assert.equal(movement(a,snap(b,after,rival),id),null);
+    other.last_update=at(42);
+    other.outcomes.reverse();
+    assert.deepEqual(movement(a,snap(b,after,rival),id),{before,after,evenMoney:true,
+      changes:[{team:'Bay Comets',book:rival,from:100,to:101}]});
+  }
+});
+
+test('the NBA example catches the short change only with the intermediate check',()=>{
+  const b=board(), dk=markets(b)[0];
+  function check(t,price){
+    dk.outcomes[0].price=price;
+    for(const m of markets(b))m.last_update=at(t-2);
+    return snap(b,at(t));
+  }
+  const first=check(20,-100), second=check(80,105), last=check(920,100);
+  assert.deepEqual(movement(first,last,id).changes,[]);
+  assert.deepEqual(movement(first,second,id).changes.map(c=>[c.from,c.to]),[[-100,105]]);
+  assert.deepEqual(movement(second,last,id).changes.map(c=>[c.from,c.to]),[[105,100]]);
+});

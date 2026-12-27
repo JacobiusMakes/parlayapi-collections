@@ -9,7 +9,7 @@
 <link rel="canonical" href="https://jacobiusmakes.github.io/parlayapi-collections/two-books/">
 <link rel="stylesheet" href="../console.css">
 <link rel="stylesheet" href="court.css?v=checks12">
-<script type="module" src="./app.mjs?v=checks13"></script>
+<script type="module" src="./app.mjs?v=checks14"></script>
 </head>
 <body>
 <header><a class="brand" href="../">ParlayAPI</a><a href="../postgres-books/">Run the SQL check ↗</a></header>
@@ -67,6 +67,21 @@
   </aside>
 </template>
 <div id="games"></div>
+</section>
+<section id="even-money" class="method" aria-labelledby="clock-title" tabindex="-1">
+<p class="label">Fictional NBA example &nbsp; / &nbsp; One book, one team</p>
+<h2 id="clock-title">Did the price move from −100 to +100?</h2>
+<p>Both return $200 on a winning $100, including your stake. An alert that compares the raw numbers would report a 200-point swing for a $0 difference.</p>
+<details>
+<summary>What could a 15-minute check miss?</summary>
+<p>Suppose your app saw <b>−100 at 7:00</b>, <b>+105 at 7:01</b> and <b>+100 at 7:15</b>. Checking every 15 minutes would show the same payout twice. The middle one caught a $205 return, $5 higher. Those three readings can’t tell you how long it lasted.</p>
+<p>For six hours a day on 30 days in one month, one US moneyline request per check covers the returned NBA board. Compare both books from the same response.</p>
+<ul>
+<li>Every 15 minutes · 24 calls a day × 30 = <b>720 credits</b>. <a id="clock-free" href="https://parlay-api.com/signup?next=%2Fplayground%3Fsport%3Dbasketball_nba%26markets%3Dh2h%26interval%3D15%26hours%3D6%26days%3D30%26live%3D0%23project&amp;utm_source=github_pages&amp;utm_medium=developer_example&amp;utm_campaign=nba_even_money&amp;utm_content=quarter_hour">Open the NBA project on Free</a>.</li>
+<li>Every minute · 360 calls a day × 30 = <b>10,800 credits</b>. <a id="clock-paid" href="https://parlay-api.com/signup?tier=starter&amp;billing_interval=month&amp;utm_source=github_pages&amp;utm_medium=developer_example&amp;utm_campaign=nba_even_money&amp;utm_content=one_minute">Choose Starter for $5 a month</a> with 20,000 credits.</li>
+</ul>
+<p>These estimates exclude retries and other usage. Faster checks can return identical data. Verify coverage and <a href="https://parlay-api.com/pricing">current plans</a> or <a href="https://parlay-api.com/dashboard/billing">check an existing account</a>.</p>
+</details>
 </section>
 <p>Walk through a response with <a href="../nfl-odds-api/">Steelers and Jaguars prices</a> or see <a href="../nhl-odds-api/">why two Panthers prices have opposite signs</a>.</p>
 <p>Want a private NBA spreadsheet? <a href="https://github.com/JacobiusMakes/parlayapi-collections/tree/main/n8n#odds-to-your-own-sheet-or-message-every-hour">Get the hourly n8n workflow</a> and compare the cost of hourly and 15-minute checks.</p>
