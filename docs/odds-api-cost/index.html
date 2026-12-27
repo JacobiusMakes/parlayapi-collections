@@ -68,7 +68,14 @@ aside{margin:12px 0 22px}aside p,details p{margin:12px 0}details{border-top:1px 
 #nfl-props{margin:14px 0;scroll-margin:1rem;overflow-wrap:anywhere}
 #nfl-props p{max-width:74ch;margin-top:12px}
 #nfl-props h2{font-size:clamp(24px,4vw,36px)}
-#nfl-props .duo{max-width:540px;margin-top:16px}
+#nfl-props .duo{max-width:740px;margin-top:16px;grid-template-columns:repeat(3,minmax(0,1fr))}
+#prop-combine{flex:none}
+#nfl-props .prop-add{display:flex;align-items:center;gap:8px;grid-column:1/-1}
+#prop-charge{font-weight:700;font-size:1.15em}
+#prop-choice{margin-top:12px}
+#prop-choice a{overflow-wrap:anywhere}
+#prop-choice .cta{background:#075c4f;color:white}
+@media(max-width:660px){#nfl-props .duo{grid-template-columns:minmax(0,1fr)}}
 #nfl-props [hidden]{display:none}
 #prop-total{padding:16px;background:#142c32;color:#bdf36c;border-radius:12px;font-weight:700}
 @media(max-width:490px){#nfl-props .duo{grid-template-columns:1fr}}
@@ -197,14 +204,24 @@ aside{margin:12px 0 22px}aside p,details p{margin:12px 0}details{border-top:1px 
 </section>
 <section class="panel" id="nfl-props" aria-labelledby="props-title">
 <span class="label">NFL player props · Passing yards</span>
-<h2 id="props-title">How many calls to track four quarterbacks?</h2>
-<p>One page might include all four players. If you send a separate query for each quarterback, you make four requests per refresh before pagination. Try both approaches over four eight-hour Sundays, checking every five minutes.</p>
+<h2 id="props-title">Do 384 NFL passing yards requests fit on Free?</h2>
+<p>One shared page every five minutes for four eight-hour Sundays takes 384 requests. At three credits a page that’s <strong>1,152 credits</strong>, just over the 1,000 on Free. Switch to every 15 minutes and it drops to 384 credits. Check whether one page covers all four quarterbacks. Four separate one-page queries every five minutes take 1,536 requests.</p>
 <div class="duo" id="prop-controls" hidden>
-<label>Queries per refresh<select id="prop-queries"><option value="1">1 shared query</option><option value="4" selected>4 player queries</option></select></label>
+<label>Check every<select id="prop-minutes"><option value="1">1 minute</option><option value="5" selected>5 minutes</option><option value="15">15 minutes</option></select></label>
+<label>Queries per refresh<select id="prop-queries"><option value="1" selected>1 shared query</option><option value="4">4 player queries</option></select></label>
 <label>Pages per query<select id="prop-pages"><option>1</option><option>2</option><option>3</option></select></label>
+<label class="prop-add"><input type="checkbox" id="prop-combine">Include the game odds schedule above in this month’s ParlayAPI usage</label>
 </div>
-<p id="prop-total" role="status">384 refreshes × 4 queries × 1 page = 1,536 requests</p>
-<p class="small">Assumes the same page count each time and no retries. Count each additional page you actually fetch. Props use a separate route, so these requests stay outside the game odds plan estimate above. Check the current <a href="https://parlay-api.com/docs#credits">credit cost</a> before choosing a plan.</p>
+<div role="status" aria-live="polite" aria-atomic="true">
+<p id="prop-total">384 refreshes × 1 query × 1 page = 384 requests</p>
+<p id="prop-charge">384 requests × 3 = 1,152 credits for props alone</p>
+<p id="prop-fit">Starter covers this example at $5 a month with 20,000 credits.</p>
+</div>
+<div id="prop-choice" class="buttons">
+<a class="cta" id="prop-paid" hidden></a>
+<a href="https://parlay-api.com/dashboard/billing">Check your existing plan</a>
+</div>
+<p class="small">Assumes four Sundays in one billing month, the same page count each time and no other usage or retries. The comparison, price limit and share link above cover game odds only. This section uses the <a href="https://parlay-api.com/v1/meta/credit-costs">cost per props page</a> and <a href="https://parlay-api.com/pricing">monthly allowances</a>. A monthly signup link identifies the plan and whether you included game odds. It omits your settings.</p>
 <p><a href="https://parlay-api.com/v1/sandbox/sports/americanfootball_nfl/props?markets=player_pass_yds">Open fictional NFL passing yards JSON without a key</a>. The answer is a list of rows. In each row match <code>player</code>, <code>bookmaker</code> and <code>line</code>. Inspect <code>over_price</code> and <code>under_price</code> separately. This sample tests parsing only.</p>
 <p><a href="https://parlay-api.com/signup?utm_source=github_pages&amp;utm_medium=developer_example&amp;utm_campaign=nfl_passing_yards&amp;utm_content=props_coverage">Get a key for the NFL coverage check</a>. Run <code>GET /v1/sports/americanfootball_nfl/props/coverage</code> with your filters before requesting prices. Verify the exact player and side on a priced response.</p>
 </section>
@@ -281,6 +298,17 @@ aside{margin:12px 0 22px}aside p,details p{margin:12px 0}details{border-top:1px 
       utm_campaign:'odds_cost_compare',utm_content:'monthly_'+tier
     });
     return {calls,usage,a,b,delta:b[1]-a[1],path,signup,monthly,spare,slack};
+  }
+  function estimateProps(queries,pages,minutes,otherCredits) {
+    if (![1,4].includes(queries) || ![1,2,3].includes(pages) || ![1,5,15].includes(minutes)
+        || !Number.isSafeInteger(otherCredits) || otherCredits<0) throw new Error('Check the schedule.');
+    const refreshes = 4*8*60/minutes;
+    const requests = refreshes*queries*pages;
+    const credits = requests*3;
+    const total = credits+otherCredits;
+    const plan = parlay.find(row=>row[0]>=total);
+    if (!plan) throw new Error('Usage exceeds the listed plans.');
+    return {refreshes,requests,credits,total,plan};
   }
   function withinBudget(c,cap) {
     if (!parlay.some(row=>row[1]===cap)) throw new Error('Choose a monthly price limit.');
@@ -366,7 +394,7 @@ aside{margin:12px 0 22px}aside p,details p{margin:12px 0}details{border-top:1px 
       checked:minute%interval===offset
     }));
   }
-  return {windows,windowChecks,exercise,estimate,withinBudget,parlay,odds,compareQuote,nflBoard,scheduleHash,readSchedule};
+  return {windows,windowChecks,exercise,estimate,estimateProps,withinBudget,parlay,odds,compareQuote,nflBoard,scheduleHash,readSchedule};
 })();
 </script>
 <script>(() => {
@@ -520,6 +548,7 @@ aside{margin:12px 0 22px}aside p,details p{margin:12px 0}details{border-top:1px 
   }
   const text = (id,v)=>el(id).textContent=v;
   function paint(){
+    countPropRequests();
     el('replay').hidden=true;
     ++generation;
     const paid=el('paid');
@@ -833,15 +862,47 @@ aside{margin:12px 0 22px}aside p,details p{margin:12px 0}details{border-top:1px 
     return config;
   }
   function countPropRequests() {
-    const queries = Number(el('prop-queries').value);
-    const pages = Number(el('prop-pages').value);
-    const refreshes = 4 * 8 * 60 / 5;
-    el('prop-total').textContent=refreshes+' refreshes × '+queries+(queries===1?' query':' queries')+
-      ' × '+pages+(pages===1?' page':' pages')+' = '+fmt(refreshes*queries*pages)+' requests';
+    const paid = el('prop-paid');
+    paid.hidden=true;
+    paid.removeAttribute('href');
+    paid.textContent='';
+    const combined=el('prop-combine').checked;
+    const queries=Number(el('prop-queries').value);
+    const pages=Number(el('prop-pages').value);
+    const minutes=Number(el('prop-minutes').value);
+    let board=0, r;
+    try {
+      if (combined) {
+        if (brokenLink) throw new Error('Invalid game schedule');
+        board=priceModel.estimate(choice()).usage;
+      }
+      r=priceModel.estimateProps(queries,pages,minutes,board);
+    } catch {
+      text('prop-total',combined?'Check the game odds schedule above or uncheck the combined estimate.':'Check your props settings.');
+      text('prop-charge','');
+      text('prop-fit','');
+      return;
+    }
+    const [allowance,price,name]=r.plan;
+    text('prop-total',fmt(r.refreshes)+' refreshes × '+queries+(queries===1?' query':' queries')+
+      ' × '+pages+(pages===1?' page':' pages')+' = '+fmt(r.requests)+' requests');
+    text('prop-charge',combined
+      ? fmt(r.credits)+' props credits + '+fmt(board)+' game odds credits = '+fmt(r.total)+' credits'
+      : fmt(r.requests)+' requests × 3 = '+fmt(r.credits)+' credits for props alone');
+    const left=allowance-r.total;
+    text('prop-fit',name+' ($'+price+'/month) covers this schedule with '+fmt(allowance)+
+      ' credits. That leaves '+fmt(left)+' credit'+(left===1?'':'s')+' for other requests.');
+    if (!price) return;
+    const tier=name.toLowerCase();
+    paid.href='https://parlay-api.com/signup?'+new URLSearchParams({
+      tier,billing_interval:'month',utm_source:'github_pages',utm_medium:'developer_example',
+      utm_campaign:'nfl_prop_page_fit',utm_content:(combined?'combined_':'props_')+tier
+    });
+    paid.textContent='Choose '+name+' monthly ↗';
+    paid.hidden=false;
   }
   el('prop-controls').addEventListener('change',countPropRequests);
   window.addEventListener('pageshow',countPropRequests);
-  countPropRequests();
   el('prop-controls').hidden=false;
   el('nfl-inputs').addEventListener('change',nflCheck);
   el('nfl-load').addEventListener('click',()=>{
