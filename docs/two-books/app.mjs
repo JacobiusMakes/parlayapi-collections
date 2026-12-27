@@ -1,5 +1,5 @@
 import {rivals, initialRival, inspect, linkedGame, example, selection, initialLeague, comparePair, compareClocks, payouts} from './check.mjs?v=pair9';
-import {capture, movement, pickComparison, schedules, windowBudget, budgetLink} from './recheck.mjs?v=3';
+import {capture, movement, pickComparison, schedules, windowBudget, budgetLink} from './recheck.mjs?v=4';
 
 const el=id=>document.getElementById(id);
 const campaigns=new Map([
@@ -168,6 +168,10 @@ function showMovement(item,compared) {
     add(line,'span',change.team+' · '+book);
     add(line,'strong',price(change.from)+' → '+price(change.to));
   }
+  if(compared.evenMoney) {
+    const note=add(box,'small','−100 and +100 both pay even money. The sign alone doesn’t count as a move. ');
+    add(note,'a','See the $100 example').href='#even-money';
+  }
   add(box,'small','Prices could have moved between checks.');
 }
 
@@ -315,7 +319,7 @@ function reset(showExample=false){
 }
 el('reset').onclick=()=>reset(true);
 window.addEventListener('hashchange',()=>{
-  if(location.hash==='#no-vig') return;
+  if(location.hash==='#no-vig' || location.hash==='#even-money') return;
   fromGame ||= location.hash.startsWith('#game=');
   const next=linkedGame(location.search,location.hash);
   if(target!==next) {
