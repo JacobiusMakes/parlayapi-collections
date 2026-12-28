@@ -9,6 +9,14 @@
 <link rel="stylesheet" href="../moneylines/field.css">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "NHL odds API without a key | DraftKings and FanDuel moneylines | ParlayAPI", "url": "https://jacobiusmakes.github.io/parlayapi-collections/nhl-odds-api/", "datePublished": "2026-12-14", "description": "Try the ParlayAPI NHL odds API in your browser or with curl. Compare DraftKings and FanDuel moneylines, check market timestamps and see a five-game example.", "author": {"@type": "Organization", "name": "ParlayAPI", "url": "https://parlay-api.com/"}}</script>
 <script type="module" src="../moneylines/live.mjs"></script>
+<script type="module" src="canada.mjs"></script>
+<style>
+[data-canada] details{max-width:76ch;padding:.75em 1em;background:#e7eef5;border-radius:8px}
+[data-canada] summary{font-weight:700;color:var(--dark);cursor:pointer}
+[data-canada] summary:focus-visible{outline:3px solid #b55308;outline-offset:3px}
+[data-canada] .actions{margin-top:1em}
+[data-canada] [role="status"]:not(:empty){padding-left:1em;border-left:4px solid #1e76a4}
+</style>
 </head>
 <body data-league="nhl">
 <header><a class="brand" href="../">ParlayAPI</a><nav class="nav"><a href="../nfl-odds-api/">NFL odds</a><a href="../nba-odds-api/">NBA odds</a></nav></header>
@@ -20,6 +28,7 @@
 <p class="intro">Can a hockey team show plus and minus prices at different books and still be the underdog at both books? Read the Panthers and Bruins prices together, then try a new sample.</p>
 <div class="actions"><button id="refresh" hidden>Check the NHL sample</button><a href="#request">See the request</a></div>
 <p class="more"><a href="#vancouver">Canucks odds in Python</a> · <a href="#canucks" lang="fr-CA">Cotes de la LNH en Python</a></p>
+<p class="more"><a href="#canada">BetRivers Canada puck lines?</a> · <a href="#canada-fr" lang="fr-CA">Handicap de −1,5 au Canada</a></p>
 <div id="response" role="status" aria-live="polite"></div>
 <p class="more"><a href="https://parlay-api.com/signup?next=%2Fplayground%3Fsport%3Dicehockey_nhl%26markets%3Dh2h%23project&amp;utm_source=github&amp;utm_medium=field_guide&amp;utm_campaign=two_book_field_notes&amp;utm_content=nhl">Get a free NHL API key</a> to build your own query.</p>
 <p class="more"><a href="../odds-api-cost/?league=nhl">Price an NHL odds feed for your schedule</a>. Compare one-minute checks with the fastest option in your budget.</p>
@@ -135,6 +144,42 @@ for la in (-240, -238, -235):
 <h3>Combien de soirs de hockey par mois?</h3>
 <p>Une requête standard pour les cotes de la LNH coûte un crédit pour un marché et une région. Aux cinq minutes pendant quatre heures, ça donne 48 requêtes par soir. Après 20 soirs, vous avez utilisé 960 crédits sur les 1 000 du forfait gratuit. Un 21<sup>e</sup> soir porte le total à 1 008. À la minute pendant 20 soirs, prévoyez 4 800 crédits. Ajoutez les reprises au calcul.</p>
 <div class="actions"><a class="btn" href="https://parlay-api.com/signup?next=%2Fplayground%3Fsport%3Dicehockey_nhl%26markets%3Dh2h%23project&amp;utm_source=github&amp;utm_medium=field_guide&amp;utm_campaign=canucks_pair_fr&amp;utm_content=free">Gratuit · 1 000 crédits par mois</a><a href="https://parlay-api.com/signup?tier=starter&amp;billing_interval=month&amp;utm_source=github&amp;utm_medium=field_guide&amp;utm_campaign=canucks_pair_fr&amp;utm_content=starter">Starter · 20 000 crédits par mois</a><a href="https://parlay-api.com/pricing">Voir les tarifs</a></div>
+</section>
+<section id="canada" data-canada lang="en-CA">
+<p class="tag">Canada · NHL</p>
+<h2>Does BetRivers Canada have the puck line?</h2>
+<p>Picture a fictional project. You need Montréal −1.5 against Toronto at BetRivers Canada, and your search finds both teams in an NHL moneyline. Can you check off that requirement?</p>
+<details><summary>Check your answer</summary>
+<p><strong>No.</strong> A moneyline asks who wins. Montréal could win 3–2 and still fall short of −1.5. Check the exact bookmaker key, market, period, side and point before comparing prices.</p></details>
+<p>On December 28, 2026 at 14:02 UTC, seven book keys were in the Canada odds filter. Only <code>betrivers_ca</code> had recorded updates in the previous 24 hours across sports, and the report listed it as <strong>moneyline only</strong>. While that restriction holds, a larger plan won’t add puck lines to that source.</p>
+<div class="actions"><button type="button" hidden>Check the Canadian book again</button><a href="https://parlay-api.com/v1/meta/regions">Read the region report</a></div>
+<p>Look for <code>betrivers_ca</code> under <code>h2h_only_books</code> in the <code>ca</code> region. The US key <code>betrivers</code> is separate.</p>
+<p role="status" aria-live="polite" data-loading="Checking the public report…" data-confirmed="BetRivers Canada is still listed as moneyline only, with updates recorded in the past 24 hours across sports. This game remains unverified." data-unknown="Couldn’t reconfirm the example. Check the latest region report before relying on this source."></p>
+<details><summary>What if I only need the moneyline?</summary>
+<p>Use this path with your <a href="https://parlay-api.com/getting-started">private API key</a>. This is a metered request for one region and one market. The public preview above doesn’t apply this filter.</p>
+<pre><code>GET /v1/sports/icehockey_nhl/odds?regions=ca&amp;markets=h2h&amp;include_live=false&amp;oddsFormat=american</code></pre>
+<p>Find your event and <code>betrivers_ca</code>, then look for both team prices in the same <code>h2h</code> market. Check the timestamp and overtime rules. Missing evidence leaves the game unconfirmed. The filter can’t verify Ontario prices or eligibility.</p>
+<p>If the moneyline fits, checking every five minutes for three hours on 20 nights costs 720 credits at the standard rate. At one-minute intervals it uses 3,600. Allow for retries and other requests.</p>
+<div class="actions"><a href="https://parlay-api.com/signup?utm_source=github_pages&amp;utm_medium=field_guide&amp;utm_campaign=ca_nhl_scope_en&amp;utm_content=free">Free · 1,000 credits/month</a><a href="https://parlay-api.com/signup?tier=starter&amp;billing_interval=month&amp;utm_source=github_pages&amp;utm_medium=field_guide&amp;utm_campaign=ca_nhl_scope_en&amp;utm_content=starter">Starter · 20,000 credits/month</a></div>
+</details>
+</section>
+<section id="canada-fr" data-canada lang="fr-CA">
+<p class="tag">Canada · LNH</p>
+<h2>Est-ce que BetRivers Canada offre le handicap de −1,5?</h2>
+<p>Exemple fictif. Vous cherchez Montréal à −1,5 contre Toronto chez BetRivers Canada. Vous trouvez les deux équipes dans les cotes du match. Est-ce suffisant?</p>
+<details><summary>Vérifier ma réponse</summary>
+<p><strong>Non.</strong> Si le Canadien gagne 3 à 2, il remporte le match, mais ne couvre pas le handicap de −1,5. Vérifiez la source, le marché, la période, l’équipe et le handicap exact.</p></details>
+<p>Le 28 décembre 2026 à 14 h 02 UTC, le filtre canadien regroupait sept identifiants. Seul <code>betrivers_ca</code> affichait de l’activité au cours des 24 heures précédentes, tous sports confondus. Le rapport indiquait <strong>vainqueur du match seulement</strong>. Tant que cette limite est en vigueur, changer de forfait n’ajoutera pas le handicap à cette source.</p>
+<div class="actions"><button type="button" hidden>Vérifier la source canadienne</button><a href="https://parlay-api.com/v1/meta/regions">Consulter le rapport</a></div>
+<p>Dans la région <code>ca</code>, cherchez <code>betrivers_ca</code> dans <code>h2h_only_books</code>. L’identifiant américain <code>betrivers</code> est distinct.</p>
+<p role="status" aria-live="polite" data-loading="Vérification en cours…" data-confirmed="BetRivers Canada figure encore dans la liste des sources limitées au vainqueur du match, avec de l’activité sur 24 heures, tous sports confondus. Ce match reste à vérifier." data-unknown="Impossible de confirmer ces données. Consultez le rapport avant de retenir cette source."></p>
+<details><summary>Et si je veux seulement la cote du vainqueur?</summary>
+<p>Utilisez votre <a href="https://parlay-api.com/getting-started">clé privée</a> pour cette requête facturée. L’aperçu public ci-dessus n’applique pas ce filtre.</p>
+<pre><code>GET /v1/sports/icehockey_nhl/odds?regions=ca&amp;markets=h2h&amp;include_live=false&amp;oddsFormat=american</code></pre>
+<p>Repérez le match et <code>betrivers_ca</code>, puis vérifiez les deux cotes dans le même marché <code>h2h</code>, l’heure de mise à jour et les règles de prolongation. Si une cote manque, le résultat reste incertain. Le filtre ne confirme ni les prix en Ontario ni votre admissibilité.</p>
+<p>Pour un marché et une région, trois heures par soir pendant 20 soirs représentent 720 crédits aux cinq minutes ou 3 600 crédits à la minute. Prévoyez aussi les nouvelles tentatives et les autres requêtes.</p>
+<div class="actions"><a href="https://parlay-api.com/signup?utm_source=github_pages&amp;utm_medium=field_guide&amp;utm_campaign=ca_nhl_scope_fr&amp;utm_content=free">Gratuit · 1 000 crédits par mois</a><a href="https://parlay-api.com/signup?tier=starter&amp;billing_interval=month&amp;utm_source=github_pages&amp;utm_medium=field_guide&amp;utm_campaign=ca_nhl_scope_fr&amp;utm_content=starter">Starter · 20 000 crédits par mois</a></div>
+</details>
 </section>
 <section class="checkout" id="project"><h2>Build your own NHL request</h2>
 <p>Ready to go beyond the public sample? Start with the NHL moneyline selected in the request builder. Review the filters and credit cost before running a keyed request.</p>

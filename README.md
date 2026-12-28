@@ -30,6 +30,8 @@ To do the same in an API client, go to [Read your first response](#read-your-fir
 
 [NFL odds API example](https://jacobiusmakes.github.io/parlayapi-collections/nfl-odds-api/) · [NHL odds API example](https://jacobiusmakes.github.io/parlayapi-collections/nhl-odds-api/). Check both teams at DraftKings and FanDuel, inspect each market timestamp and try the public sample without a key.
 
+[Does BetRivers Canada list NHL puck lines?](https://jacobiusmakes.github.io/parlayapi-collections/nhl-odds-api/#canada) Check the source before using credits. [Vérifier le handicap de −1,5 en français](https://jacobiusmakes.github.io/parlayapi-collections/nhl-odds-api/#canada-fr).
+
 [NBA odds without an API key](https://jacobiusmakes.github.io/parlayapi-collections/nba-odds-api/) · [한국어 가이드](https://jacobiusmakes.github.io/parlayapi-collections/nba-odds-api/ko/). Reproduce a five-game count and compare access requirements for ParlayAPI, The Odds API and SportsGameOdds.
 
 [Did NBA odds move, or did the clock?](https://jacobiusmakes.github.io/parlayapi-collections/nba-odds-api/price-changes/) See how two pregame snapshots compared across 80 markets and test your own pair of public previews. No API key or installation needed.
