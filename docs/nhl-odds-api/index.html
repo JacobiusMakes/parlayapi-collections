@@ -19,6 +19,7 @@
 <h1>Try the NHL odds API without a key</h1>
 <p class="intro">Can a hockey team show plus and minus prices at different books and still be the underdog at both books? Read the Panthers and Bruins prices together, then try a new sample.</p>
 <div class="actions"><button id="refresh" hidden>Check the NHL sample</button><a href="#request">See the request</a></div>
+<p class="more"><a href="#vancouver">Canucks odds in Python</a> · <a href="#canucks" lang="fr-CA">Cotes de la LNH en Python</a></p>
 <div id="response" role="status" aria-live="polite"></div>
 <p class="more"><a href="https://parlay-api.com/signup?next=%2Fplayground%3Fsport%3Dicehockey_nhl%26markets%3Dh2h%23project&amp;utm_source=github&amp;utm_medium=field_guide&amp;utm_campaign=two_book_field_notes&amp;utm_content=nhl">Get a free NHL API key</a> to build your own query.</p>
 <p class="more"><a href="../odds-api-cost/?league=nhl">Price an NHL odds feed for your schedule</a>. Compare one-minute checks with the fastest option in your budget.</p>
@@ -60,6 +61,80 @@
 <details><summary>How does the check work?</summary>
 <p>For each event the checker looks for one two-team moneyline at each named book. It requires both team names, integer American prices with absolute values from 100 to 5,000 and valid market times no more than two minutes apart. It excludes explicit restrictions such as suspended quotes. The time limit measures the gap between timestamps. Both quotes could still be old. A failed comparison leaves availability unresolved.</p>
 <a href="https://github.com/JacobiusMakes/parlayapi-collections/blob/main/docs/two-books/check.mjs">Read the comparison code on GitHub</a></details>
+</section>
+<section id="vancouver" lang="en-CA">
+<p class="tag">Los Angeles Kings at Vancouver Canucks</p>
+<h2>Three books had Vancouver at +195. Why keep all three?</h2>
+<p><a href="#canucks" lang="fr-CA">Lire en français</a> · <a href="#request">Run the public request</a></p>
+<p>Imagine your database drops a row whenever the Canucks price repeats. You’d keep one quote and lose two different prices for the Kings. That changes the probability you’d feed into a model.</p>
+<table>
+<caption>Dec 28, 2026 · American odds and market times in UTC</caption>
+<thead><tr><th scope="col">Source</th><th scope="col">VAN</th><th scope="col">LA</th><th scope="col">VAN adjusted</th></tr></thead>
+<tbody>
+<tr><th scope="row">FanDuel<br><small>08:28:40</small></th><td>+195</td><td>−240</td><td><strong>32.44%</strong></td></tr>
+<tr><th scope="row">DraftKings<br><small>08:28:53</small></th><td>+195</td><td>−238</td><td><strong>32.50%</strong></td></tr>
+<tr><th scope="row">BetMGM<br><small>08:28:31</small></th><td>+195</td><td>−235</td><td><strong>32.58%</strong></td></tr>
+</tbody>
+</table>
+<p>All three Vancouver prices imply 33.90% before adjusting for the margin. FanDuel’s −240 on Los Angeles implies 70.59%. Divide Vancouver’s share by the combined 104.49% and you get <strong>32.44%</strong>. Repeat with BetMGM’s −235 and you get <strong>32.58%</strong>.</p>
+<p>These are proportional estimates from one ParlayAPI preview at 08:29 UTC. The market timestamps differ. Keep both teams’ prices together with the event ID, book, market and timestamp. Check overtime and shootout rules separately. The sample doesn’t establish availability in any province.</p>
+<details><summary>Reproduce all three rows in Python</summary>
+<pre><code>def implied(p):
+    if type(p) != int:
+        raise ValueError(p)
+    if abs(p) &lt; 100:
+        raise ValueError(p)
+    if p &gt; 0:
+        return 100 / (100 + p)
+    return -p / (100 - p)
+
+a = implied(195)
+for la in (-240, -238, -235):
+    b = implied(la)
+    van = a / (a + b)
+    print(la, f"{van:.2%}")</code></pre>
+</details>
+<p><a href="https://github.com/JacobiusMakes/parlay-api-python/blob/main/examples/nhl.en-CA.md">Try another NHL matchup in Python</a> without a key. The preview covers up to five games. If a side is missing, skip that market.</p>
+<h3>Does a month of game nights fit?</h3>
+<p>One standard NHL odds request for one market in one region costs one credit. Four hours at five-minute intervals takes 48 calls per night. Over 20 nights that’s 960 credits, leaving 40 for other calls on Free. A 21st night brings you to 1,008. At one-minute intervals for 20 nights you’d use 4,800. Count retries separately.</p>
+<div class="actions"><a class="btn" href="https://parlay-api.com/signup?next=%2Fplayground%3Fsport%3Dicehockey_nhl%26markets%3Dh2h%23project&amp;utm_source=github&amp;utm_medium=field_guide&amp;utm_campaign=canucks_pair_en&amp;utm_content=free">Free · 1,000 credits/month</a><a href="https://parlay-api.com/signup?tier=starter&amp;billing_interval=month&amp;utm_source=github&amp;utm_medium=field_guide&amp;utm_campaign=canucks_pair_en&amp;utm_content=starter">Starter · 20,000 credits/month</a><a href="https://parlay-api.com/pricing">Compare prices</a></div>
+</section>
+<section id="canucks" lang="fr-CA">
+<p class="tag">LNH · Kings de Los Angeles à Vancouver</p>
+<h2>Trois sites, une même cote de +195 pour les Canucks. Pourquoi garder les trois?</h2>
+<p><a href="#vancouver" lang="en-CA">Read in English</a> · <a href="https://parlay-api.com/v1/try/icehockey_nhl/odds">Voir les données de la LNH en JSON</a></p>
+<p>Si votre programme élimine les doublons en se fiant à la cote de Vancouver, vous perdez deux cotes différentes pour les Kings. Ça change la probabilité que vous utilisez dans votre modèle.</p>
+<table>
+<caption>28 déc. 2026 · Cotes américaines et heure du marché en UTC</caption>
+<thead><tr><th scope="col">Source</th><th scope="col">VAN</th><th scope="col">LA</th><th scope="col">VAN ajusté</th></tr></thead>
+<tbody>
+<tr><th scope="row">FanDuel<br><small>08:28:40</small></th><td>+195</td><td>−240</td><td><strong>32,44 %</strong></td></tr>
+<tr><th scope="row">DraftKings<br><small>08:28:53</small></th><td>+195</td><td>−238</td><td><strong>32,50 %</strong></td></tr>
+<tr><th scope="row">BetMGM<br><small>08:28:31</small></th><td>+195</td><td>−235</td><td><strong>32,58 %</strong></td></tr>
+</tbody>
+</table>
+<p>À +195, la probabilité implicite de victoire des Canucks est de 33,90 %. Chez FanDuel, la cote de −240 des Kings donne 70,59 %. Pour répartir la marge proportionnellement, divisez 33,90 par 104,49. On obtient <strong>32,44 %</strong> pour Vancouver. Avec la cote de −235 des Kings chez BetMGM, on obtient <strong>32,58 %</strong>.</p>
+<p>Ces trois paires proviennent du même aperçu de ParlayAPI, consulté à 8 h 29 UTC. Les heures de mise à jour diffèrent. Conservez les deux cotes avec l’identifiant du match, la source, le marché et l’heure. Vérifiez les règles de prolongation et de tirs de barrage. Cet aperçu ne garantit pas que ces cotes sont offertes dans votre province.</p>
+<details><summary>Refaire les trois calculs en Python</summary>
+<pre><code>def implied(p):
+    if type(p) != int:
+        raise ValueError(p)
+    if abs(p) &lt; 100:
+        raise ValueError(p)
+    if p &gt; 0:
+        return 100 / (100 + p)
+    return -p / (100 - p)
+
+a = implied(195)
+for la in (-240, -238, -235):
+    b = implied(la)
+    van = a / (a + b)
+    print(la, f"{van:.2%}")</code></pre>
+</details>
+<p><a href="https://github.com/JacobiusMakes/parlay-api-python/blob/main/examples/nhl.fr-CA.md">Essayez le script Python avec les matchs du moment</a>, sans clé. L’aperçu donne jusqu’à cinq matchs. S’il manque une cote, passez au marché suivant.</p>
+<h3>Combien de soirs de hockey par mois?</h3>
+<p>Une requête standard pour les cotes de la LNH coûte un crédit pour un marché et une région. Aux cinq minutes pendant quatre heures, ça donne 48 requêtes par soir. Après 20 soirs, vous avez utilisé 960 crédits sur les 1 000 du forfait gratuit. Un 21<sup>e</sup> soir porte le total à 1 008. À la minute pendant 20 soirs, prévoyez 4 800 crédits. Ajoutez les reprises au calcul.</p>
+<div class="actions"><a class="btn" href="https://parlay-api.com/signup?next=%2Fplayground%3Fsport%3Dicehockey_nhl%26markets%3Dh2h%23project&amp;utm_source=github&amp;utm_medium=field_guide&amp;utm_campaign=canucks_pair_fr&amp;utm_content=free">Gratuit · 1 000 crédits par mois</a><a href="https://parlay-api.com/signup?tier=starter&amp;billing_interval=month&amp;utm_source=github&amp;utm_medium=field_guide&amp;utm_campaign=canucks_pair_fr&amp;utm_content=starter">Starter · 20 000 crédits par mois</a><a href="https://parlay-api.com/pricing">Voir les tarifs</a></div>
 </section>
 <section class="checkout" id="project"><h2>Build your own NHL request</h2>
 <p>Ready to go beyond the public sample? Start with the NHL moneyline selected in the request builder. Review the filters and credit cost before running a keyed request.</p>
