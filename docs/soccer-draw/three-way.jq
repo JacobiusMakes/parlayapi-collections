@@ -33,3 +33,11 @@ then . else error("Expected one identified soccer event with two named teams and
                       then ["Unexpected outcome"] else [] end))}
       end
   ]
+# For one event, count each exact source key once. Ignore display order.
+| group_by(.book)
+| map(unique_by([.quotes, .issues])
+      | if length == 1 then .[0]
+        else {book: .[0].book,
+              issues: ["Conflicting rows for this book"],
+              quotes: [$names[] | {name: ., issue: "conflict"}]}
+        end)

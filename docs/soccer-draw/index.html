@@ -2,11 +2,11 @@
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Is the draw missing? Check a soccer moneyline with jq | ParlayAPI</title>
-<meta name="description" content="Read a fictional three-way soccer market in jq. Add, remove or duplicate a draw quote and see how many bookmakers returned all three prices. Download the JSON and filter.">
+<meta name="description" content="Test a UK football feed with a fictional 1X2 market. Spot a missing draw or a repeated book in jq and estimate the credits for six simultaneous Premier League games.">
 <link rel="canonical" href="https://jacobiusmakes.github.io/parlayapi-collections/soccer-draw/">
-<link rel="stylesheet" href="../console.css"><link rel="stylesheet" href="exercise.css">
+<link rel="stylesheet" href="../console.css"><link rel="stylesheet" href="exercise.css?v=compact1">
 <script type="importmap">{"imports":{"jq-engine":"https://cdn.jsdelivr.net/npm/jq-wasm@3.0.0-jq-1.8.2/dist/inline.mjs"},"integrity":{"https://cdn.jsdelivr.net/npm/jq-wasm@3.0.0-jq-1.8.2/dist/inline.mjs":"sha384-4P1QT8uIax/diZ17+/tS3Z/etSCPFAfy9j96QssZ3cBl+hHhhrLvz89OpfxuReIH"}}</script>
-<script type="module" src="exercise.js"></script></head>
+<script type="module" src="exercise.js?v=distinct1"></script></head>
 <body><header><a class="brand" href="../">ParlayAPI</a><a href="#terminal">Run with jq</a></header>
 <main><h1>Where’s the draw?</h1>
 <p class="intro">Two bookmakers quote Harbour FC against Athletic Vale. Both price a winner. Only one prices a tie. Can you spot which one?</p>
@@ -15,10 +15,27 @@
 <table><thead><tr><th scope="col">Book</th><th scope="col">Home</th><th scope="col">Draw</th><th scope="col">Away</th></tr></thead>
 <tbody id="prices"><tr><th scope="row">North</th><td>+130</td><td>+240</td><td>+210</td></tr><tr><th scope="row">South</th><td>+125</td><td>Missing</td><td>+215</td></tr></tbody></table>
 <p id="summary" role="status">1 of 2 bookmakers returned one American price for each outcome. South is missing Draw.</p>
-<label for="draw">Change South’s draw quote</label>
-<select id="draw" disabled><option value="missing">No draw quote</option><option value="returned">One draw at +250</option><option value="duplicate">Two draw rows at +250 and +260</option><option value="unpriced">Draw named, price missing</option></select>
+<label for="draw">Change South’s draw or repeat North</label>
+<select id="draw" disabled><option value="missing">No draw quote</option><option value="returned">One draw at +250</option><option value="duplicate">Two draw rows at +250 and +260</option><option value="unpriced">Draw named, price missing</option><option value="copy">Two copies of North</option><option value="conflict">North at +240 and +245</option></select>
 <p id="engine" aria-live="polite">The table shows the starting fixture. The selector becomes available when jq loads.</p>
 <noscript><p>JavaScript is off. Use the two downloads below to run the check locally.</p></noscript>
+</section>
+<section id="uk" aria-labelledby="uk-heading">
+<h2 id="uk-heading">Do two rows mean two UK bookmakers?</h2>
+<p>Suppose your Premier League model needs two different books quoting the same full-time result. Seeing North’s home, draw and away prices twice still gives you one book. Include South as well and a three-row average would give North twice the weight.</p>
+<p><a href="#draw">Try “Two copies of North”</a> above. Both rows have a draw at +240. The filter counts North once by its exact key. It cannot tell if two different keys share a supplier. Switch to “One draw at +250” for a genuine second set of fictional prices. If North’s two draw prices disagree, the check sets both aside. Without a reliable order, it cannot tell which came last.</p>
+<p><strong>What does the UK filter tell you?</strong> On 28 December 2026 at 14:02 UTC the <a href="https://parlay-api.com/v1/meta/regions">region report</a> listed 14 keys in the UK odds filter. Three had recorded writes in the previous 24 hours across sports. Neither number tells you how many books priced the draw in a particular match.</p>
+<p>Check the report again, then look for the exact fixture, matching settlement rules and a complete <code>h2h</code> market at each required book. For a private UK check, use this <a href="https://parlay-api.com/docs">account request</a> with your own key in the X-API-Key header. One region and one market cost one credit. Keep the key out of your URL.</p>
+<pre><code>GET /v1/sports/soccer_epl/odds?regions=uk&amp;markets=h2h&amp;oddsFormat=american</code></pre>
+<p>Choose one event from the returned array before running the jq filter. The public preview below can demonstrate the comparison but doesn’t establish UK availability. A bigger plan cannot supply a missing price.</p>
+<h3>Six matches at 3 pm, one request per check</h3>
+<p>Example for eight matchdays a month. Follow six simultaneous matches for two hours before kick-off. One scheduled call covers the available Premier League board for one market in one region. At one check a minute that’s 960 credits, even if all six games appear. Six separate copies of that call would cost 5,760.</p>
+<p>Choose a monthly schedule after checking your books. Each allowance below assumes one board per check, with no retries or other use.</p>
+<ul>
+<li><a href="https://parlay-api.com/signup?utm_source=github_pages&amp;utm_medium=developer_tutorial&amp;utm_campaign=epl_uk_books&amp;utm_content=free_60">Every minute · 960 credits · Free</a></li>
+<li><a href="https://parlay-api.com/signup?tier=starter&amp;utm_source=github_pages&amp;utm_medium=developer_tutorial&amp;utm_campaign=epl_uk_books&amp;utm_content=starter_10">Every 10 seconds · 5,760 credits · Starter</a></li>
+</ul>
+<p>A faster check can return the same price. <a href="https://parlay-api.com/cost">Compare other schedules</a> or <a href="https://parlay-api.com/upgrade">review your existing plan</a>.</p>
 </section>
 <section id="premier-league" aria-labelledby="preview-heading">
 <h2 id="preview-heading">Can one book match all three best prices?</h2>
@@ -28,14 +45,14 @@
 </section>
 <p lang="es"><a href="../es/cuotas-futbol/">Prueba la calculadora 1X2 en español</a>. Convierte las tres cuotas a decimales y revisa el margen de cada casa por separado.</p>
 <section id="terminal"><h2>Run the same check in your terminal</h2>
-<p>Save the <a href="fictional-match.json" download>fictional match JSON</a> and <a href="three-way.jq" download>jq filter</a> in one directory. With <a href="https://jqlang.org/download/">jq</a> installed, run this command there.</p>
+<p>Save the <a href="fictional-match.json" download>fictional match JSON</a> and <a href="three-way.jq?v=distinct1" download>jq filter</a> in one directory. With <a href="https://jqlang.org/download/">jq</a> installed, run this command there.</p>
 <pre><code>jq -f three-way.jq fictional-match.json</code></pre>
-<p>Find South in the output. Its <code>issues</code> list contains <code>"Draw missing"</code>. North’s list is empty. The filter matches outcomes by name inside each bookmaker’s <code>h2h</code> market, so changing their order leaves the result intact.</p>
+<p>Find South in the output. Its <code>issues</code> list contains <code>"Draw missing"</code>. North’s list is empty. Each book key counts once. The filter matches outcomes by name inside each bookmaker’s <code>h2h</code> market, so changing their order leaves the result intact.</p>
 <p>Use this filter on one full-time three-way soccer event with American prices and the outcome label <code>Draw</code>. A draw-no-bet market has different terms. The check counts fields in the supplied response. Freshness and whether a quote can be taken require separate checks.</p></section>
 <section id="compare-in-python"><h2>Take your match into Python</h2>
 <p><a id="selected-match" href="fictional-match.json" download="my-soccer-match.json">Download the displayed match (JSON)</a> and save <a href="https://github.com/JacobiusMakes/parlayapi-line-shopper/releases/download/v1.1.0/line_shopper.py">the Python comparison script</a> in the same folder. With Python 3.9 or newer, run this command.</p>
 <pre><code id="python-command">python3 line_shopper.py --input my-soccer-match.json</code></pre>
-<p>On the starting board, only North has all three prices. The script reports that it needs two complete books. Choose “One draw at +250” above, download the changed match, then run the command shown above. Compare North’s +240 with South’s +250 in the Draw column. The script reads the file offline.</p></section>
+<p>Use the North and South examples for the Python comparison. Check duplicate rows with jq first. On the starting board, only North has all three prices. The script reports that it needs two complete books. Choose “One draw at +250” above, download the changed match, then run the command shown above. Compare North’s +240 with South’s +250 in the Draw column. The script reads the file offline.</p></section>
 <section class="next"><h2>Compare this with a finished match</h2>
 <p><a href="https://jacobiusmakes.github.io/parlayapi-notebooks/serie-a-draws/">Look up a drawn Serie A fixture</a> in the historical results. The final score records what happened on the pitch. Inspect a dated price response separately to see what a bookmaker quoted.</p>
 <p><a id="exercise-signup" href="https://parlay-api.com/signup?next=%2Fplayground%3Fsport%3Dsoccer_epl%26markets%3Dh2h%23project&amp;utm_source=github_pages&amp;utm_medium=developer_tutorial&amp;utm_campaign=soccer_draw_jq">Get a free key for a Premier League moneyline request</a></p></section></main></body></html>

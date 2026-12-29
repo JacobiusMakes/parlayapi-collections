@@ -40,6 +40,8 @@ To do the same in an API client, go to [Read your first response](#read-your-fir
 
 [Which NBA games split the sportsbooks?](https://jacobiusmakes.github.io/parlayapi-collections/nba-splits/) Check a public sample in the browser or use the [xbar and SwiftBar plugin](docs/nba-splits/nba-splits.10m.js) on your Mac. The same file compares two-sided prices and market updates in both places. No key required.
 
+**UK football** · [Count distinct books in a Premier League 1X2 check](https://jacobiusmakes.github.io/parlayapi-collections/soccer-draw/#uk). Replay a duplicate draw price, then price a Saturday schedule for six simultaneous fixtures.
+
 **En español** · [Convierte las cuotas de la Premier League a decimales](https://jacobiusmakes.github.io/parlayapi-collections/es/cuotas-futbol/) y calcula el margen del 1X2 sin combinar casas.
 
 **Em português** · [Confira qual plano alcança a data do seu jogo no Brasileirão](https://jacobiusmakes.github.io/parlayapi-collections/brasileirao/#readme). Veja por que duas consultas de 10 créditos podem exigir planos diferentes. A consulta de cobertura dispensa chave.
