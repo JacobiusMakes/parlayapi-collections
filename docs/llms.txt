@@ -27,6 +27,8 @@ The rate-limited previews show at most five events per request. Missing games an
 
 ## Worked examples
 
+- [Histórico do Brasileirão em português](https://jacobiusmakes.github.io/parlayapi-collections/brasileirao/) compares one UTC date with archive ranges and plan limits. Use getHistoricalCoverage for soccer_brazil_campeonato, without a source filter. A row can contain only a result. Do not infer prices from the summary.
+
 - [Sports Odds Lab](https://jacobiusmakes.github.io/parlayapi-collections/odds-lab/) uses fictional basketball data. Try [polling intervals](https://jacobiusmakes.github.io/parlayapi-collections/odds-lab/sampling/), [price versus point spread changes](https://jacobiusmakes.github.io/parlayapi-collections/odds-lab/point-spreads/), [Brier scores at two times](https://jacobiusmakes.github.io/parlayapi-collections/odds-lab/forecast-scoring/) and [two equal records with different odds](https://jacobiusmakes.github.io/parlayapi-collections/odds-lab/team-records/). No key is required for these four exercises.
 
 - [Find repeated sports odds API calls](https://jacobiusmakes.github.io/parlayapi-collections/odds-request-audit/) in a locally redacted CSV. The optional --show-lines flag pairs up to 20 repeats with matching CSV lines for local review. Compare six anonymous totals against monthly credit limits without uploading request logs. The JavaScript example shares a pending read inside one app and shows what happens on a late read or an HTTP 429.

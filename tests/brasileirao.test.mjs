@@ -40,3 +40,27 @@ for(const [title,change] of Object.entries({
 })){
   test('reject '+title,()=>{let x=sample();change(x);assert.throws(()=>ranges(x))});
 }
+
+import {dayPlan} from '../docs/brasileirao/consulta.mjs';
+const date='2026-12-03',span=[['2026-11-29',date]];
+const now=Date.parse('2026-12-29T03:00:00Z');
+test('one UTC day, 10 credits, two different history windows',()=>{
+  assert.equal(dayPlan(span,date,date,now).tier,'Pro');
+  assert.equal(dayPlan(span,span[0][0],span[0][0],now).tier,'Business');
+});
+test('use precise elapsed hours, even across UTC and local day boundaries',()=>{
+  const start=Date.parse(date+'T00:00:00Z');
+  for(const [tier,hours,next] of [['Free',48,'Starter'],['Starter',168,'Pro'],['Pro',720,'Business'],['Business',2160,undefined]]){
+    const end=start+hours*3600000;
+    assert.deepEqual(dayPlan(span,date,date,end),{tier,hours,expires:end});
+    assert.equal(dayPlan(span,date,date,end+1)?.tier,next);
+  }
+});
+test('skip invalid periods, gaps, future days and dates before or after the archive',()=>{
+  for(const [a,b] of [['2026-12-02',date],['2026-11-31','2026-11-31'],['2026-11-28','2026-11-28'],['2026-12-04','2026-12-04']]){
+    assert.equal(dayPlan(span,a,b,now),null);
+  }
+  assert.equal(dayPlan([['2026-11-01','2026-12-02'],['2026-12-04','2026-12-06']],date,date,now),null);
+  assert.equal(dayPlan(span,date,date,Date.parse(date)-1),null);
+  assert.equal(dayPlan(span,date,date,NaN),null);
+});

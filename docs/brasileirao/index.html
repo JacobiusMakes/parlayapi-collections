@@ -6,8 +6,8 @@
 <title>API do Brasileirão | Compare a cobertura histórica por período</title>
 <meta name="description" content="Antes do seu backtest do Brasileirão, confira quantas fontes têm datas que abrangem o período escolhido. Consulte o arquivo da ParlayAPI em JSON, sem chave.">
 <link rel="canonical" href="https://jacobiusmakes.github.io/parlayapi-collections/brasileirao/">
-<link rel="stylesheet" href="campo.css">
-<script type="module" src="consulta.mjs"></script>
+<link rel="stylesheet" href="campo.css?v=2">
+<script type="module" src="consulta.mjs?v=2"></script>
 </head>
 <body>
 <header><a href="../" lang="en">ParlayAPI</a><span>Futebol brasileiro</span></header>
@@ -15,7 +15,7 @@
 <section class="hero">
 <div class="tag">Brasileirão <span>/</span> Dados históricos</div>
 <h1>Quais datas<br>entram em jogo?</h1>
-<p>Seu estudo começa em 2019. Uma fonte só tem registros a partir de 2024. Vale a pena pedir os dados dela para 2019?</p>
+<p>Às 21h de domingo em São Paulo (UTC−3), já é segunda em UTC. Qual data você vai pedir à API? Confira o período de cada fonte e o plano que alcança o dia do jogo.</p>
 <div class="pitch" aria-hidden="true"><div></div></div>
 </section>
 <div class="layout">
@@ -24,8 +24,8 @@
 <p>A consulta pública traz as datas mais antiga e mais recente por fonte. O navegador compara esses limites com o intervalo que você escolher.</p>
 <div id="live" hidden>
 <div class="pair">
-<label>Início<input type="date" id="start" value="2019-05-01" min="1900-01-01" max="2100-12-31"></label>
-<label>Fim<input type="date" id="end" value="2025-11-30" min="1900-01-01" max="2100-12-31"></label>
+<label>Início (UTC)<input type="date" id="start" value="2019-05-01" min="1900-01-01" max="2100-12-31"></label>
+<label>Fim (UTC)<input type="date" id="end" value="2025-11-30" min="1900-01-01" max="2100-12-31"></label>
 </div>
 <button id="load" type="button">Consultar sem chave</button>
 <p class="note" id="note">As datas ficam neste navegador. Uma consulta busca os totais da liga. Depois, mude as datas sem chamar a API de novo.</p>
@@ -47,9 +47,29 @@
 </ul>
 <p class="fine" id="foot">14.244 registros no arquivo da liga, somando todas as datas.</p>
 </div>
-<a class="cta" id="signup" href="https://parlay-api.com/signup?next=%2Fdocs%23historical&amp;utm_source=github_pages&amp;utm_medium=api_client&amp;utm_campaign=brasileirao_archive&amp;utm_content=periodo_fontes">Criar conta para testar a API ↗</a>
+<div id="one-day" hidden>
+<button id="latest" type="button">Usar a última data do resumo</button>
+<div id="advice" aria-live="polite">
+<p id="window"></p>
+<div id="offer" hidden><a class="cta" id="choice"></a><p class="fine"><a href="https://parlay-api.com/pricing">Comparar preços e limites</a> · <a href="https://parlay-api.com/support">Confirmar cobertura</a></p></div>
+</div>
+</div>
+<a href="#plano" class="terms">Como a data muda o plano ↓</a>
 </section>
 </div>
+<section id="plano" class="box" aria-labelledby="plan-title">
+<div class="tag">Uma data &nbsp; / &nbsp; Mercado 1X2</div>
+<h2 id="plan-title">Dez créditos nos dois casos. Por que muda o plano?</h2>
+<p>Na consulta de 29/12/2026, a última data no resumo do Brasileirão era 03/12. Vamos fazer a conta às 03h UTC do dia 29. Para consultar as odds de um único dia, a API mede o tempo desde a meia-noite UTC daquela data. Veja como quatro dias mudam a conta.</p>
+<div class="days">
+<div><b>3 de dezembro</b><strong>627 horas</strong><span>Dentro das 720 horas do Pro</span></div>
+<div><b>29 de novembro</b><strong>723 horas</strong><span>Três horas além do Pro. Dentro das 2.160 horas do Business.</span></div>
+</div>
+<p>O mesmo jogo pode exigir outro plano amanhã. Para conferir outra data, consulte o resumo e coloque o mesmo dia nos dois campos. As datas escolhidas ficam no navegador.</p>
+<p>Para buscar preços, reserve 10 créditos por consulta de uma data, um mercado (<code>h2h</code>) e uma região em <code>/v1/historical/sports/soccer_brazil_campeonato/odds</code>. Mesmo uma resposta vazia pode consumir créditos. Antes de assinar, <a href="https://parlay-api.com/support">confirme a partida, a casa e o mercado</a>. O resumo pode incluir apenas resultados.</p>
+<p>Se ainda não passaram 48 horas desde a meia-noite UTC da data escolhida, ela cabe no Free. O limite do Starter é de 168 horas (7 dias). <a href="https://parlay-api.com/pricing">Consulte os limites e preços atuais</a>.</p>
+<a id="signup" href="https://parlay-api.com/signup?next=%2Fdocs%23historical&amp;utm_source=github_pages&amp;utm_medium=api_client&amp;utm_campaign=brasileirao_archive&amp;utm_content=periodo_fontes">Criar conta grátis e abrir a documentação ↗</a>
+</section>
 <section class="story">
 <div>
 <h2>De 2 para 4</h2>
@@ -60,7 +80,7 @@
 <h2>Vai usar no seu modelo?</h2>
 <p>Confira <code>known_gaps</code> no JSON. Na <a href="https://parlay-api.com/historical-coverage">consulta por fonte</a>, use <code>soccer_brazil_campeonato</code> e um identificador de <code>by_source</code>.</p>
 <p>Seu modelo contou os 99 empates de 2025? <a href="https://jacobiusmakes.github.io/parlayapi-notebooks/pt-br/brasileirao-1x2/">Recalcule os 380 jogos em Python e confira as três opções do mercado 1X2</a> com dados públicos.</p>
-<p>Para conferir preços, escolha uma partida e verifique mercado, lado e horário. Confira o <a href="https://parlay-api.com/pricing">plano</a> e o custo antes de consultar com chave. Uma resposta vazia pode consumir créditos.</p>
+<p>Recebeu três cotações da mesma casa? <a href="https://parlay-api.com/tools/odds-futebol-1x2?utm_source=github_pages&amp;utm_medium=api_client&amp;utm_campaign=br_day_draw">Veja o que muda ao incluir o empate</a> em um exemplo da Premier League.</p>
 </div>
 </section>
 <footer><a href="https://parlay-api.com/docs#historical">Documentação em inglês</a><a href="https://github.com/JacobiusMakes/parlayapi-collections/tree/main/docs/brasileirao">Código do exemplo</a></footer>

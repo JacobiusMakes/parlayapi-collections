@@ -15,6 +15,14 @@ Call `getHistoricalCoverage` with only `sport_key=basketball_nba`. In the browse
 
 On December 22, 2026, [draftkings](https://parlay-api.com/v1/historical/coverage?sport_key=basketball_nba&source=draftkings) started on May 10 in the NBA summary, while [draftkings_open](https://parlay-api.com/v1/historical/coverage?sport_key=basketball_nba&source=draftkings_open) started on October 5. A June game falls outside the second span. The first span alone cannot tell you whether that game has a closing price. Check a priced sample before choosing a plan. These dates describe fixtures, not when a quote reached a client.
 
+## Até que dia vai o arquivo do Brasileirão?
+
+> Use getHistoricalCoverage uma vez com sport_key igual a soccer_brazil_campeonato, sem enviar source. Confira os filtros. Mostre a última data do resumo e quantas fontes têm essa data como limite final. Se faltarem dados, diga o que faltou. Não procure preços nem peça uma chave.
+
+[Confira a resposta no JSON](https://parlay-api.com/v1/historical/coverage?sport_key=soccer_brazil_campeonato). Compare `summary.latest_date` com `last_d` de cada item em `by_source`. Em 29/12/2026, 22 das 27 fontes terminavam em 03/12. O resumo conta identificadores de fontes, inclusive variantes da mesma casa.
+
+[Veja qual plano alcança o dia em UTC](https://jacobiusmakes.github.io/parlayapi-collections/brasileirao/#openapi). Clique em **Consultar sem chave** e depois em **Usar a última data do resumo**. A consulta de cobertura é gratuita. Uma consulta de odds é separada e pode vir vazia.
+
 ## Which NBA dates can I request?
 
 Both public tools work without a key. For a **separate keyed historical odds query**, count back from the time of your request to midnight UTC on the game date. Budget 10 credits for one NBA date, one moneyline market and one US region. Checking the archive summary does not download those odds.
