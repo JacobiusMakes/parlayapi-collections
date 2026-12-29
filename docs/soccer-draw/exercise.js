@@ -12,7 +12,7 @@ const selector = document.querySelector('#draw');
 const table = document.querySelector('#prices');
 const summary = document.querySelector('#summary');
 const engine = document.querySelector('#engine');
-const issueLabels = {missing: 'Missing', repeated: 'Repeated', unpriced: 'Unpriced'};
+const issueLabels = {missing: 'Missing', repeated: 'Repeated', unpriced: 'Unpriced', conflict: 'Conflict'};
 
 async function loadText(path) {
   const response = await fetch(path);
@@ -22,7 +22,7 @@ async function loadText(path) {
 
 async function start() {
   const [module, input, filter] = await Promise.all([
-    import('jq-engine'), loadText('fictional-match.json'), loadText('three-way.jq'),
+    import('jq-engine'), loadText('fictional-match.json'), loadText('three-way.jq?v=distinct1'),
   ]);
   const jq = await module.loadJq();
   const original = JSON.parse(input);
@@ -35,6 +35,14 @@ async function start() {
     if (['returned', 'duplicate'].includes(selector.value)) outcomes.push({name:'Draw', price:250});
     if (selector.value === 'duplicate') outcomes.push({name:'Draw', price:260});
     if (selector.value === 'unpriced') outcomes.push({name:'Draw'});
+    if (selector.value === 'copy' || selector.value === 'conflict') {
+      const north = event.bookmakers.find(book => book.key === 'North');
+      const replay = structuredClone(north);
+      if (selector.value === 'conflict') {
+        replay.markets.find(m => m.key === 'h2h').outcomes.find(o => o.name === 'Draw').price = 245;
+      }
+      event.bookmakers = [north, replay];
+    }
     const report = jq.first(event, filter);
     const rows = report.map(book => {
       const row = document.createElement('tr');
@@ -60,7 +68,11 @@ async function start() {
     if (objectUrl) URL.revokeObjectURL(objectUrl);
     objectUrl = nextUrl;
     table.replaceChildren(...rows);
-    summary.textContent = count + ' of ' + report.length + ' bookmakers returned one American price for each outcome. ' + notes.join(' ');
+    const rowsSeen = event.bookmakers.length;
+    const prefix = rowsSeen === report.length ? '' :
+      rowsSeen + ' input rows, ' + report.length + ' distinct book key. ';
+    summary.textContent = prefix + count + ' of ' + report.length +
+      ' distinct books passed the three-price check. ' + notes.join(' ');
   }
   render();
   selector.addEventListener('change', render);
