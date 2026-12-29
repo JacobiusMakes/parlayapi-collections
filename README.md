@@ -42,7 +42,7 @@ To do the same in an API client, go to [Read your first response](#read-your-fir
 
 **En español** · [Convierte las cuotas de la Premier League a decimales](https://jacobiusmakes.github.io/parlayapi-collections/es/cuotas-futbol/) y calcula el margen del 1X2 sin combinar casas.
 
-**Em português** · [Compare as datas do arquivo do Brasileirão](https://jacobiusmakes.github.io/parlayapi-collections/brasileirao/) antes de escolher um período para estudar. A consulta de cobertura dispensa chave.
+**Em português** · [Confira qual plano alcança a data do seu jogo no Brasileirão](https://jacobiusmakes.github.io/parlayapi-collections/brasileirao/#readme). Veja por que duas consultas de 10 créditos podem exigir planos diferentes. A consulta de cobertura dispensa chave.
 
 [Time the first NBA odds update in Python](https://jacobiusmakes.github.io/parlayapi-collections/odds-stream-timing/) · Run the fictional example offline. With Business or higher access you can test one SSE connection. Separate the starting board, heartbeats and the first update carrying a home moneyline. [See which price changes a 15-second check can miss](https://jacobiusmakes.github.io/parlayapi-collections/odds-stream-timing/#polling).
 
