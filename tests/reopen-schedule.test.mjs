@@ -18,7 +18,7 @@ test('the README example reopens the 25,920-credit workload and a monthly Pro ch
   assert.equal(new URL(r.monthly).searchParams.get('tier'),'pro');
 });
 test('all market subsets, cadences and supported example leagues round-trip with the same request and tier',()=>{
-  for(const league of ['nba','nfl','nhl']) for(const interval of [1,5,15,60])
+  for(const league of ['nba','nfl','nhl','epl']) for(const interval of [1,5,15,60])
     for(const [hours,days,sports] of [[1,1,1],[6,30,1],[8,30,3],[24,31,50]])
       for(let mask=1;mask<8;mask++){
         const markets=example.markets.filter((m,i)=>mask & (1<<i));
@@ -40,4 +40,17 @@ test('an invalid or unsupported schedule can never silently become a valid impor
       '15/8/30/3.1','15/8/30/1e1','15/8/30/','1/8/0/1'].map(x=>fragment.replace('5/8/30/3',x)),
     ...['','h2h-h2h','totals-h2h','spreads-totals-props','h2h%2Dspreads','h2h/'.repeat(99)]
       .map(x=>fragment.split('h2h')[0]+x)])assert.equal(readSchedule(hash),null,String(hash));
+});
+
+test('the ninth EPL day changes plan without treating the draw as a second market',()=>{
+  for(const [days,usage,tier] of [[8,960,'Free'],[9,1080,'Starter']]){
+    const schedule='#schedule-v1/epl/1/2/'+days+'/1/h2h';
+    assert.ok(html.includes('href="'+schedule+'"'));
+    const r=estimate(readSchedule(schedule));
+    assert.equal(r.usage,usage);
+    assert.equal(r.a[2],tier);
+    assert.equal(r.path,'/playground?sport=soccer_epl&markets=h2h&interval=1&hours=2&days='+days+'&live=0#project');
+    assert.equal(new URL(r.signup).searchParams.get('next'),r.path);
+    assert.equal(r.monthly && new URL(r.monthly).searchParams.get('tier'),days===8 ? null : 'starter');
+  }
 });

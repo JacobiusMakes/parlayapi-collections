@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Sports odds API pricing calculator | The Odds API vs ParlayAPI</title>
-<meta name="description" content="Price NBA, NFL and NHL odds polling by league, market and refresh interval. Compare ParlayAPI and The Odds API, then see how often you can check within a monthly budget.">
+<meta name="description" content="Price Premier League, NBA, NFL and NHL odds polling by league, market and refresh interval. Compare ParlayAPI and The Odds API, then see how often you can check within a monthly budget.">
 <link rel="canonical" href="https://jacobiusmakes.github.io/parlayapi-collections/odds-api-cost/">
 <meta name="referrer" content="no-referrer">
 <style>
@@ -131,7 +131,14 @@ aside{margin:12px 0 22px}aside p,details p{margin:12px 0}details{border-top:1px 
 <fieldset id="controls" disabled>
 <legend hidden>Choose a schedule and markets</legend>
 <div class="switches"><button type="button" data-preset="0">Weekend</button><button type="button" data-preset="1" aria-pressed="true">Every night</button><button type="button" data-preset="2">24 hours</button><button type="button" data-preset="3">10 leagues</button></div>
-<label>League for the example request<select id="league"><option value="nba">NBA basketball</option><option value="nfl">NFL football</option><option value="nhl">NHL hockey</option></select></label>
+<label>League for the example request<select id="league"><option value="nba">NBA basketball</option><option value="nfl">NFL football</option><option value="nhl">NHL hockey</option><option value="epl">Premier League football (EPL)</option></select></label>
+<div id="football" class="small" hidden>
+<strong>Premier League · What counts as a market?</strong>
+<p>Home, draw and away are three outcomes in one 1X2 market (<code>h2h</code>). One billable league request for that market in one US region costs one credit, even if six fixtures appear on the board. Check that all three outcomes are actually quoted before comparing books.</p>
+<p>The example checks pre-match prices every minute for two hours per matchday. <a href="#schedule-v1/epl/1/2/8/1/h2h">8 days use 960 credits</a> · <a href="#schedule-v1/epl/1/2/9/1/h2h">9 days use 1,080</a>. These examples reset the schedule to one league and moneylines only.</p>
+<p><a lang="es" href="https://parlay-api.com/tools/cuotas-futbol-1x2?utm_campaign=epl_cost_es">¿Qué cambia si falta el empate?</a><br>
+<a lang="pt-BR" href="https://parlay-api.com/tools/odds-futebol-1x2?utm_campaign=epl_cost_br">Quanto muda a conta se faltar o empate?</a></p>
+</div>
 <div class="duo"><label>Refresh every<select id="interval"><option value="1">1 minute</option><option value="5">5 minutes</option><option value="15">15 minutes</option><option value="60">60 minutes</option></select></label><label>Total leagues<input id="sports" type="number" value="1" required min="1" max="50"></label></div>
 <div class="duo"><label>Hours per day<input type="number" id="hours" value="6" required min="1" max="24"></label><label>Days per month<input type="number" id="days" value="30" required min="1" max="31"></label></div>
 <fieldset><legend>Markets in each call</legend>
@@ -275,11 +282,11 @@ aside{margin:12px 0 22px}aside p,details p{margin:12px 0}details{border-top:1px 
   const parlay = [[1000,0,'Free'],[20000,5,'Starter'],[100000,20,'Pro'],[1000000,40,'Business'],[5000000,100,'Enterprise'],[50000000,200,'Scale']];
   const odds = [[500,0,'Starter'],[20000,30,'20K'],[100000,59,'100K'],[5000000,119,'5M'],[15000000,249,'15M']];
   const supported = ['h2h','spreads','totals'];
-  const sports = {nba:'basketball_nba',nfl:'americanfootball_nfl',nhl:'icehockey_nhl'};
+  const sports = {nba:'basketball_nba',nfl:'americanfootball_nfl',nhl:'icehockey_nhl',epl:'soccer_epl'};
   function estimate(c) {
     const league = c.league === undefined ? 'nba' : c.league;
     if (typeof league !== 'string' || !Object.prototype.hasOwnProperty.call(sports,league))
-      throw new Error('Choose NBA, NFL or NHL for the example request.');
+      throw new Error('Choose NBA, NFL, NHL or EPL for the example request.');
     if (!Number.isInteger(c.sports) || c.sports<1 || c.sports>50 || ![1,5,15,60].includes(c.interval) || !Number.isInteger(c.days) || c.days<1 || c.days>31 ||
         !Number.isInteger(c.hours) || c.hours<1 || c.hours>24 || !Array.isArray(c.markets) ||
         !c.markets.length || c.markets.length!==new Set(c.markets).size || !c.markets.every(m=>supported.includes(m)))
@@ -427,7 +434,7 @@ aside{margin:12px 0 22px}aside p,details p{margin:12px 0}details{border-top:1px 
   const fields=['interval','hours','days','sports'];
   const league=el('league'),ceiling=el('ceiling'),apply=el('applyLimit');
   const requested=new URLSearchParams(location.search).getAll('league');
-  if (requested.length===1 && ['nba','nfl','nhl'].includes(requested[0])) league.value=requested[0];
+  if (requested.length===1 && ['nba','nfl','nhl','epl'].includes(requested[0])) league.value=requested[0];
   priceModel.parlay.forEach(([,price,name])=>ceiling.add(new Option('$'+price+' · '+name,price)));
   ceiling.value='5';
   let brief='',generation=0,shareLink='',sharedChoice=null,brokenLink=false;
@@ -531,7 +538,11 @@ aside{margin:12px 0 22px}aside p,details p{margin:12px 0}details{border-top:1px 
     const link=new URL(href);
     const lesson=key===sharedChoice && key!==boardChoice && priceModel.scheduleHash(c)===entryHash && reader;
     const fullExample=nbaEntry && key===sharedChoice && priceModel.scheduleHash(c)===nbaStart;
-    if(fullExample || (windowSelection && key===windowSelection.key)){
+    if(c.league==='epl'){
+      link.searchParams.set('utm_campaign','epl_board_cost');
+      const mode=key===sharedChoice?'shared':'custom';
+      link.searchParams.set('utm_content',mode+'_'+link.searchParams.get('utm_content'));
+    } else if(fullExample || (windowSelection && key===windowSelection.key)){
       link.searchParams.set('utm_medium','api_reference');
       link.searchParams.set('utm_campaign','nba_window_fit');
       link.searchParams.set('utm_content',(fullExample?'full':windowSelection.field)+'_'+link.searchParams.get('utm_content'));
@@ -570,6 +581,7 @@ aside{margin:12px 0 22px}aside p,details p{margin:12px 0}details{border-top:1px 
       text(id,'');
     }
     const c=choice();
+    el('football').hidden=c.league!=='epl';
     if(JSON.stringify(c)!==boardChoice) boardChoice=null;
     if(sharedChoice && JSON.stringify(c)!==sharedChoice){
       sharedChoice=null;
@@ -833,6 +845,7 @@ aside{margin:12px 0 22px}aside p,details p{margin:12px 0}details{border-top:1px 
   window.addEventListener('hashchange',restore);
   restore();
   paint();
+  if(sharedChoice && league.value==='epl') el('league').scrollIntoView({block:'center'});
   if(reader && sharedChoice){
     el('replay').open=true;
     el('replay').scrollIntoView({block:'start'});
