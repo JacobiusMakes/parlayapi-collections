@@ -34,7 +34,14 @@ function jump(hash, options = {}) {
 }
 
 test('all section links remain native anchors and preserve an active schedule on ordinary or keyboard clicks',()=>{
-  const anchors = Array.from(page.matchAll(/<a [^>]*href="(#[^"]+)"/g), m=>m[1]);
+  const links = Array.from(page.matchAll(/<a [^>]*href="(#[^"]+)"/g), m=>m[1]);
+  const schedules=links.filter(hash=>hash.startsWith('#schedule-v1/'));
+  assert.deepEqual(schedules,['#schedule-v1/epl/1/2/8/1/h2h','#schedule-v1/epl/1/2/9/1/h2h']);
+  for(const anchor of schedules) {
+    assert.ok(!page.includes('id="'+anchor.slice(1)+'"'));
+    assert.deepEqual(jump(schedule,{anchor,missing:true}),[]);
+  }
+  const anchors=links.filter(hash=>!schedules.includes(hash));
   assert.deepEqual(anchors,['#nfl-board','#switch-cost','#prices','#prices','#prices','#decision']);
   for(const anchor of anchors) {
     assert.ok(page.includes('id="'+anchor.slice(1)+'"'));
