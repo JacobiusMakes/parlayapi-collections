@@ -193,6 +193,14 @@ Find a game with `is_sandbox: true` and `completed: true`. Match each entry in `
 
 Use `sh httpie/keyless.sh --all` for the full keyless collection. The script stops on an HTTP error, including a 429. The no-argument command also runs the full collection. For account-backed research, [set up your own API key](https://parlay-api.com/signup?utm_source=github&utm_medium=api_client&utm_campaign=httpie_first_score) and check access and request costs for the route you need.
 
+**Before switching to real prices**, check your [dashboard](https://parlay-api.com/dashboard). To see just your remaining credits in a terminal, run the separate Python 3 helper below from the repository root. It makes one zero-credit usage request, which can start a trial that begins on first use. Enter your key only at the hidden prompt. An unsuccessful check leaves your balance unknown.
+
+```sh
+python3 -I httpie/balance.py
+```
+
+For example, following NFL moneylines in one US region every minute for four hours on four Sundays takes 960 credits at one credit per check. Adding spreads to every check doubles that to 1,920. Allow for other usage and retries. If all four Sundays fall within the rest of this UTC calendar month, compare that amount with your remaining balance. Existing users can [review upgrades](https://parlay-api.com/upgrade). For a new account, the two-market schedule fits [Starter monthly](https://parlay-api.com/signup?tier=starter&billing_interval=month&utm_source=github&utm_medium=api_client&utm_campaign=httpie_sundays&utm_content=two_markets).
+
 ## Verified against production
 
 All 16 keyless requests passed on 2026-12-24 with `@usebruno/cli` (16 of 16 requests and assertions). To run the same check today:
