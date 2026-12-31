@@ -1,4 +1,5 @@
 import test from 'node:test';
+import {readFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
 import {example,inspect,linkedGame,selection,initialLeague,endpoint,comparePair,compareClocks,payouts} from '../docs/two-books/check.mjs';
 test('book order, outcome order, timestamps and absent books',()=>{
@@ -257,4 +258,24 @@ test('selected quotes, payouts and clocks never borrow another book’s prices',
   game.bookmakers.pop();
   assert.equal(pick().quotes[1].state,'Book absent');
   assert.equal(payouts(pick()),null);
+});
+
+test('the local command checks the chosen league independently of the saved board',()=>{
+  const read=name=>readFileSync(new URL('../docs/two-books/'+name,import.meta.url),'utf8');
+  const html=read('index.html');
+  const app=read('app.mjs');
+  assert.match(app,/el\('cli-sport'\)\.textContent=current\.key/);
+  assert.match(html,/const sport = "<span id="cli-sport">basketball_nba<\/span>"/);
+  assert.match(html,/inspect\(board,sport,rival\)/);
+  assert.doesNotMatch(html,/inspect\(board,board\.sport_key/);
+  for(const code of ['nba','nfl','nhl']) {
+    const sport=selection(code).key;
+    for(const other of ['nba','nfl','nhl']) {
+      const board=structuredClone(example);
+      board.sport_key=selection(other).key;
+      for(const game of board.events) game.sport_key=board.sport_key;
+      if(code===other) assert.equal(inspect(board,sport,'fanduel').complete,1);
+      else assert.throws(()=>inspect(board,sport,'fanduel'),/Unexpected league response/);
+    }
+  }
 });

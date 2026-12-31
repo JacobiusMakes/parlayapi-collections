@@ -215,3 +215,23 @@ test('the NBA example catches the short change only with the intermediate check'
   assert.deepEqual(movement(first,second,id).changes.map(c=>[c.from,c.to]),[[-100,105]]);
   assert.deepEqual(movement(second,last,id).changes.map(c=>[c.from,c.to]),[[105,100]]);
 });
+
+test('first pair keeps its original source and offers both displayed schedules',()=>{
+  for(const code of ['nba','nfl','nhl']){
+    const league=selection(code);
+    const url=new URL('https://parlay-api.com/signup?utm_source=teammate&utm_campaign=two_book_share&utm_content=pair_test_link_'+code);
+    const first=schedules(url,league,false);
+    const repeat=schedules(url,league,true);
+    const free=new URL(first.free).searchParams;
+    const paid=new URL(first.paid).searchParams;
+    assert.equal(free.get('utm_content'),'pair_test_link_'+code);
+    assert.equal(free.get('next'),new URL(repeat.free).searchParams.get('next'));
+    assert.equal(free.has('tier'),false);
+    assert.equal(paid.has('next'),false);
+    assert.equal(paid.get('utm_content'),'first_monthly_test_link_'+code);
+    assert.equal(paid.get('utm_campaign'),'two_book_share');
+    assert.equal(paid.get('utm_source'),'teammate');
+    assert.equal(paid.get('tier'),'starter');
+    assert.equal(paid.get('billing_interval'),'month');
+  }
+});
