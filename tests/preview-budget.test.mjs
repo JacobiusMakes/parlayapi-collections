@@ -43,7 +43,9 @@ test('the two-book labels are fixed and unrelated campaigns still use the defaul
    assert.equal(fromChecker(league,source),'../odds-api-cost/?league='+league);
   assert.equal(fromChecker(league,'reddit','other'),'../odds-api-cost/?league='+league);
  }
- assert.match(two,/querySelector\('#paired-signup'\)\.href=pairedURL\.href/);
+ assert.match(two,/schedules\(pairedURL,current,Boolean\(change\)\)/);
+ assert.match(two,/querySelector\('#paired-signup'\)\.href=links\.free/);
+ assert.match(two,/querySelector\('#monthly'\)\.href=links\.paid/);
  assert.match(read('two-books/index.html'),/id="paired-cost"/);
 });
 test('only the matching GitHub source, medium and campaign enable each board route',()=>{

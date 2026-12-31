@@ -67,7 +67,7 @@ export function pickComparison(ordered,totals,changes) {
     ordered.find(row=>totals.get(row));
 }
 
-export function schedules(pairedURL,league) {
+export function schedules(pairedURL,league,repeat=true) {
   // Start from the fixed campaign link. Never pass along a game or a quote.
   const free=new URL(pairedURL);
   const params=free.searchParams;
@@ -77,12 +77,12 @@ export function schedules(pairedURL,league) {
   params.set('next',project.pathname+project.search+project.hash);
   const directory=params.get('utm_medium')==='directory' && params.get('utm_campaign')==='two_book_sample';
   const label=directory ? 'directory_'+league.code : params.get('utm_content').replace(/^pair_/,'');
-  params.set('utm_content','repeat_'+label);
+  if(repeat) params.set('utm_content','repeat_'+label);
   const paid=new URL(free);
   paid.searchParams.delete('next');
   paid.searchParams.set('tier','starter');
   paid.searchParams.set('billing_interval','month');
-  paid.searchParams.set('utm_content','monthly_'+label);
+  paid.searchParams.set('utm_content',(repeat ? 'monthly_' : 'first_monthly_')+label);
   return {free:free.href,paid:paid.href};
 }
 

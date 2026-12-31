@@ -9,7 +9,7 @@
 <link rel="canonical" href="https://jacobiusmakes.github.io/parlayapi-collections/two-books/">
 <link rel="stylesheet" href="../console.css">
 <link rel="stylesheet" href="court.css?v=checks12">
-<script type="module" src="./app.mjs?v=checks14"></script>
+<script type="module" src="./app.mjs?v=checks15"></script>
 </head>
 <body>
 <header><a class="brand" href="../">ParlayAPI</a><a href="../postgres-books/">Run the SQL check ↗</a></header>
@@ -40,17 +40,10 @@
 <p id="receipt"></p>
 <button id="again" type="button" hidden>Check these books again</button>
 <button class="plain" id="save" type="button" hidden>Save this sample as board.json</button>
-<template id="continue">
-  <aside class="handoff">
-    <div><h3>Build your own <span data-league>NBA</span> feed</h3>
-    <p>For one league, a moneyline check every minute for six hours a day adds up to 10,800 calls in 30 days. <a id="paired-cost" href="../odds-api-cost/?league=nba">Compare <span data-league>NBA</span> refresh costs ↗</a></p></div>
-    <a class="jump" id="paired-signup">Get a free API key ↗</a>
-  </aside>
-</template>
 <template id="schedule">
   <aside class="handoff schedule">
     <h3>How often should your app check <span data-league>NBA</span> prices?</h3>
-    <p>One US moneyline request per check, six hours a day for 30 days. Faster checks can return the same prices.</p>
+    <p>One US moneyline request per check, six hours a day for 30 days. Both schedules cover one league. A particular book or game may be missing, and faster checks can return the same prices.</p>
     <div class="choices">
       <div>
         <strong>Every 15 minutes</strong>
@@ -88,7 +81,7 @@
 <p>Have two other prices? <a href="../payout-card/">Compare payouts for your own stake</a> or save a card with just the numbers.</p>
 <section id="project" class="nextstep">
 <div><h2>Need a specific game?</h2>
-<p>Start with <span data-league>NBA</span> moneylines, then match your event and check for the books you need. Check <a href="https://parlay-api.com/pricing">plan limits</a> and <a href="https://parlay-api.com/getting-started">the first request</a> before running a metered call.</p><p>One moneyline request per minute for six hours on 30 game days adds up to 10,800 requests. <a id="budget" href="../odds-api-cost/?league=nba">Price that <span data-league>NBA</span> schedule</a> or see how far a smaller budget goes.</p></div>
+<p>Start with <span data-league>NBA</span> moneylines, then match your event and check for the books you need. Check <a href="https://parlay-api.com/pricing">plan limits</a> and <a href="https://parlay-api.com/getting-started">the first request</a> before running a metered call.</p><p>One moneyline request per minute for six hours on 30 game days adds up to 10,800 requests. <a id="budget" href="../odds-api-cost/?league=nba">Price that <span data-league>NBA</span> schedule</a> or see how far a smaller budget goes. The free signup link below opens a separate project with the builder’s default schedule.</p></div>
 <a id="signup" class="jump" href="https://parlay-api.com/signup?next=%2Fplayground%3Fsport%3Dbasketball_nba%26markets%3Dh2h%23project&amp;utm_source=github&amp;utm_medium=api_client&amp;utm_campaign=two_book_sample&amp;utm_content=collections">Get a free API key ↗</a>
 </section>
 <details class="method">
@@ -111,13 +104,19 @@
 <p>For each event ID, each book needs one <code>h2h</code> market with both named teams, two integer American prices and a market timestamp with a time zone. The price and time breakdown lists the away team first. The $100 comparison uses prices reported no more than two minutes apart. They may never have been available at the same moment. The calculator covers odds from −5000 to −100 and +100 to +5000. The two quotes can be from different times. Browser receipt time and market update time measure different things.</p>
 <p>“Check terms” flags a restricted or ambiguous quote. For hockey and football, verify overtime and tie rules at both books. Two team prices alone cannot confirm settlement terms.</p>
 <p>“Book absent” means its key was missing for that game in this response. Unknown or incomplete rows stay in view. One sample cannot establish league coverage, freshness or the availability of a price for betting.</p></details>
-<details><summary>Check the same response in Node.js</summary>
-<p>Download <a href="./check.mjs?v=pair9" download>check.mjs</a> into an empty folder and place the downloaded <code>board.json</code> beside it. Run this command from that folder with Node 20 or later. It reads your local file. The last argument selects the second book. Use <code>fanduel</code>, <code>betrivers</code>, <code>betmgm</code>, <code>caesars</code> or <code>bet365</code>.</p>
+<details id="local-check"><summary>Check the same response in Node.js</summary>
+<p>Put <a href="./check.mjs?v=pair9" download>check.mjs</a> and the latest <code>board.json</code> together in an empty folder. If your browser added a number to the filename, rename the new file to <code>board.json</code>.</p>
+<p>Run this command from that folder with Node 20 or later. It checks the selected league and compares DraftKings with the second book shown in the command. An older file from the same league can still pass. Check the teams and timestamps.</p>
+<noscript>The command defaults to NBA and FanDuel. For NFL or NHL, replace <code>basketball_nba</code> with <code>americanfootball_nfl</code> or <code>icehockey_nhl</code>.</noscript>
+<p>Other supported books are <code>betrivers</code>, <code>betmgm</code>, <code>caesars</code> and <code>bet365</code>.</p>
 <pre><code>node --input-type=module -e '
 import {readFileSync} from "node:fs"
 import {inspect} from "./check.mjs"
 const board = JSON.parse(readFileSync("board.json","utf8"))
-console.log(JSON.stringify(inspect(board,board.sport_key,"<span id="cli-book">fanduel</span>"),null,2))
+const sport = "<span id="cli-sport">basketball_nba</span>"
+const rival = "<span id="cli-book">fanduel</span>"
+const result = inspect(board,sport,rival)
+console.log(JSON.stringify({sport,rival,...result},null,2))
 '</code></pre>
 </details>
 <p><a href="./?via=share" id="share">Share this check with a teammate</a> <span id="copied" role="status">Only the test link is shared. Each reader runs a fresh request.</span></p>

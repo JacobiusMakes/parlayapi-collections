@@ -1,5 +1,5 @@
 import {rivals, initialRival, inspect, linkedGame, example, selection, initialLeague, comparePair, compareClocks, payouts} from './check.mjs?v=pair9';
-import {capture, movement, pickComparison, schedules, windowBudget, budgetLink} from './recheck.mjs?v=4';
+import {capture, movement, pickComparison, schedules, windowBudget, budgetLink} from './recheck.mjs?v=5';
 
 const el=id=>document.getElementById(id);
 const campaigns=new Map([
@@ -60,7 +60,9 @@ function updateLinks() {
   pairedURL.searchParams.set('utm_content','pair_'+suffix);
   el('raw').href=current.endpoint;
   el('raw').textContent='Open the '+current.label+' JSON';
-  el('cli-book').textContent=rival ?? 'fanduel';
+  el('local-check').hidden=!rival;
+  el('cli-sport').textContent=current.key;
+  el('cli-book').textContent=rival ?? '';
   el('intro').textContent=!rival ? 'Unknown or repeated book in this link. Choose one to compare with DraftKings.' : target
     ? 'See what a winning $100 would return at DraftKings and '+rivals[rival]+'. We’ll look for your game among up to five '+current.label+' matchups. Prices can change.'
     : intro.replace('FanDuel',rivals[rival]);
@@ -261,15 +263,11 @@ function render(board, time) {
       add(delta,'a','How it works').href='#no-vig';
     }
     if(time && row===firstPair) {
-      const prompt=el(change ? 'schedule' : 'continue').content.cloneNode(true);
+      const prompt=el('schedule').content.cloneNode(true);
       prompt.querySelectorAll('[data-league]').forEach(n=>n.textContent=current.label);
-      if(change) {
-        const links=schedules(pairedURL,current);
-        prompt.querySelector('#paired-signup').href=links.free;
-        prompt.querySelector('#monthly').href=links.paid;
-      } else {
-        prompt.querySelector('#paired-signup').href=pairedURL.href;
-      }
+      const links=schedules(pairedURL,current,Boolean(change));
+      prompt.querySelector('#paired-signup').href=links.free;
+      prompt.querySelector('#monthly').href=links.paid;
       const costs=prompt.querySelector('#paired-cost');
       if(costs && el('budget')) costs.href=el('budget').href;
       list.append(prompt);
