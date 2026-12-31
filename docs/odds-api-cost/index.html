@@ -768,6 +768,7 @@ aside{margin:12px 0 22px}aside p,details p{margin:12px 0}details{border-top:1px 
   el('fitHours').addEventListener('click',()=>fitBudget('hours'));
   el('three').addEventListener('click',()=>{
     resetBrokenLink();
+    if(!['nba','nfl','nhl'].includes(league.value)) league.value='nba';
     fields.forEach((key,j)=>el(key).value=[1,8,30,3][j]);
     checks.forEach(box=>box.checked=true);
     ceiling.value='20';

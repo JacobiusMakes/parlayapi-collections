@@ -67,3 +67,28 @@ test('two-book comparison links the displayed schedule to a matching league',()=
   assert.equal(new URL(nodes.signup.href).searchParams.get('next'),current.next);
  }
 });
+
+test('the three-league preset opens a scoreboard sport even after an EPL lesson',()=>{
+ const handler=html.slice(html.indexOf("el('three').addEventListener"),html.indexOf("el('controls').addEventListener('input',paintEdit)"));
+ const {scheduleHash}=runInNewContext(src+';priceModel',{URLSearchParams});
+ for(const start of ['nba','nfl','nhl','epl']){
+  const expected=start==='epl'?'nba':start;
+  const fields=['interval','hours','days','sports'];
+  const checks=['h2h','spreads','totals'].map(value=>({value}));
+  const league={value:start,focus(){}};
+  let click,config;
+  const nodes={three:{addEventListener(type,fn){assert.equal(type,'click');click=fn;}}};
+  runInNewContext(handler,{league,fields,checks,ceiling:{},el:id=>nodes[id]??={},resetBrokenLink(){},
+   paintEdit(){
+    config={league:league.value,markets:checks.filter(x=>x.checked).map(x=>x.value)};
+    for(const field of fields) config[field]=Number(nodes[field].value);
+   }
+  });
+  click();
+  assert.equal(scheduleHash(config),'#schedule-v1/'+expected+'/1/8/30/3/h2h-spreads-totals');
+  const result=estimate(config);
+  assert.equal(new URL(result.path,'https://parlay-api.com').searchParams.get('sport'),keys[expected]);
+  assert.equal(new URL(result.signup).searchParams.get('next'),result.path);
+  assert.equal(new URL(result.monthly).searchParams.get('tier'),'business');
+ }
+});
