@@ -130,6 +130,10 @@
 <p id="instructions">For an actual NBA odds stream you need Business or higher. With authorized access, run the next command once in a private terminal. Enter your key at the hidden prompt. Keep the key out of this page, chat and shell history.</p>
 <pre><code>python3 odds_timer.py --live &gt; timing.json</code></pre>
 <p class="detail">One request to <code>/v1/sse/odds/basketball_nba?kinds=game&amp;limit=100</code>. Server-sent events (SSE) carry the rows. This test stops at the first matching update or a 30-second observation cutoff. A blocking read can finish later. The initial snapshot is limited to 100 rows. The client stops on error, closure, a 10-second idle timeout, 200 events, a 1 MiB line limit or a 4 MiB input limit. No automatic retry.</p>
+<details id="stream-access"><summary>Did the command stop with an HTTP error?</summary>
+<p><strong>402</strong> &nbsp; Check the plan on your key and any unpaid invoice in <a href="https://parlay-api.com/dashboard/billing">account billing</a> before changing plans. Standard odds streaming starts with Business. Starter and Pro users can review upgrades there. On Free, check <a href="https://parlay-api.com/dashboard">your dashboard</a> for a trial if eligible.</p>
+<p><strong>401</strong> &nbsp; Check which key you entered. <strong>403</strong> &nbsp; Check your remaining credits. <strong>429</strong> &nbsp; Close idle streams and wait before reconnecting.</p>
+</details>
 <div id="reader" hidden>
 <label for="file">View a timing report</label>
 <p id="privacy">Select only the small timing.json file the command produced. Your browser reads it locally. No API key or raw stream file is needed.</p>
@@ -139,7 +143,7 @@
 <noscript>You can read the command output directly. Enable JavaScript to graph a local report.</noscript>
 <details><summary>Which rows count?</summary>
 <p>The stopwatch looks for NBA game rows with a combined home moneyline, a nonempty game ID, home team, bookmaker and a whole American price of at least 100 in absolute value. It excludes explicit removals and unavailable rows. A partial snapshot can still supply a match. Single-outcome rows, spreads, props and away-only prices fall outside this test.</p>
-<p>Each time is measured in milliseconds from request start to the end of a received event. A missing match appears in the JSON as <code>null</code>. A quiet stream can be healthy. If a command fails, check your connection, plan and remaining allowance and open connection count before running again.</p>
+<p>Each time is measured in milliseconds from request start to the end of a received event. A missing match appears in the JSON as <code>null</code>. A quiet stream can be healthy. If you see <code>server_closed</code>, the server ended an open stream. The report omits the reason.</p>
 </details>
 </section>
 <section id="access">
