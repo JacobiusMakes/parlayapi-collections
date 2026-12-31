@@ -7,11 +7,21 @@ Use the [OpenAPI schema](https://raw.githubusercontent.com/JacobiusMakes/parlaya
 | `getMoneylinePreview` | “Show the first NBA game returned. Quote both teams’ prices from one bookmaker and give the market update time in UTC.” | In `events`, match both named outcomes inside the same bookmaker’s `h2h` market. Prices are American odds. |
 | `getHistoricalCoverage` | “Which dates bound the archived NBA rows for the draftkings source, and how many rows were recorded?” | Use `basketball_nba` and `draftkings`. Read `summary.total_rows`, `earliest_date` and `latest_date` after checking the returned sport and source. |
 
+## Can my GPT find a draw price?
+
+For GPT Actions, import the schema above with authentication set to None. If you copied an older version, replace it with 1.1.1. This version shortens the archive description to fit [OpenAI’s action limits](https://developers.openai.com/api/docs/actions/production). Check that both operations appear before trying this prompt.
+
+> Call getMoneylinePreview once for soccer_epl. For the first match, list each bookmaker with prices for both teams and Draw in the same h2h market. Include the market update time in UTC if present. Flag any missing side. If there is no match, say what the response showed. Do not fill in missing prices.
+
+The preview cannot filter by region. For UK books, [check one fixture with the separate UK request](https://jacobiusmakes.github.io/parlayapi-collections/soccer-draw/#uk) in your own client. Keep your key out of chat. A missing draw at one book stays missing even if another book quotes it.
+
+For personal pre-match research over eight two-hour matchdays, the whole available Premier League board costs one credit per check for one market in one region. Checking each minute uses 960 credits ([Free](https://parlay-api.com/signup?utm_source=github&utm_medium=openapi&utm_campaign=gpt_epl_draw&utm_content=minute)). Every ten seconds uses 5,760 ([Starter monthly](https://parlay-api.com/signup?tier=starter&billing_interval=month&utm_source=github&utm_medium=openapi&utm_campaign=gpt_epl_draw&utm_content=ten_seconds)). Allow for other calls and retries. Polling more often can return the same quote.
+
 ## Find the right source before a backtest
 
 > Which NBA archive keys contain “draftkings”? List the exact keys, row counts and game dates separately. Then check the one ending in <code>_open</code> on its own.
 
-Call `getHistoricalCoverage` with only `sport_key=basketball_nba`. In the browser console, clear the example source first. Check that `filters_applied.source` is null. Read `by_source` and copy the exact key for the second request. If you previously imported the schema with a mandatory source, import version 1.1.0 to use discovery.
+Call `getHistoricalCoverage` with only `sport_key=basketball_nba`. In the browser console, clear the example source first. Check that `filters_applied.source` is null. Read `by_source` and copy the exact key for the second request. If your copy requires a source, reimport the current schema for discovery.
 
 On December 22, 2026, [draftkings](https://parlay-api.com/v1/historical/coverage?sport_key=basketball_nba&source=draftkings) started on May 10 in the NBA summary, while [draftkings_open](https://parlay-api.com/v1/historical/coverage?sport_key=basketball_nba&source=draftkings_open) started on October 5. A June game falls outside the second span. The first span alone cannot tell you whether that game has a closing price. Check a priced sample before choosing a plan. These dates describe fixtures, not when a quote reached a client.
 

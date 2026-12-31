@@ -4,7 +4,7 @@
   status.textContent = 'Loading the two public operations…';
   try {
     const schemaURL = './sports-data-preview.json';
-    const response = await fetch(schemaURL + '?v=1.1.0', {credentials: 'omit', integrity: 'sha384-Qs1/yyTH6LGfeu2QqyY6SggZtgm0SGAni7d+4MtkbT2eTqbGRPGewGlkL6GfTrR1'});
+    const response = await fetch(schemaURL + '?v=1.1.1', {credentials: 'omit', integrity: 'sha384-D3u4bE5Lk49wghZZbr1HQTTnb2XWjpFC34oigA3t7vL30RxB95OSy2OxlHUdAs0+'});
     if (!response.ok) throw new Error('Schema unavailable');
     const spec = await response.json();
     SwaggerUIBundle({

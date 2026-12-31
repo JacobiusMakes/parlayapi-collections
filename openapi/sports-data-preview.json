@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "ParlayAPI sports data preview",
-    "version": "1.1.0",
+    "version": "1.1.1",
     "description": "Two public read-only operations for an odds preview and an archive coverage check."
   },
   "servers": [
@@ -72,7 +72,7 @@
       "get": {
         "operationId": "getHistoricalCoverage",
         "summary": "List archive sources for a sport or check one exact source",
-        "description": "Omit source to list by_source entries for the sport. Copy an exact source key to narrow the query and check filters_applied. Keep source variants separate. Counts are archive rows. Game dates can include future fixtures, gaps or rows without prices. They do not establish quote times or complete coverage.",
+        "description": "Omit source to list by_source entries for one sport. Copy one exact key and check filters_applied. Keep source variants separate. Counts are archive rows. Game dates can include gaps, future fixtures and rows without prices. They cannot prove quote times or complete coverage.",
         "parameters": [
           {
             "name": "sport_key",
