@@ -25,3 +25,20 @@ test('NBA source example agrees across archive entry points',()=>{
   assert.match(read('http/basketball-research.http'),/^@archiveSource = draftkings$/m);
   assert.ok(read('openapi/check-sport-coverage.arazzo.json').includes('for example draftkings.'));
 });
+
+test('the console requests the current schema version',()=>{
+  assert.ok(read('docs/console.js').includes("'?v="+JSON.parse(spec).info.version+"'"));
+});
+
+// https://developers.openai.com/api/docs/actions/production
+test('public operations fit the GPT Actions field limits',()=>{
+  for(const path of Object.values(JSON.parse(spec).paths)){
+    const op=path.get;
+    for(const field of ['summary','description']){
+      assert.ok(op[field].trim() && op[field].length<=300,op.operationId+' '+field);
+    }
+    for(const param of op.parameters){
+      assert.ok(param.description.length<=700,op.operationId+' '+param.name);
+    }
+  }
+});
