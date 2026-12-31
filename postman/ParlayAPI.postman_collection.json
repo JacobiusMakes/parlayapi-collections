@@ -415,7 +415,7 @@
               ],
               "query": []
             },
-            "description": "Keyless and free. Exact credit price of every endpoint, including the formula for variable-cost endpoints (markets x regions). Every paid response also carries an x-requests-last header with the exact charge."
+            "description": "Keyless and free. Review route costs, including variable pricing by market and region. Check x-requests-last when present for the reported charge."
           },
           "response": []
         },
@@ -541,9 +541,40 @@
                 }
               ]
             },
-            "description": "Costs 1 credit. Read US head-to-head odds for the NFL. Bookmaker availability varies by fixture, filters and plan. Other markets and regions cost more, see /v1/meta/credit-costs."
+            "description": "Budget 1 credit. Read US head-to-head odds for the NFL. Bookmaker availability varies by fixture, filters and plan. Other markets and regions cost more, see /v1/meta/credit-costs. An empty result can still cost credits. Check x-requests-last when available. For payment_failed or HTTP 402 check Billing first. If HTTP 403 says OUT_OF_USAGE_CREDITS or CREDIT_LIMIT_REACHED, stop and run Account usage (keyed) privately. A positive balance can be too small for the next request. Check credits_reset_at if provided. For HTTP 429, follow Retry-After instead."
           },
-          "response": []
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code !== 200) {",
+                  "    const status = pm.response.code;",
+                  "    let body;",
+                  "    try { body = pm.response.json(); } catch (_) { /* e.g. HTML from a proxy */ }",
+                  "    const detail = body && (body.detail || body);",
+                  "    const code = detail && detail.error;",
+                  "    let help = \"Inspect the response privately.\";",
+                  "    if (status === 429) {",
+                  "        help = \"Rate limit. Wait for Retry-After before retrying.\";",
+                  "    } else if (status === 401) {",
+                  "        help = \"Check the key in your private environment.\";",
+                  "    } else if (status === 402 || (status === 403 && body && (body.payment_failed === true || detail.payment_failed === true",
+                  "            || code === \"BILLING_PAST_DUE_SUSPENDED\" || code === \"BILLING_PAST_DUE_SOFT_CAP\"))) {",
+                  "        help = \"Check payment status privately at https://parlay-api.com/dashboard/billing\";",
+                  "    } else if (status === 403 && (code === \"OUT_OF_USAGE_CREDITS\" || code === \"CREDIT_LIMIT_REACHED\")) {",
+                  "        help = \"Insufficient credits for this call. Check Account usage (keyed) privately.\";",
+                  "    }",
+                  "    pm.test(\"HTTP \" + status + \": \" + help, function () {",
+                  "        pm.response.to.have.status(200);",
+                  "    });",
+                  "}"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "NFL player props (keyed)",
@@ -568,7 +599,7 @@
               ],
               "query": []
             },
-            "description": "Costs 3 credits and works with a Free key. Use the keyless NFL sandbox request to practice. Read x-requests-last for this page's charge. Check x-result-has-more and x-next-offset before requesting another page. An empty list only describes this response. Check x-result-truncated, x-result-degraded and any stale warning before comparing offers. One billed page per check at 3 credits, 10 checks a day for 30 days: 900 credits (Free). At 144 checks a day: 12,960 credits (Starter). Two billed pages each time: 25,920 credits (Pro). Allow for retries and other requests. Estimate your schedule: https://parlay-api.com/player-props-api?utm_source=postman&utm_medium=collection&utm_campaign=props_page_postman&utm_content=nfl#props-budget"
+            "description": "Budget 3 credits per page with a Free or paid key. Use the keyless NFL sandbox request to practice. Check x-result-has-more and x-next-offset before requesting another page. An empty list only describes this response. Check x-result-truncated, x-result-degraded and any stale warning before comparing offers. One billed page per check at 3 credits, 10 checks a day for 30 days: 900 credits (Free). At 144 checks a day: 12,960 credits (Starter). Two billed pages each time: 25,920 credits (Pro). Allow for retries and other requests. Estimate your schedule: https://parlay-api.com/player-props-api?utm_source=postman&utm_medium=collection&utm_campaign=props_page_postman&utm_content=nfl#props-budget An empty result can still cost credits. Check x-requests-last when available. For payment_failed or HTTP 402 check Billing first. If HTTP 403 says OUT_OF_USAGE_CREDITS or CREDIT_LIMIT_REACHED, stop and run Account usage (keyed) privately. A positive balance can be too small for the next request. Check credits_reset_at if provided. For HTTP 429, follow Retry-After instead."
           },
           "response": [],
           "event": [
@@ -578,7 +609,23 @@
                 "type": "text/javascript",
                 "exec": [
                   "if (pm.response.code !== 200) {",
-                  "    pm.test(\"Props HTTP \" + pm.response.code + \": inspect the response\", function () {",
+                  "    const status = pm.response.code;",
+                  "    let body;",
+                  "    try { body = pm.response.json(); } catch (_) { /* e.g. HTML from a proxy */ }",
+                  "    const detail = body && (body.detail || body);",
+                  "    const code = detail && detail.error;",
+                  "    let help = \"Inspect the response privately.\";",
+                  "    if (status === 429) {",
+                  "        help = \"Rate limit. Wait for Retry-After before retrying.\";",
+                  "    } else if (status === 401) {",
+                  "        help = \"Check the key in your private environment.\";",
+                  "    } else if (status === 402 || (status === 403 && body && (body.payment_failed === true || detail.payment_failed === true",
+                  "            || code === \"BILLING_PAST_DUE_SUSPENDED\" || code === \"BILLING_PAST_DUE_SOFT_CAP\"))) {",
+                  "        help = \"Check payment status privately at https://parlay-api.com/dashboard/billing\";",
+                  "    } else if (status === 403 && (code === \"OUT_OF_USAGE_CREDITS\" || code === \"CREDIT_LIMIT_REACHED\")) {",
+                  "        help = \"Insufficient credits for this call. Check Account usage (keyed) privately.\";",
+                  "    }",
+                  "    pm.test(\"HTTP \" + status + \": \" + help, function () {",
                   "        pm.response.to.have.status(200);",
                   "    });",
                   "} else {",
@@ -626,9 +673,40 @@
               ],
               "query": []
             },
-            "description": "Costs 10 credits. Read available pre-match arbitrage opportunities. An empty list means none were found."
+            "description": "Budget 10 credits. Read available pre-match arbitrage opportunities. An empty list describes this response only. An empty result can still cost credits. Check x-requests-last when available. For payment_failed or HTTP 402 check Billing first. If HTTP 403 says OUT_OF_USAGE_CREDITS or CREDIT_LIMIT_REACHED, stop and run Account usage (keyed) privately. A positive balance can be too small for the next request. Check credits_reset_at if provided. For HTTP 429, follow Retry-After instead."
           },
-          "response": []
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code !== 200) {",
+                  "    const status = pm.response.code;",
+                  "    let body;",
+                  "    try { body = pm.response.json(); } catch (_) { /* e.g. HTML from a proxy */ }",
+                  "    const detail = body && (body.detail || body);",
+                  "    const code = detail && detail.error;",
+                  "    let help = \"Inspect the response privately.\";",
+                  "    if (status === 429) {",
+                  "        help = \"Rate limit. Wait for Retry-After before retrying.\";",
+                  "    } else if (status === 401) {",
+                  "        help = \"Check the key in your private environment.\";",
+                  "    } else if (status === 402 || (status === 403 && body && (body.payment_failed === true || detail.payment_failed === true",
+                  "            || code === \"BILLING_PAST_DUE_SUSPENDED\" || code === \"BILLING_PAST_DUE_SOFT_CAP\"))) {",
+                  "        help = \"Check payment status privately at https://parlay-api.com/dashboard/billing\";",
+                  "    } else if (status === 403 && (code === \"OUT_OF_USAGE_CREDITS\" || code === \"CREDIT_LIMIT_REACHED\")) {",
+                  "        help = \"Insufficient credits for this call. Check Account usage (keyed) privately.\";",
+                  "    }",
+                  "    pm.test(\"HTTP \" + status + \": \" + help, function () {",
+                  "        pm.response.to.have.status(200);",
+                  "    });",
+                  "}"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Account usage (keyed)",
@@ -651,9 +729,54 @@
               ],
               "query": []
             },
-            "description": "Check your remaining credits and current billing period usage. Get a free API key (1,000 credits a month, no card): https://parlay-api.com/signup"
+            "description": "0 credits. Run this request by itself. Keep the response private, including your email and key fingerprint. Compare credits_remaining with one default request: NFL odds 1, one props page 3, NFL arbitrage 10. With 999 of 1,000 credits used and no grants, another props page exceeds your budget. See period_end for the UTC reset. For more capacity review https://parlay-api.com/dashboard/billing"
           },
-          "response": []
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code !== 200) {",
+                  "    const status = pm.response.code;",
+                  "    let body;",
+                  "    try { body = pm.response.json(); } catch (_) { /* e.g. HTML from a proxy */ }",
+                  "    const detail = body && (body.detail || body);",
+                  "    const code = detail && detail.error;",
+                  "    let help = \"Inspect the response privately.\";",
+                  "    if (status === 429) {",
+                  "        help = \"Rate limit. Wait for Retry-After before retrying.\";",
+                  "    } else if (status === 401) {",
+                  "        help = \"Check the key in your private environment.\";",
+                  "    } else if (status === 402 || (status === 403 && body && (body.payment_failed === true || detail.payment_failed === true",
+                  "            || code === \"BILLING_PAST_DUE_SUSPENDED\" || code === \"BILLING_PAST_DUE_SOFT_CAP\"))) {",
+                  "        help = \"Check payment status privately at https://parlay-api.com/dashboard/billing\";",
+                  "    } else if (status === 403 && (code === \"OUT_OF_USAGE_CREDITS\" || code === \"CREDIT_LIMIT_REACHED\")) {",
+                  "        help = \"Insufficient credits for this call. Check https://parlay-api.com/dashboard privately.\";",
+                  "    }",
+                  "    pm.test(\"HTTP \" + status + \": \" + help, function () {",
+                  "        pm.response.to.have.status(200);",
+                  "    });",
+                  "} else {",
+                  "    let account;",
+                  "    try { account = pm.response.json(); } catch (_) { /* unknown balance */ }",
+                  "    const left = account && account.credits_remaining;",
+                  "    if (!account || account.error || !Number.isSafeInteger(left) || left < 0) {",
+                  "        pm.test(\"Balance unknown\", function () { throw new Error(\"Check account response format\"); });",
+                  "    } else {",
+                  "        const billing = \" See period_end or review https://parlay-api.com/dashboard/billing\";",
+                  "        const label = left === 0 ? \"Zero credits remaining.\" + billing",
+                  "            : left < 3 ? \"Budget for NFL odds, short of 3 credits for a props page.\" + billing",
+                  "            : left < 10 ? \"Budget for one props page, short of 10 credits for NFL arbitrage.\" + billing",
+                  "            : \"Budget for any single example at its listed cost. Access can vary.\";",
+                  "        pm.test(label, function () { pm.response.to.have.status(200); });",
+                  "    }",
+                  "}"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "the-odds-api compat: /v4/sports (keyed)",
@@ -724,7 +847,7 @@
                 }
               ]
             },
-            "description": "Optional request, 3 credits, works with a Free key. Compare matching events, players, market periods and lines. For legacy flat-payout DFS rows, midpoint prices are normalized comparison values. A source can be absent and a 25-row page can be incomplete. Read x-requests-last for this page's charge. Check x-result-has-more and x-next-offset before requesting another page. An empty list only describes this response. Check x-result-truncated, x-result-degraded and any stale warning before comparing offers. One billed page per check at 3 credits, 10 checks a day for 30 days: 900 credits (Free). At 144 checks a day: 12,960 credits (Starter). Two billed pages each time: 25,920 credits (Pro). Allow for retries and other requests. Estimate your schedule: https://parlay-api.com/player-props-api?utm_source=postman&utm_medium=collection&utm_campaign=props_page_postman&utm_content=nba#props-budget"
+            "description": "Optional request. Budget 3 credits per page with a Free or paid key. Compare matching events, players, market periods and lines. For legacy flat-payout DFS rows, midpoint prices are normalized comparison values. A source can be absent and a 25-row page can be incomplete. Check x-result-has-more and x-next-offset before requesting another page. An empty list only describes this response. Check x-result-truncated, x-result-degraded and any stale warning before comparing offers. One billed page per check at 3 credits, 10 checks a day for 30 days: 900 credits (Free). At 144 checks a day: 12,960 credits (Starter). Two billed pages each time: 25,920 credits (Pro). Allow for retries and other requests. Estimate your schedule: https://parlay-api.com/player-props-api?utm_source=postman&utm_medium=collection&utm_campaign=props_page_postman&utm_content=nba#props-budget An empty result can still cost credits. Check x-requests-last when available. For payment_failed or HTTP 402 check Billing first. If HTTP 403 says OUT_OF_USAGE_CREDITS or CREDIT_LIMIT_REACHED, stop and run Account usage (keyed) privately. A positive balance can be too small for the next request. Check credits_reset_at if provided. For HTTP 429, follow Retry-After instead."
           },
           "response": [],
           "event": [
@@ -734,7 +857,23 @@
                 "type": "text/javascript",
                 "exec": [
                   "if (pm.response.code !== 200) {",
-                  "    pm.test(\"Props HTTP \" + pm.response.code + \": inspect the response\", function () {",
+                  "    const status = pm.response.code;",
+                  "    let body;",
+                  "    try { body = pm.response.json(); } catch (_) { /* e.g. HTML from a proxy */ }",
+                  "    const detail = body && (body.detail || body);",
+                  "    const code = detail && detail.error;",
+                  "    let help = \"Inspect the response privately.\";",
+                  "    if (status === 429) {",
+                  "        help = \"Rate limit. Wait for Retry-After before retrying.\";",
+                  "    } else if (status === 401) {",
+                  "        help = \"Check the key in your private environment.\";",
+                  "    } else if (status === 402 || (status === 403 && body && (body.payment_failed === true || detail.payment_failed === true",
+                  "            || code === \"BILLING_PAST_DUE_SUSPENDED\" || code === \"BILLING_PAST_DUE_SOFT_CAP\"))) {",
+                  "        help = \"Check payment status privately at https://parlay-api.com/dashboard/billing\";",
+                  "    } else if (status === 403 && (code === \"OUT_OF_USAGE_CREDITS\" || code === \"CREDIT_LIMIT_REACHED\")) {",
+                  "        help = \"Insufficient credits for this call. Check Account usage (keyed) privately.\";",
+                  "    }",
+                  "    pm.test(\"HTTP \" + status + \": \" + help, function () {",
                   "        pm.response.to.have.status(200);",
                   "    });",
                   "} else {",
