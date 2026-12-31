@@ -43,3 +43,25 @@ test('keep different book keys even when all prices agree', {skip: !available}, 
   assert.equal(report(north, draw(south, 250)).filter(b => !b.issues.length).length, 2);
   assert.equal(report().length, 0);
 });
+
+test('UK readers can edit either matchday schedule without starting a different plan', () => {
+  const html = readFileSync(new URL('index.html', dir), 'utf8');
+  const section = html.split('<section id="uk"')[1].split('</section>')[0];
+  const schedules = [...section.matchAll(/<li>(.*?)<\/li>/gs)].filter(m => m[1].includes('epl_uk_books'));
+  assert.equal(schedules.length, 2);
+  for (const [index, seconds] of [60, 10].entries()) {
+    const row = schedules[index][1];
+    const links = [...row.matchAll(/href="([^"]+)"/g)].map(m => new URL(m[1].replaceAll('&amp;', '&')));
+    const [signup, edit] = links;
+    assert.equal(links.length, 2);
+    assert.equal(signup.origin + signup.pathname, 'https://parlay-api.com/signup');
+    assert.equal(signup.searchParams.get('utm_campaign'), 'epl_uk_books');
+    assert.equal(signup.searchParams.get('utm_content'), seconds === 60 ? 'free_60' : 'starter_10');
+    assert.equal(signup.searchParams.get('tier'), seconds === 60 ? null : 'starter');
+    assert.equal(edit.origin + edit.pathname, 'https://parlay-api.com/cost');
+    assert.deepEqual(Object.fromEntries(edit.searchParams), {
+      sports:'1', markets:'1', regions:'1', live:'0', hours:'2', days:'8', every:String(seconds)
+    });
+    assert.ok(row.includes((8 * 2 * 3600 / seconds).toLocaleString('en-GB') + ' credits'));
+  }
+});
