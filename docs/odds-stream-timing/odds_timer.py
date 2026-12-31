@@ -129,6 +129,20 @@ def read_stream(response, result, started):
                 return
 
 
+def refusal_message(status):
+    # Keep server text and private payment links out of shared terminal logs.
+    hints = {
+        401: "Check the API key for this account. Enter it only at the private prompt.",
+        402: ("Check your plan and any unpaid invoice at https://parlay-api.com/dashboard/billing "
+              "before changing plans. Standard odds streaming starts with Business."),
+        403: "Check your remaining credits at https://parlay-api.com/dashboard.",
+        422: "Check the request parameters against the current timer example.",
+        429: "Close idle streams and wait before reconnecting. Respect Retry-After if provided.",
+    }
+    fallback = "Try again later." if 500 <= status < 600 else "Check the HTTP status before another run."
+    return f"HTTP {status}. Stopped. {hints.get(status, fallback)}"
+
+
 def measure(key):
     if not key or not key.isascii() or not key.isprintable() or any(c.isspace() for c in key):
         raise ValueError()
@@ -139,7 +153,7 @@ def measure(key):
         conn.request("GET", PATH, headers={"X-API-Key": key, "Accept": "text/event-stream"})
         with conn.getresponse() as response:
             if response.status != 200:
-                raise SystemExit(f"HTTP {response.status}. Stopped. Check access and usage before another run.")
+                raise SystemExit(refusal_message(response.status))
             if response.headers.get_content_type() != "text/event-stream":
                 raise ValueError()
             read_stream(response, result, started)

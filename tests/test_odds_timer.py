@@ -90,11 +90,23 @@ class ClockTests(unittest.TestCase):
         self.assertIsNone(data["connected_ms"])
 
     def test_no_redirect_no_retry_no_key_in_url_or_output(self):
-        for status in (200, 301, 401, 403, 429, 503):
-            response = io.BytesIO(event("connected") + event("stream_closed"))
+        hints = {
+            200: None,
+            301: "Stopped",
+            401: "API key",
+            402: "https://parlay-api.com/dashboard/billing",
+            403: "credit",
+            422: "parameters",
+            429: "idle streams",
+            503: "later",
+        }
+        for status, hint in hints.items():
+            payload = event("connected") + event("stream_closed") if status == 200 else b"private-invoice"
+            response = io.BytesIO(payload)
             response.status = status
             response.headers = Message()
             response.headers["Content-Type"] = "text/event-stream; charset=utf-8"
+            response.headers["Link"] = "<https://example.invalid/private-invoice>"
             with patch.object(timer.http.client, "HTTPSConnection") as connect:
                 conn = connect.return_value
                 conn.getresponse.return_value = response
@@ -103,8 +115,17 @@ class ClockTests(unittest.TestCase):
                     self.assertEqual(result["stop"], "server_closed")
                     self.assertNotIn("fake-value", json.dumps(result))
                 else:
-                    with self.assertRaisesRegex(SystemExit, f"HTTP {status}"):
+                    with self.assertRaisesRegex(SystemExit, f"HTTP {status}") as stopped:
                         timer.measure("fake-value")
+                    message = str(stopped.exception)
+                    self.assertIn(hint, message)
+                    self.assertNotIn("fake-value", message)
+                    self.assertNotIn("private-invoice", message)
+                    if status == 402:
+                        self.assertIn("Business", message)
+                        self.assertIn("invoice", message)
+                    else:
+                        self.assertNotRegex(message.lower(), "billing|business|upgrade")
                 connect.assert_called_once_with("parlay-api.com", timeout=10)
                 conn.request.assert_called_once_with(
                     "GET", "/v1/sse/odds/basketball_nba?kinds=game&limit=100",
