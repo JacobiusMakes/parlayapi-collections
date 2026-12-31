@@ -44,7 +44,7 @@ function showEstimate(result) {
     return;
   }
   const dates = plan.requests === 1 ? '1 date' : plan.requests.toLocaleString('en-US') + ' dates';
-  set('amount', dates + ' · ' + plan.credits.toLocaleString('en-US') + ' credits');
+  set('amount', dates + ' · up to ' + plan.credits.toLocaleString('en-US') + ' credits');
   set('range', result.date + ' through ' + plan.through + '. One request per calendar date, including days without games.' +
     (plan.through === new Date(now).toISOString().slice(0,10) ? ' Today may be incomplete.' : ''));
   if (!plan.name) {

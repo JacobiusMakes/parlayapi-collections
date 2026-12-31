@@ -1,6 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
+import vm from 'node:vm';
 const code = readFileSync(new URL('../docs/archive-check/budget.js',import.meta.url),'utf8');
 const {budget} = await import('data:text/javascript;base64,'+Buffer.from(code).toString('base64'));
 const ms = date => Date.parse(date+'T00:00:00Z');
@@ -58,4 +59,30 @@ test('the nearest cheaper start fits the schedule and the active window',()=>{
   assert.equal(budget({...data,date:'2026-12-14'},now).shorter,undefined);
   assert.deepEqual(budget({...data,date:'2026-12-13'},now).shorter,{name:'Free',from:'2026-12-14'});
   assert.equal(budget(data,ms('2026-12-16')-1).shorter,undefined);
+});
+
+test('the free estimate explains conditional charges and how to verify a paid call',()=>{
+  const html=readFileSync(new URL('../docs/archive-check/index.html',import.meta.url),'utf8');
+  const text=html.replace(/<[^>]+>/g,'').replace(/\s+/g,' ');
+  assert.match(text,/up to 10 credits per (?:UTC )?date/i);
+  assert.doesNotMatch(text,/even if the search returns no games/i);
+  assert.match(text,/empty.*repeat.*(?:zero|0) credits/i);
+  assert.match(text,/x-requests-last/i);
+  assert.match(text,/X-Charge-Note/i);
+});
+
+test('the rendered ceiling keeps the same date count, lookback and signup destination',()=>{
+  const reader=readFileSync(new URL('../docs/archive-check/reader.js',import.meta.url),'utf8');
+  const render=reader.slice(reader.indexOf('const el ='),reader.indexOf("el('monthly').addEventListener"));
+  const fields={monthly:{removeAttribute(key){delete this[key];}},amount:{},range:{},limit:{},shorter:{}};
+  const document={getElementById:id=>fields[id]};
+  const show=vm.runInNewContext(render+'\nshowEstimate',{document,budget,Date:class extends Date { static now(){return now;} }});
+  show(data);
+  assert.equal(fields.amount.textContent,'30 dates · up to 300 credits');
+  assert.equal(fields.monthly.href,budget(data,now).link);
+  assert.equal(fields.monthly.hidden,false);
+  show({...data,date:data.last});
+  assert.equal(fields.amount.textContent,'1 date · up to 10 credits');
+  assert.equal(fields.monthly.hidden,true);
+  assert.equal(fields.monthly.href,undefined);
 });

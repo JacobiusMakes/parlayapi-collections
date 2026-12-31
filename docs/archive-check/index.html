@@ -49,7 +49,8 @@
       <p class="label">Backtest budget · US moneylines</p>
       <h2 id="budget-title">How much history do you need?</h2>
       <p>Start with your oldest game date. Check its range above to estimate your plan and daily download cost.</p>
-      <p>One league, one market and one region cost <strong>10 credits per date</strong>, even if the search returns no games. This estimate is free.</p>
+      <p>This estimate is free. Budget <strong>up to 10 credits per UTC date</strong> for one historical US moneyline request in one league. Have 10 credits available before you check.</p>
+      <p>An empty result or a repeat recognized on the same UTC day can cost zero credits. If the response includes other games, the request can still cost 10 credits even when yours is missing. On a successful response, check <code>x-requests-last</code> for the actual charge and <code>X-Charge-Note</code> for the reason when present.</p>
     </div>
     <div>
       <div id="estimate" aria-live="polite" aria-atomic="true">
