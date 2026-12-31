@@ -61,12 +61,10 @@ http --ignore-stdin --ignore-netrc --check-status --timeout=15 GET https://parla
 # Search prediction markets
 http --ignore-stdin --ignore-netrc --check-status --timeout=15 GET https://parlay-api.com/v1/prediction-markets/search q==nfl limit==5
 
-# ---- Keyed examples (uncomment and export PARLAYAPI_KEY first) ----
-# Get a free API key (1,000 credits a month, no card): https://parlay-api.com/signup
-# http GET https://parlay-api.com/v1/sports "X-API-Key:$PARLAYAPI_KEY"
-# http GET https://parlay-api.com/v1/sports/americanfootball_nfl/odds regions==us markets==h2h "X-API-Key:$PARLAYAPI_KEY"
-# http GET https://parlay-api.com/v1/sports/americanfootball_nfl/props "X-API-Key:$PARLAYAPI_KEY"
-# http GET https://parlay-api.com/v1/account "X-API-Key:$PARLAYAPI_KEY"
+# Keep this collection keyless. For a private check, see https://parlay-api.com/dashboard
+# Or run separately from the repository root: python3 -I httpie/balance.py
+# One usage check costs zero credits and can start a first-use trial.
+# Get a free API key (1,000 credits a month, no card): https://parlay-api.com/signup?utm_source=github&utm_medium=api_client&utm_campaign=httpie_first_score
 
 # ---- Remote MCP endpoint (streamable HTTP) ----
 # Start a hosted MCP negotiation. The full client setup is in the collection README.

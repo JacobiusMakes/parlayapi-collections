@@ -472,12 +472,10 @@ def write_httpie():
             continue
         lines.extend(["# " + req["name"], httpie_get(req), ""])
     lines += [
-        "# ---- Keyed examples (uncomment and export PARLAYAPI_KEY first) ----",
-        "# " + SIGNUP,
-        '# http GET https://parlay-api.com/v1/sports "X-API-Key:$PARLAYAPI_KEY"',
-        '# http GET https://parlay-api.com/v1/sports/americanfootball_nfl/odds regions==us markets==h2h "X-API-Key:$PARLAYAPI_KEY"',
-        '# http GET https://parlay-api.com/v1/sports/americanfootball_nfl/props "X-API-Key:$PARLAYAPI_KEY"',
-        '# http GET https://parlay-api.com/v1/account "X-API-Key:$PARLAYAPI_KEY"',
+        "# Keep this collection keyless. For a private check, see https://parlay-api.com/dashboard",
+        "# Or run separately from the repository root: python3 -I httpie/balance.py",
+        "# One usage check costs zero credits and can start a first-use trial.",
+        "# " + SIGNUP + "?utm_source=github&utm_medium=api_client&utm_campaign=httpie_first_score",
         "",
         "# ---- Remote MCP endpoint (streamable HTTP) ----",
         "# Start a hosted MCP negotiation. The full client setup is in the collection README.",

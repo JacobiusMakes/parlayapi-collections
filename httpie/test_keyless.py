@@ -22,7 +22,7 @@ class KeylessTests(unittest.TestCase):
         class Handler(BaseHTTPRequestHandler):
             def do_GET(self):
                 length = int(self.headers.get("Content-Length", 0))
-                seen.append((self.path, self.rfile.read(length), self.headers.get("Authorization")))
+                seen.append((self.path, self.rfile.read(length), (self.headers.get("Authorization"), self.headers.get("X-API-Key"))))
                 status = statuses.pop(0) if statuses else 200
                 self.send_response(status)
                 self.send_header("Content-Type", "application/json")
@@ -49,11 +49,15 @@ class KeylessTests(unittest.TestCase):
         return subprocess.run(["sh", str(self.script), *args], input=b"piped input stays local",
                               capture_output=True, env=self.env, timeout=35)
 
+    def test_keyless_file_has_no_hidden_keyed_commands(self):
+        for marker in ("X-API-Key", "$PARLAYAPI_KEY", "/v1/account", "/v1/usage"):
+            self.assertNotIn(marker.lower(), SCRIPT.read_text().lower())
+
     def test_first_reads_one_scoreboard_without_a_body(self):
         response = self.run_cli("--first")
         self.assertEqual(response.returncode, 0, response.stderr)
         self.assertEqual(json.loads(response.stdout), {"fixture": True})
-        self.assertEqual(self.seen, [("/v1/sandbox/sports/americanfootball_nfl/scores", b"", None)])
+        self.assertEqual(self.seen, [("/v1/sandbox/sports/americanfootball_nfl/scores", b"", (None, None))])
 
     def test_all_stops_on_rate_limit(self):
         self.statuses.extend([200, 429])
@@ -68,9 +72,9 @@ class KeylessTests(unittest.TestCase):
         self.assertEqual(response.returncode, 0, response.stderr)
         expected = [urlsplit(line.split(" GET ")[1].split()[0]).path
                     for line in SCRIPT.read_text().splitlines() if line.startswith("http ")]
-        self.assertGreater(len(expected), 1)
+        self.assertEqual(len(expected), 16)
         self.assertEqual([urlsplit(path).path for path, _, _ in self.seen], expected)
-        self.assertTrue(all(body == b"" and auth is None for _, body, auth in self.seen))
+        self.assertTrue(all(body == b"" and auth == (None, None) for _, body, auth in self.seen))
 
     def test_single_server_error_and_invalid_arguments(self):
         self.statuses.append(503)

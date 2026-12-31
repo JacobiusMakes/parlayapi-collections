@@ -19,6 +19,7 @@ jobs:
           git diff --exit-code -- httpie/keyless.sh
       - name: Run HTTPie against the loopback scoreboard
         run: |
+          python3 httpie/test_balance.py -v
           python3 -m venv "$RUNNER_TEMP/httpie-test"
           "$RUNNER_TEMP/httpie-test/bin/pip" install httpie==3.2.4
           PATH="$RUNNER_TEMP/httpie-test/bin:$PATH" python3 httpie/test_keyless.py -v
