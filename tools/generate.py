@@ -24,6 +24,47 @@ DESCRIPTION = (
     "Docs: https://parlay-api.com/docs"
 )
 
+PROPS_HELP = (
+    "Read x-requests-last for this page's charge. Check x-result-has-more and x-next-offset before requesting "
+    "another page. An empty list only describes this response. Check x-result-truncated, x-result-degraded "
+    "and any stale warning before comparing offers. "
+    "One billed page per check at 3 credits, 10 checks a day for 30 days: 900 credits (Free). "
+    "At 144 checks a day: 12,960 credits (Starter). Two billed pages each time: 25,920 credits (Pro). "
+    "Allow for retries and other requests. Estimate your schedule: https://parlay-api.com/player-props-api#props-budget"
+)
+
+# Report only this response. Never persist a header, read the key, or follow a page.
+PROPS_CHECK = """if (pm.response.code !== 200) {
+    pm.test("Props HTTP " + pm.response.code + ": inspect the response", function () {
+        pm.response.to.have.status(200);
+    });
+} else {
+    const rows = pm.response.json();
+    if (!Array.isArray(rows)) {
+        pm.test("Props: expected a list", function () { throw new Error("Check response format"); });
+    } else {
+        const read = name => pm.response.headers.get(name);
+        const debit = read("x-requests-last");
+        const cost = /^(0|3)$/.test(debit) ? debit + " credits" : "cost unknown";
+        const more = read("x-result-has-more");
+        const next = more === "true" ? "more pages" : more === "false" ? "no next page" : "pagination unknown";
+        const limited = read("x-result-truncated") === "true" || read("x-result-degraded")
+            || read("x-parlay-stale-age-seconds");
+        const label = rows.length + (rows.length === 1 ? " row" : " rows")
+            + " on this page, " + cost + ", " + next + (limited ? ", limited or stale" : "");
+        pm.test(label, function () { pm.expect(rows).to.be.an("array"); });
+    }
+}"""
+
+def request_help(req, client):
+    if req.get("postman_test") != PROPS_CHECK:
+        return req["docs"]
+    base = "https://parlay-api.com/player-props-api"
+    sport = "nba" if "basketball_nba" in req["path"] else "nfl"
+    tag = f"?utm_source={client}&utm_medium=collection&utm_campaign=props_page_{client}&utm_content={sport}"
+    return req["docs"].replace(base + "#props-budget", base + tag + "#props-budget")
+
+
 # folder key -> (display name, bruno path relative to collection root)
 FOLDERS = {
     "sandbox": ("Keyless: Sandbox", "keyless/sandbox"),
@@ -127,7 +168,8 @@ CATALOG = [
     dict(folder="keyed", name="NFL player props (keyed)", method="GET",
          path="/v1/sports/americanfootball_nfl/props", query=[],
          headers=[["X-API-Key", "{{apiKey}}"]],
-         docs="Costs 3 credits and works with a Free key. Use the keyless NFL sandbox request to practice. An empty list means no props are posted for the NFL right now."),
+         docs="Costs 3 credits and works with a Free key. Use the keyless NFL sandbox request to practice. " + PROPS_HELP,
+         postman_test=PROPS_CHECK),
     dict(folder="keyed", name="NFL arbitrage (keyed)", method="GET",
          path="/v1/sports/americanfootball_nfl/arbitrage", query=[],
          headers=[["X-API-Key", "{{apiKey}}"]],
@@ -145,7 +187,8 @@ CATALOG = [
                 ["dfsOdds", "midpoint"], ["limit", "25"]],
          headers=[["X-API-Key", "{{apiKey}}"]], bruno_slug="nba-player-points-dfs-keyed",
          insomnia_id="req_nba_player_points_dfs",
-         docs='Optional request, 3 credits, works with a Free key. Compare matching events, players, market periods and lines. For legacy flat-payout DFS rows, midpoint prices are normalized comparison values. A source can be absent and a 25-row page can be incomplete.'),
+         docs='Optional request, 3 credits, works with a Free key. Compare matching events, players, market periods and lines. For legacy flat-payout DFS rows, midpoint prices are normalized comparison values. A source can be absent and a 25-row page can be incomplete. ' + PROPS_HELP,
+         postman_test=PROPS_CHECK),
     # ---- MCP ----
     dict(folder="mcp", name="MCP: initialize", method="POST", path="/mcp/http", query=[],
          headers=[["Content-Type", "application/json"], ["Accept", "application/json, text/event-stream"]],
@@ -235,7 +278,7 @@ def write_bruno():
         if req.get("bruno_tests"):
             lines.extend(["tests {", req["bruno_tests"], "}", ""])
         lines.append("docs {")
-        lines.append(f"  {req['docs']}")
+        lines.append("  " + request_help(req, "bruno"))
         lines.append("}")
         lines.append("")
         with open(os.path.join(d, req.get("bruno_slug", slug(req["name"])) + ".bru"), "w") as f:
@@ -258,7 +301,7 @@ def postman_request(req):
                 "path": [p for p in req["path"].split("/") if p],
                 "query": query,
             },
-            "description": req["docs"],
+            "description": request_help(req, "postman"),
         },
         "response": [],
     }
@@ -284,7 +327,7 @@ def write_postman():
         "info": {
             "name": "ParlayAPI (curated)",
             "description": DESCRIPTION + "\n\nKeyless folders run with no API key at all. "
-                           "For the keyed folder, set the apiKey collection variable. " + SIGNUP,
+                           "For the keyed folder, set apiKey privately in a local environment. Keep it out of shared exports. " + SIGNUP,
             "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
         },
         "item": items,
@@ -322,7 +365,7 @@ def write_insomnia():
                 "_type": "request",
                 "parentId": fid,
                 "name": req["name"],
-                "description": req["docs"],
+                "description": request_help(req, "insomnia"),
                 "method": req["method"],
                 "url": "{{ _.baseUrl }}" + req["path"],
                 "parameters": [{"name": k, "value": v.replace("{{apiKey}}", "{{ _.apiKey }}")}

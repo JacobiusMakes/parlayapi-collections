@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "ParlayAPI (curated)",
-    "description": "Explore ParlayAPI sports odds, player props and historical coverage. Start with a fictional sandbox response. For a real integration, check a specific sport, bookmaker and market. The /v4 compatibility routes can differ in identifiers, response fields and request costs. Docs: https://parlay-api.com/docs\n\nKeyless folders run with no API key at all. For the keyed folder, set the apiKey collection variable. Get a free API key (1,000 credits a month, no card): https://parlay-api.com/signup",
+    "description": "Explore ParlayAPI sports odds, player props and historical coverage. Start with a fictional sandbox response. For a real integration, check a specific sport, bookmaker and market. The /v4 compatibility routes can differ in identifiers, response fields and request costs. Docs: https://parlay-api.com/docs\n\nKeyless folders run with no API key at all. For the keyed folder, set apiKey privately in a local environment. Keep it out of shared exports. Get a free API key (1,000 credits a month, no card): https://parlay-api.com/signup",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
@@ -568,9 +568,40 @@
               ],
               "query": []
             },
-            "description": "Costs 3 credits and works with a Free key. Use the keyless NFL sandbox request to practice. An empty list means no props are posted for the NFL right now."
+            "description": "Costs 3 credits and works with a Free key. Use the keyless NFL sandbox request to practice. Read x-requests-last for this page's charge. Check x-result-has-more and x-next-offset before requesting another page. An empty list only describes this response. Check x-result-truncated, x-result-degraded and any stale warning before comparing offers. One billed page per check at 3 credits, 10 checks a day for 30 days: 900 credits (Free). At 144 checks a day: 12,960 credits (Starter). Two billed pages each time: 25,920 credits (Pro). Allow for retries and other requests. Estimate your schedule: https://parlay-api.com/player-props-api?utm_source=postman&utm_medium=collection&utm_campaign=props_page_postman&utm_content=nfl#props-budget"
           },
-          "response": []
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code !== 200) {",
+                  "    pm.test(\"Props HTTP \" + pm.response.code + \": inspect the response\", function () {",
+                  "        pm.response.to.have.status(200);",
+                  "    });",
+                  "} else {",
+                  "    const rows = pm.response.json();",
+                  "    if (!Array.isArray(rows)) {",
+                  "        pm.test(\"Props: expected a list\", function () { throw new Error(\"Check response format\"); });",
+                  "    } else {",
+                  "        const read = name => pm.response.headers.get(name);",
+                  "        const debit = read(\"x-requests-last\");",
+                  "        const cost = /^(0|3)$/.test(debit) ? debit + \" credits\" : \"cost unknown\";",
+                  "        const more = read(\"x-result-has-more\");",
+                  "        const next = more === \"true\" ? \"more pages\" : more === \"false\" ? \"no next page\" : \"pagination unknown\";",
+                  "        const limited = read(\"x-result-truncated\") === \"true\" || read(\"x-result-degraded\")",
+                  "            || read(\"x-parlay-stale-age-seconds\");",
+                  "        const label = rows.length + (rows.length === 1 ? \" row\" : \" rows\")",
+                  "            + \" on this page, \" + cost + \", \" + next + (limited ? \", limited or stale\" : \"\");",
+                  "        pm.test(label, function () { pm.expect(rows).to.be.an(\"array\"); });",
+                  "    }",
+                  "}"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "NFL arbitrage (keyed)",
@@ -693,9 +724,40 @@
                 }
               ]
             },
-            "description": "Optional request, 3 credits, works with a Free key. Compare matching events, players, market periods and lines. For legacy flat-payout DFS rows, midpoint prices are normalized comparison values. A source can be absent and a 25-row page can be incomplete."
+            "description": "Optional request, 3 credits, works with a Free key. Compare matching events, players, market periods and lines. For legacy flat-payout DFS rows, midpoint prices are normalized comparison values. A source can be absent and a 25-row page can be incomplete. Read x-requests-last for this page's charge. Check x-result-has-more and x-next-offset before requesting another page. An empty list only describes this response. Check x-result-truncated, x-result-degraded and any stale warning before comparing offers. One billed page per check at 3 credits, 10 checks a day for 30 days: 900 credits (Free). At 144 checks a day: 12,960 credits (Starter). Two billed pages each time: 25,920 credits (Pro). Allow for retries and other requests. Estimate your schedule: https://parlay-api.com/player-props-api?utm_source=postman&utm_medium=collection&utm_campaign=props_page_postman&utm_content=nba#props-budget"
           },
-          "response": []
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code !== 200) {",
+                  "    pm.test(\"Props HTTP \" + pm.response.code + \": inspect the response\", function () {",
+                  "        pm.response.to.have.status(200);",
+                  "    });",
+                  "} else {",
+                  "    const rows = pm.response.json();",
+                  "    if (!Array.isArray(rows)) {",
+                  "        pm.test(\"Props: expected a list\", function () { throw new Error(\"Check response format\"); });",
+                  "    } else {",
+                  "        const read = name => pm.response.headers.get(name);",
+                  "        const debit = read(\"x-requests-last\");",
+                  "        const cost = /^(0|3)$/.test(debit) ? debit + \" credits\" : \"cost unknown\";",
+                  "        const more = read(\"x-result-has-more\");",
+                  "        const next = more === \"true\" ? \"more pages\" : more === \"false\" ? \"no next page\" : \"pagination unknown\";",
+                  "        const limited = read(\"x-result-truncated\") === \"true\" || read(\"x-result-degraded\")",
+                  "            || read(\"x-parlay-stale-age-seconds\");",
+                  "        const label = rows.length + (rows.length === 1 ? \" row\" : \" rows\")",
+                  "            + \" on this page, \" + cost + \", \" + next + (limited ? \", limited or stale\" : \"\");",
+                  "        pm.test(label, function () { pm.expect(rows).to.be.an(\"array\"); });",
+                  "    }",
+                  "}"
+                ]
+              }
+            }
+          ]
         }
       ]
     },

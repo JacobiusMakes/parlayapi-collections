@@ -1,7 +1,7 @@
 {
   "_type": "export",
   "__export_format": 4,
-  "__export_date": "2026-12-24T16:35:25.000Z",
+  "__export_date": "2026-12-31T10:33:12.000Z",
   "__export_source": "parlayapi-collections",
   "resources": [
     {
@@ -387,7 +387,7 @@
       "_type": "request",
       "parentId": "fld_parlayapi_keyed",
       "name": "NFL player props (keyed)",
-      "description": "Costs 3 credits and works with a Free key. Use the keyless NFL sandbox request to practice. An empty list means no props are posted for the NFL right now.",
+      "description": "Costs 3 credits and works with a Free key. Use the keyless NFL sandbox request to practice. Read x-requests-last for this page's charge. Check x-result-has-more and x-next-offset before requesting another page. An empty list only describes this response. Check x-result-truncated, x-result-degraded and any stale warning before comparing offers. One billed page per check at 3 credits, 10 checks a day for 30 days: 900 credits (Free). At 144 checks a day: 12,960 credits (Starter). Two billed pages each time: 25,920 credits (Pro). Allow for retries and other requests. Estimate your schedule: https://parlay-api.com/player-props-api?utm_source=insomnia&utm_medium=collection&utm_campaign=props_page_insomnia&utm_content=nfl#props-budget",
       "method": "GET",
       "url": "{{ _.baseUrl }}/v1/sports/americanfootball_nfl/props",
       "parameters": [],
@@ -455,7 +455,7 @@
       "_type": "request",
       "parentId": "fld_parlayapi_keyed",
       "name": "NBA player points across sportsbook and DFS sources (keyed)",
-      "description": "Optional request, 3 credits, works with a Free key. Compare matching events, players, market periods and lines. For legacy flat-payout DFS rows, midpoint prices are normalized comparison values. A source can be absent and a 25-row page can be incomplete.",
+      "description": "Optional request, 3 credits, works with a Free key. Compare matching events, players, market periods and lines. For legacy flat-payout DFS rows, midpoint prices are normalized comparison values. A source can be absent and a 25-row page can be incomplete. Read x-requests-last for this page's charge. Check x-result-has-more and x-next-offset before requesting another page. An empty list only describes this response. Check x-result-truncated, x-result-degraded and any stale warning before comparing offers. One billed page per check at 3 credits, 10 checks a day for 30 days: 900 credits (Free). At 144 checks a day: 12,960 credits (Starter). Two billed pages each time: 25,920 credits (Pro). Allow for retries and other requests. Estimate your schedule: https://parlay-api.com/player-props-api?utm_source=insomnia&utm_medium=collection&utm_campaign=props_page_insomnia&utm_content=nba#props-budget",
       "method": "GET",
       "url": "{{ _.baseUrl }}/v1/sports/basketball_nba/props",
       "parameters": [
