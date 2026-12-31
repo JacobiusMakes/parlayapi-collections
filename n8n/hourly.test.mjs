@@ -30,6 +30,25 @@ test('one inactive hourly US NBA request with no embedded credentials or automat
     {regions:'us', markets:'h2h', oddsFormat:'american'});
 });
 
+test('manual test only until the operator connects a timer and verifies a private destination', () => {
+  const timer = step('Every hour');
+  const manual = step('Test once');
+  assert.equal(timer.type, 'n8n-nodes-base.scheduleTrigger');
+  assert.equal(timer.disabled, true);
+  assert.equal(workflow.connections[timer.name], undefined);
+  assert.equal(manual.type, 'n8n-nodes-base.manualTrigger');
+  assert.ok(!manual.disabled);
+  assert.deepEqual(workflow.connections[manual.name].main, [
+    [{ node: 'Get NBA moneylines', type: 'main', index: 0 }],
+  ]);
+  assert.equal(step('Connect your sheet or message here').type, 'n8n-nodes-base.noOp');
+  assert.deepEqual(workflow.pinData, {});
+  assert.deepEqual(workflow.settings, {
+    executionOrder: 'v1', saveDataSuccessExecution: 'none', saveDataErrorExecution: 'none',
+    saveManualExecutions: false, saveExecutionProgress: false,
+  });
+});
+
 for (const time of [null, undefined, '', 'invalid', '2026-12-26T16:59:59',
   '2026-12-26T17:00:01Z', '2026-12-26T16:44:59Z', '2026-12-26T16:59:00+15:00']) {
   test('ignore an unusable book clock ' + String(time), () => {
