@@ -31,8 +31,8 @@ def main():
     replay = json.loads(json.dumps(hourly))
     replay["id"] = "HourlyFixture"
     replay["name"] = "Offline NBA moneyline test"
-    trigger, fetch = replay["nodes"][:2]
-    trigger.update(type="n8n-nodes-base.manualTrigger", typeVersion=1, parameters={})
+    # Keep the actual manual entry point. Only replace the outbound call.
+    fetch = next(node for node in replay["nodes"] if node["name"] == "Get NBA moneylines")
     fetch.update(type="n8n-nodes-base.code", typeVersion=2, parameters={
         "mode": "runOnceForAllItems",
         "jsCode": """
@@ -86,6 +86,7 @@ done
         nodes = execution["data"]["resultData"]["runData"]
         assert "Own-key odds request" not in nodes
         if workflow_id == "HourlyFixture":
+            assert "Test once" in nodes and "Every hour" not in nodes
             results = nodes["Connect your sheet or message here"][0]["data"]["main"][0]
             assert len(results) == 1
             row = results[0]["json"]

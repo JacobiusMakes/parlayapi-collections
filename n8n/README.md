@@ -42,9 +42,15 @@ Budget one credit for each fresh request with the supplied filters, regardless o
 
 For 31 days, allow 744 or 2,976 credits respectively. Include manual runs and retries when you [check your existing plan](https://parlay-api.com/dashboard/billing) or [price another schedule](https://parlay-api.com/cost).
 
-1. In n8n choose **Import from File** and select the download. Leave the workflow inactive.
-2. On **Get NBA moneylines**, create a private **Header Auth** credential. Set the header name to `X-API-Key` and the value to your key. Keep it out of the workflow JSON.
-3. Choose **Execute workflow** once. Budget one credit. Check the game, book times and prices before connecting your own private sheet or message node.
-4. Keep the hourly schedule or replace the existing trigger rule with one 15-minute rule. Publish only when you want scheduled requests. When updating a previous import, disable the old schedule first to avoid double billing.
+### Hand the workflow to a client without starting a second schedule
+
+Start with the [clean download](https://raw.githubusercontent.com/JacobiusMakes/parlayapi-collections/main/n8n/odds-to-sheet-or-message-hourly.json). Every hour is disabled and disconnected. Only **Test once** leads to a request. The final step sends nothing. An unattended 15-minute schedule with no destination could spend 2,880 credits in 30 days and deliver zero reports.
+
+1. Import the file into the client’s private workspace and leave it inactive. On **Get NBA moneylines**, have the account owner bind a private **Header Auth** credential with the name `X-API-Key`. Keep the key out of JSON, notes and messages.
+2. Run **Test once**. Budget one credit. Inspect the output right away. A missing row can mean no game met the filters. Check times, both teams and the books before proceeding.
+3. Connect the intended private sheet or message step. Test again when there is a qualifying game and confirm the row reached the right place exactly once. Allow another credit per request.
+4. Stop the old schedule first. Connect **Every hour** directly to **Get NBA moneylines**, enable that trigger and publish only when ready. For 15-minute checks, replace the hourly rule with one 15-minute rule. Confirm one delivery at the first scheduled run.
+
+The template turns off saving successful, failed and manual executions and intermediate progress. Check those settings after import. Keep a private way to monitor failures. The settings do not clear earlier history, external logs or rows already sent. If you already have an installed workflow, review it in place before sharing. Keep any pinned data, credential references and prior execution details out of the handoff.
 
 To compare selected books, set `BOOKS` in the code step. This filters locally and leaves the request cost unchanged. Exchange and prediction market prices are before fees. Check the current terms for public display in the [data agreement](https://parlay-api.com/terms). For private use. 21+.

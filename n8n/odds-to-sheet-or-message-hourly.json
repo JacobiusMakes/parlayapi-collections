@@ -2,13 +2,24 @@
   "name": "Odds to your own sheet or message, every hour",
   "nodes": [
     {
+      "id": "7b1c2e40-0000-4000-8000-000000000006",
+      "name": "Test once",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        200
+      ],
+      "parameters": {}
+    },
+    {
       "id": "7b1c2e40-0000-4000-8000-000000000001",
       "name": "Every hour",
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.2,
       "position": [
         0,
-        200
+        450
       ],
       "parameters": {
         "rule": {
@@ -19,7 +30,8 @@
             }
           ]
         }
-      }
+      },
+      "disabled": true
     },
     {
       "id": "7b1c2e40-0000-4000-8000-000000000002",
@@ -94,17 +106,17 @@
       "typeVersion": 1,
       "position": [
         0,
-        -120
+        -220
       ],
       "parameters": {
-        "width": 560,
-        "height": 330,
-        "content": "## NBA moneylines · 1 credit per request\n1. Create a Header Auth credential on **Get NBA moneylines**. Use X-API-Key as the header name and your key as the value.\n2. Run once before publishing. A book needs a reported time in the past 15 minutes. The final node sends nothing.\n3. Connect a private destination. Budget 720 credits for 30 days hourly or 2,880 every 15 minutes, plus manual runs.\n\nPublic display requires separate rights. 21+."
+        "width": 750,
+        "height": 360,
+        "content": "## Test once before scheduling · NBA moneylines\n1. On **Get NBA moneylines**, bind the account owner's Header Auth credential. Use X-API-Key. Never paste a key here.\n2. **Test once** costs 1 credit. Inspect the result now. The last step sends nothing. Run history saving is off in this template.\n3. Connect and verify a private destination. A second test costs another credit. No qualifying games can mean no output.\n4. Disable any previous schedule. Only then connect **Every hour** to **Get NBA moneylines**, enable the timer and publish.\n\n30 days hourly = 720 credits. Every 15 minutes = 2,880. Add manual checks and retries. Public display needs separate rights. 21+."
       }
     }
   ],
   "connections": {
-    "Every hour": {
+    "Test once": {
       "main": [
         [
           {
@@ -140,7 +152,11 @@
   },
   "active": false,
   "settings": {
-    "executionOrder": "v1"
+    "executionOrder": "v1",
+    "saveDataSuccessExecution": "none",
+    "saveDataErrorExecution": "none",
+    "saveManualExecutions": false,
+    "saveExecutionProgress": false
   },
   "pinData": {},
   "tags": []
