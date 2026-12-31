@@ -19,5 +19,5 @@ assert {
 }
 
 docs {
-  Costs 10 credits. Read available pre-match arbitrage opportunities. An empty list means none were found.
+  Budget 10 credits. Read available pre-match arbitrage opportunities. An empty list describes this response only. An empty result can still cost credits. Check x-requests-last when available. For payment_failed or HTTP 402 check Billing first. If HTTP 403 says OUT_OF_USAGE_CREDITS or CREDIT_LIMIT_REACHED, stop and run Account usage (keyed) privately. A positive balance can be too small for the next request. Check credits_reset_at if provided. For HTTP 429, follow Retry-After instead.
 }

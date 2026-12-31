@@ -206,12 +206,19 @@ npx @usebruno/cli run keyless -r --env Default
 
 - The **keyless folders cost nothing and need no account**: sandbox, live scoreboard, calculators, meta, and prediction-market search. The sandbox generates fictional examples. The scoreboard and prediction-market search return the current published records. Keyless surfaces are rate-limited per IP, so do not hammer them.
 - Keyed requests use your account's plan and the cost of the selected route and filters. Check [current plans](https://parlay-api.com/pricing) and [route cost metadata](https://parlay-api.com/v1/meta/credit-costs) before running a folder. A successful HTTP response can contain an empty market or event list, for example when a sport is between seasons or no book has posted the market yet.
-- If a keyed request fails, read `detail.error` and `detail.message`. HTTP 401 means the key is missing or wrong. HTTP 403 with `OUT_OF_USAGE_CREDITS` means the month's credits are used up; retrying will not help before the reset, shown in `credits_reset_at`. HTTP 429 means too many requests; wait for the time in `Retry-After`.
-- Paid tiers and current prices: [parlay-api.com/pricing](https://parlay-api.com/pricing).
+### Why did a call fail with one credit left?
+
+333 billed player props pages at 3 credits each use 999 of 1,000 credits. With no other usage or grants, you can still afford one standard NFL moneyline check in one region. Another props page needs 3 credits, and the NFL arbitrage example needs 10.
+
+Run **Account usage (keyed)** by itself for 0 credits. Compare `credits_remaining` with the cost of your next request. Keep the response private because it includes your email and key fingerprint. In Postman, the test results show which examples fit the budget. The scripts never retry, follow a page or change your plan.
+
+- **403** with `OUT_OF_USAGE_CREDITS` or `CREDIT_LIMIT_REACHED` means this request exceeded the available budget. Check `detail.credits_reset_at` when present or `period_end` in Account usage. To keep your schedule, [compare plans](https://parlay-api.com/pricing) and [review upgrade options in Billing](https://parlay-api.com/dashboard/billing). Other 403s can have different causes.
+- **402** or `payment_failed: true` calls for checking your payment status in Billing first.
+- **401** means check your key. For **429**, respect `Retry-After` before sending another request.
 
 ## Related
 
-- [Download the separately curated Postman collection from parlay-api.com](https://parlay-api.com/collections/postman.json). Its [setup page](https://parlay-api.com/postman) describes the included requests.
+- [Download the separate Postman collection from parlay-api.com](https://parlay-api.com/collections/postman.json). Its [setup page](https://parlay-api.com/postman) describes the included requests.
 - API docs: [parlay-api.com/docs](https://parlay-api.com/docs) and [OpenAPI spec](https://parlay-api.com/openapi.json)
 - SDKs and ecosystem: [Python](https://github.com/JacobiusMakes/parlay-api-python), [JS](https://github.com/JacobiusMakes/parlay-api-js), [R](https://github.com/JacobiusMakes/parlayapiR), [Google Sheets](https://github.com/JacobiusMakes/parlayapi-sheets), [Raycast](https://github.com/JacobiusMakes/parlayapi-raycast), [MCP server](https://github.com/JacobiusMakes/parlay-api-mcp), [Discord bot](https://github.com/JacobiusMakes/parlayapi-discord-bot)
 

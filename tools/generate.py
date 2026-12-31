@@ -25,7 +25,7 @@ DESCRIPTION = (
 )
 
 PROPS_HELP = (
-    "Read x-requests-last for this page's charge. Check x-result-has-more and x-next-offset before requesting "
+    "Check x-result-has-more and x-next-offset before requesting "
     "another page. An empty list only describes this response. Check x-result-truncated, x-result-degraded "
     "and any stale warning before comparing offers. "
     "One billed page per check at 3 credits, 10 checks a day for 30 days: 900 credits (Free). "
@@ -34,11 +34,54 @@ PROPS_HELP = (
 )
 
 # Report only this response. Never persist a header, read the key, or follow a page.
-PROPS_CHECK = """if (pm.response.code !== 200) {
-    pm.test("Props HTTP " + pm.response.code + ": inspect the response", function () {
+BALANCE_HELP = (
+    "An empty result can still cost credits. Check x-requests-last when available. "
+    "For payment_failed or HTTP 402 check Billing first. If HTTP 403 says OUT_OF_USAGE_CREDITS or CREDIT_LIMIT_REACHED, stop and run Account usage (keyed) "
+    "privately. A positive balance can be too small for the next request. Check credits_reset_at if provided. "
+    "For HTTP 429, follow Retry-After instead."
+)
+
+FAILURE_CHECK = """if (pm.response.code !== 200) {
+    const status = pm.response.code;
+    let body;
+    try { body = pm.response.json(); } catch (_) { /* e.g. HTML from a proxy */ }
+    const detail = body && (body.detail || body);
+    const code = detail && detail.error;
+    let help = "Inspect the response privately.";
+    if (status === 429) {
+        help = "Rate limit. Wait for Retry-After before retrying.";
+    } else if (status === 401) {
+        help = "Check the key in your private environment.";
+    } else if (status === 402 || (status === 403 && body && (body.payment_failed === true || detail.payment_failed === true
+            || code === "BILLING_PAST_DUE_SUSPENDED" || code === "BILLING_PAST_DUE_SOFT_CAP"))) {
+        help = "Check payment status privately at https://parlay-api.com/dashboard/billing";
+    } else if (status === 403 && (code === "OUT_OF_USAGE_CREDITS" || code === "CREDIT_LIMIT_REACHED")) {
+        help = "Insufficient credits for this call. Check Account usage (keyed) privately.";
+    }
+    pm.test("HTTP " + status + ": " + help, function () {
         pm.response.to.have.status(200);
     });
-} else {
+}"""
+
+ACCOUNT_CHECK = FAILURE_CHECK.replace(
+    "Account usage (keyed)", "https://parlay-api.com/dashboard"
+) + """ else {
+    let account;
+    try { account = pm.response.json(); } catch (_) { /* unknown balance */ }
+    const left = account && account.credits_remaining;
+    if (!account || account.error || !Number.isSafeInteger(left) || left < 0) {
+        pm.test("Balance unknown", function () { throw new Error("Check account response format"); });
+    } else {
+        const billing = " See period_end or review https://parlay-api.com/dashboard/billing";
+        const label = left === 0 ? "Zero credits remaining." + billing
+            : left < 3 ? "Budget for NFL odds, short of 3 credits for a props page." + billing
+            : left < 10 ? "Budget for one props page, short of 10 credits for NFL arbitrage." + billing
+            : "Budget for any single example at its listed cost. Access can vary.";
+        pm.test(label, function () { pm.response.to.have.status(200); });
+    }
+}"""
+
+PROPS_CHECK = FAILURE_CHECK + """ else {
     const rows = pm.response.json();
     if (!Array.isArray(rows)) {
         pm.test("Props: expected a list", function () { throw new Error("Check response format"); });
@@ -150,7 +193,7 @@ CATALOG = [
          docs="Keyless and free. Optimal hedge for converting a free bet or bonus bet into withdrawable cash, with the conversion rate."),
     # ---- Keyless: meta ----
     dict(folder="meta", name="Credit costs per endpoint", method="GET", path="/v1/meta/credit-costs", query=[],
-         docs="Keyless and free. Exact credit price of every endpoint, including the formula for variable-cost endpoints (markets x regions). Every paid response also carries an x-requests-last header with the exact charge."),
+         docs="Keyless and free. Review route costs, including variable pricing by market and region. Check x-requests-last when present for the reported charge."),
     dict(folder="meta", name="API info and discovery", method="GET", path="/v1/meta/api-info", query=[],
          docs="Keyless and free. Machine-readable overview: base URLs, auth options, SDK links, docs links."),
     # ---- Keyless: prediction markets ----
@@ -164,19 +207,25 @@ CATALOG = [
     dict(folder="keyed", name="NFL odds (keyed)", method="GET", path="/v1/sports/americanfootball_nfl/odds",
          query=[["regions", "us"], ["markets", "h2h"]],
          headers=[["X-API-Key", "{{apiKey}}"]],
-         docs="Costs 1 credit. Read US head-to-head odds for the NFL. Bookmaker availability varies by fixture, filters and plan. Other markets and regions cost more, see /v1/meta/credit-costs."),
+         docs="Budget 1 credit. Read US head-to-head odds for the NFL. Bookmaker availability varies by fixture, filters and plan. Other markets and regions cost more, see /v1/meta/credit-costs. " + BALANCE_HELP,
+         postman_test=FAILURE_CHECK),
     dict(folder="keyed", name="NFL player props (keyed)", method="GET",
          path="/v1/sports/americanfootball_nfl/props", query=[],
          headers=[["X-API-Key", "{{apiKey}}"]],
-         docs="Costs 3 credits and works with a Free key. Use the keyless NFL sandbox request to practice. " + PROPS_HELP,
+         docs="Budget 3 credits per page with a Free or paid key. Use the keyless NFL sandbox request to practice. " + PROPS_HELP + " " + BALANCE_HELP,
          postman_test=PROPS_CHECK),
     dict(folder="keyed", name="NFL arbitrage (keyed)", method="GET",
          path="/v1/sports/americanfootball_nfl/arbitrage", query=[],
          headers=[["X-API-Key", "{{apiKey}}"]],
-         docs="Costs 10 credits. Read available pre-match arbitrage opportunities. An empty list means none were found."),
+         docs="Budget 10 credits. Read available pre-match arbitrage opportunities. An empty list describes this response only. " + BALANCE_HELP,
+         postman_test=FAILURE_CHECK),
     dict(folder="keyed", name="Account usage (keyed)", method="GET", path="/v1/account", query=[],
          headers=[["X-API-Key", "{{apiKey}}"]],
-         docs="Check your remaining credits and current billing period usage. " + SIGNUP),
+         docs="0 credits. Run this request by itself. Keep the response private, including your email and key fingerprint. "
+              "Compare credits_remaining with one default request: NFL odds 1, one props page 3, NFL arbitrage 10. "
+              "With 999 of 1,000 credits used and no grants, another props page exceeds your budget. "
+              "See period_end for the UTC reset. For more capacity review https://parlay-api.com/dashboard/billing",
+         postman_test=ACCOUNT_CHECK),
     dict(folder="keyed", name="the-odds-api compat: /v4/sports (keyed)", method="GET", path="/v4/sports",
          query=[],
          headers=[["X-API-Key", "{{apiKey}}"]],
@@ -187,7 +236,7 @@ CATALOG = [
                 ["dfsOdds", "midpoint"], ["limit", "25"]],
          headers=[["X-API-Key", "{{apiKey}}"]], bruno_slug="nba-player-points-dfs-keyed",
          insomnia_id="req_nba_player_points_dfs",
-         docs='Optional request, 3 credits, works with a Free key. Compare matching events, players, market periods and lines. For legacy flat-payout DFS rows, midpoint prices are normalized comparison values. A source can be absent and a 25-row page can be incomplete. ' + PROPS_HELP,
+         docs='Optional request. Budget 3 credits per page with a Free or paid key. Compare matching events, players, market periods and lines. For legacy flat-payout DFS rows, midpoint prices are normalized comparison values. A source can be absent and a 25-row page can be incomplete. ' + PROPS_HELP + " " + BALANCE_HELP,
          postman_test=PROPS_CHECK),
     # ---- MCP ----
     dict(folder="mcp", name="MCP: initialize", method="POST", path="/mcp/http", query=[],

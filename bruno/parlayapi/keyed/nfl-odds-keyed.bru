@@ -19,5 +19,5 @@ assert {
 }
 
 docs {
-  Costs 1 credit. Read US head-to-head odds for the NFL. Bookmaker availability varies by fixture, filters and plan. Other markets and regions cost more, see /v1/meta/credit-costs.
+  Budget 1 credit. Read US head-to-head odds for the NFL. Bookmaker availability varies by fixture, filters and plan. Other markets and regions cost more, see /v1/meta/credit-costs. An empty result can still cost credits. Check x-requests-last when available. For payment_failed or HTTP 402 check Billing first. If HTTP 403 says OUT_OF_USAGE_CREDITS or CREDIT_LIMIT_REACHED, stop and run Account usage (keyed) privately. A positive balance can be too small for the next request. Check credits_reset_at if provided. For HTTP 429, follow Retry-After instead.
 }
