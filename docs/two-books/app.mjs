@@ -55,8 +55,11 @@ function updateLinks() {
     if(medium==='api_client') entry='two_books';
   }
   if(source==='github' && medium==='sdk_example' && signup.searchParams.get('utm_campaign')==='js_nba_slate') entry='js_slate_board';
+  if(source==='r_tutorial' && medium==='referral' && signup.searchParams.get('utm_campaign')==='two_book_r') entry='r_board';
   if(budget) budget.href='../odds-api-cost/?league='+current.code+(entry ? '&via='+entry : '');
   pairedURL=new URL(signup);
+  const replay=el('r-schedule');
+  if(replay) replay.hidden=entry!=='r_board' || current.code!=='nba';
   pairedURL.searchParams.set('utm_content','pair_'+suffix);
   el('raw').href=current.endpoint;
   el('raw').textContent='Open the '+current.label+' JSON';

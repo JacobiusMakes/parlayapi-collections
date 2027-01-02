@@ -86,3 +86,23 @@ test('edited, incomplete, mixed and third-party links never inherit tutorial cre
     if(referrer.includes('google.com'))assert.equal(params(r.paid).utm_content,'gref_monthly_starter');
   }
 });
+test('R board starts are specific to the five-minute NBA replay',()=>{
+ for(const via of ['r_pair_start','r_pair_shift']){
+  const q='?via='+via;
+  const board=readFileSync(new URL('../docs/two-books/index.html',import.meta.url),'utf8');
+  assert.ok(board.includes('href="../odds-api-cost/'+q+hash(5)+'"'));
+  const replay=calc(q,hash(5));
+  assert.ok(replay.paid);
+  for(const u of [replay.free,replay.paid]){
+   const p=params(u);
+   assert.deepEqual([p.utm_source,p.utm_medium,p.utm_campaign],['r_tutorial','referral',via]);
+  }
+  assert.equal(replay.share,hash(5));
+  for(const args of [[q,hash(1)],[q,hash(15)],[q,hash(5),'https://github.com/'],[q+'&via='+via,hash(5)],[q+'&x=PRIVATE',hash(5)],[q,hash(5).replace('nba','nhl')]]){
+   const r=calc(...args);
+   assert.equal(params(r.free).utm_campaign,'schedule_reopen');
+   assert.ok(!r.free.includes('PRIVATE'));
+  }
+  assert.equal(params(calc(q,hash(5),'',{},false).free).utm_campaign,'odds_cost_compare');
+ }
+});
