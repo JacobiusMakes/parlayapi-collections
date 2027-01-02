@@ -79,7 +79,15 @@ footer{font-size:.85rem;padding-block:4px 30px}.footer-links{margin-top:12px}but
 </section>
 <section class="next"><h2>Check your games on ParlayAPI</h2>
 <p>Try a public NBA moneyline sample without a key. To check spreads or totals for your own integration, create an account and open the odds documentation. Book coverage varies by game.</p>
-<p><a href="https://jacobiusmakes.github.io/parlayapi-collections/odds-api-cost/">Compare monthly costs for the same schedule</a> before switching providers.</p>
+<h3 id="repeat">What would it cost to repeat this NBA request?</h3>
+<p>Comparing saved files here is free. A standard ParlayAPI request for the three markets above (moneylines, spreads and totals) in one US region uses three credits. One game and ten games on the same board cost the same.</p>
+<p>These estimates cover six hours a day for 30 days and exclude retries and other requests.</p>
+<ul>
+<li><a id="compare-1" href="https://jacobiusmakes.github.io/parlayapi-collections/odds-api-cost/?via=same_line#schedule-v1/nba/1/6/30/1/h2h-spreads-totals">Every minute</a> · 10,800 calls × 3 = 32,400 credits. Fits Pro.</li>
+<li><a id="compare-5" href="https://jacobiusmakes.github.io/parlayapi-collections/odds-api-cost/?via=same_line#schedule-v1/nba/5/6/30/1/h2h-spreads-totals">Every five minutes</a> · 2,160 calls × 3 = 6,480 credits. Fits Starter.</li>
+</ul>
+<p>Choose an interval to compare both providers. If one check an hour is enough, 540 credits fit Free for personal use. The calculator receives the example schedule. Your files stay on your device.</p>
+<noscript><p>The calculator requires JavaScript to load these schedules. Use the figures above and <a href="https://parlay-api.com/pricing">compare plan limits</a>.</p></noscript>
 <div class="links"><a class="btn" href="https://parlay-api.com/try?utm_source=github_pages&amp;utm_medium=migration_lab&amp;utm_campaign=same_line_nba&amp;utm_content=preview">Try the public sample ↗</a><a href="https://parlay-api.com/signup?next=%2Fdocs%23odds&amp;utm_source=github_pages&amp;utm_medium=migration_lab&amp;utm_campaign=same_line_nba&amp;utm_content=signup">Create a free account ↗</a></div>
 </section>
 <details id="rules"><summary>What counts as a match?</summary>

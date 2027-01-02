@@ -111,3 +111,22 @@ test('reject invalid duplicates and polling intervals',()=>{
   for(const value of [0,-1,NaN,12.5,'12',32])assert.throws(()=>nflBoard(value,1));
   for(const value of [0,-1,'5',2,NaN])assert.throws(()=>nflBoard(12,value));
 });
+
+test('the NBA file comparison prices every market in the migration request',()=>{
+  const sample=readFileSync(new URL('../docs/same-line/index.html',import.meta.url),'utf8');
+  const markets=sample.match(/regions=us&amp;markets=([a-z0-9,]+)&amp;/)[1].split(',');
+  const {readSchedule}=runInNewContext(engine+';priceModel',{URLSearchParams});
+  for(const [minutes,credits,tier] of [[1,32400,'pro'],[5,6480,'starter']]){
+    const href=sample.match(new RegExp('id="compare-'+minutes+'" href="([^"]+)"'))[1];
+    const url=new URL(href);
+    assert.equal(url.origin+url.pathname,'https://jacobiusmakes.github.io/parlayapi-collections/odds-api-cost/');
+    assert.equal(url.search,'?via=same_line');
+    const cfg=readSchedule(url.hash);
+    assert.deepEqual(Array.from(cfg.markets),markets);
+    assert.deepEqual([cfg.interval,cfg.league,cfg.days,cfg.hours,cfg.sports],[minutes,'nba',30,6,1]);
+    const quote=estimate(cfg);
+    assert.equal(quote.usage,credits);
+    assert.equal(new URL(quote.monthly).searchParams.get('tier'),tier);
+    assert.equal(estimate({...cfg,interval:60}).usage,540);
+  }
+});
