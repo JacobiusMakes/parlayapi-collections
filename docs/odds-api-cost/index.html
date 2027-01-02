@@ -532,6 +532,9 @@ aside{margin:12px 0 22px}aside p,details p{margin:12px 0}details{border-top:1px 
   }
   const entryHash=location.hash;
   const reader=readerEntry(location.search,entryHash,document.referrer);
+  // The file comparison sends two fixed example schedules and no file details.
+  const fileExample=!document.referrer && location.search==='?via=same_line' &&
+    /^#schedule-v1\/nba\/(1|5)\/6\/30\/1\/h2h-spreads-totals$/.test(entryHash);
   // Tag an unchanged imported schedule or a deliberate selection from the NFL example.
   // Keep the referral label and never copy arbitrary URL parameters.
   let boardChoice=null;
@@ -550,6 +553,9 @@ aside{margin:12px 0 22px}aside p,details p{margin:12px 0}details{border-top:1px 
       link.searchParams.set('utm_campaign','epl_board_cost');
       const mode=key===sharedChoice?'shared':'custom';
       link.searchParams.set('utm_content',mode+'_'+link.searchParams.get('utm_content'));
+    } else if(fileExample && key===sharedChoice && priceModel.scheduleHash(c)===entryHash){
+      link.searchParams.set('utm_campaign','same_line_fit');
+      link.searchParams.set('utm_content','check'+c.interval+'_'+link.searchParams.get('utm_content'));
     } else if(fullExample || (windowSelection && key===windowSelection.key)){
       link.searchParams.set('utm_medium','api_reference');
       link.searchParams.set('utm_campaign','nba_window_fit');
