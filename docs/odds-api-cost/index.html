@@ -501,6 +501,7 @@ aside{margin:12px 0 22px}aside p,details p{margin:12px 0}details{border-top:1px 
       return ['github','developer_tool','consensus_odds'];
     if(source==='directory_board') return ['github','directory','two_book_sample'];
     if(source==='two_books') return ['github','api_client','two_book_sample'];
+    if(source==='r_board') return ['r_tutorial','referral','two_book_r'];
     if(source==='js_slate_board') return ['github','sdk_example','js_nba_slate'];
     for(const network of ['reddit','instagram','threads','x']) {
       if(source===network+'_board') return [network,'organic_social','odds_watch'];
@@ -510,13 +511,18 @@ aside{margin:12px 0 22px}aside p,details p{margin:12px 0}details{border-top:1px 
   // Both preview pages suppress referrers. A supplied referrer takes priority.
   const comparison=document.referrer ? null : comparisonEntry(location.search);
   // A lesson is a specific entry link, never arbitrary query or referrer text.
+  const lessonSchedule=/^#schedule-v1\/nba\/(1|5|15)\/6\/30\/1\/h2h$/;
   function readerEntry(search,hash,referrer) {
-    if(!/^#schedule-v1\/nba\/(1|5|15)\/6\/30\/1\/h2h$/.test(hash)) return null;
+    if(!lessonSchedule.test(hash)) return null;
     if(referrer){
       try {
         const u=new URL(referrer);
         if(u.origin!=='https://github.com'||u.username||u.password)return null;
       } catch { return null; }
+    }
+    if(!referrer && hash.includes('/nba/5/')){
+      if(search==='?via=r_pair_start') return ['r_tutorial','referral','r_pair_start'];
+      if(search==='?via=r_pair_shift') return ['r_tutorial','referral','r_pair_shift'];
     }
     if(search==='?via=r_sampling' || (search==='?via=r_shift' && hash.includes('/nba/5/')))
       return ['github','r_tutorial','point_in_time_replay'];
@@ -529,6 +535,8 @@ aside{margin:12px 0 22px}aside p,details p{margin:12px 0}details{border-top:1px 
   // Tag an unchanged imported schedule or a deliberate selection from the NFL example.
   // Keep the referral label and never copy arbitrary URL parameters.
   let boardChoice=null;
+  // Keep the entry on local interval edits only. A new imported schedule resets it.
+  let pairEntry=null;
   const nbaStart='#schedule-v1/nba/1/6/30/1/h2h-spreads-totals';
   const nbaEntry=location.search==='?via=nba_window' && entryHash===nbaStart &&
     (!document.referrer || document.referrer==='https://jacobiusmakes.github.io/parlayapi-collections/');
@@ -548,8 +556,8 @@ aside{margin:12px 0 22px}aside p,details p{margin:12px 0}details{border-top:1px 
       link.searchParams.set('utm_content',(fullExample?'full':windowSelection.field)+'_'+link.searchParams.get('utm_content'));
     } else if(!lesson && (key===boardChoice || key===sharedChoice)){
       link.searchParams.set('utm_campaign',key===boardChoice?'nfl_board_check':'schedule_reopen');
-    } else if(lesson || comparison) {
-      const [source,medium,campaign]=lesson || comparison;
+    } else if(lesson || comparison || pairEntry) {
+      const [source,medium,campaign]=lesson || comparison || pairEntry;
       link.searchParams.set('utm_source',source);
       link.searchParams.set('utm_medium',medium);
       link.searchParams.set('utm_campaign',campaign);
@@ -607,6 +615,7 @@ aside{margin:12px 0 22px}aside p,details p{margin:12px 0}details{border-top:1px 
       el('copy').disabled=true;
       return;
     }
+    if(pairEntry && !lessonSchedule.test(priceModel.scheduleHash(c))) pairEntry=null;
     activePlan = r.a;
     drawWindow(c,r);
     showQuote();
@@ -724,7 +733,7 @@ aside{margin:12px 0 22px}aside p,details p{margin:12px 0}details{border-top:1px 
     if (hash === location.hash) return;
     try {
       // A changed schedule is no longer the tutorial starting point.
-      const target=location.search && /^\?via=(r_sampling|r_shift|python_scoreboard|nba_window)$/.test(location.search)
+      const target=location.search && /^\?via=(r_sampling|r_shift|r_pair_start|r_pair_shift|python_scoreboard|nba_window)$/.test(location.search)
         ? location.pathname+hash : hash;
       history.replaceState(history.state, '', target);
     } catch {
@@ -827,6 +836,7 @@ aside{margin:12px 0 22px}aside p,details p{margin:12px 0}details{border-top:1px 
     brokenLink=!found;
     notice.hidden=false;
     notice.classList.toggle('invalid',!found);
+    pairEntry=null;
     boardChoice=sharedChoice=null;
     if(!found){
       notice.textContent='This link could not restore a schedule. Choose a preset or edit the form to start a new estimate.';
@@ -837,6 +847,7 @@ aside{margin:12px 0 22px}aside p,details p{margin:12px 0}details{border-top:1px 
     league.value=found.league;
     checks.forEach(box=>box.checked=found.markets.includes(box.value));
     sharedChoice=JSON.stringify(choice());
+    if(location.hash===entryHash && reader && ['r_pair_start','r_pair_shift'].includes(reader[2])) pairEntry=reader;
     notice.textContent='Reopened '+found.league.toUpperCase()+' schedule · '+found.sports+
       (found.sports===1?' league':' leagues')+' · every '+found.interval+
       (found.interval===1?' minute':' minutes')+' · '+found.hours+' h/day for '+found.days+
@@ -850,7 +861,7 @@ aside{margin:12px 0 22px}aside p,details p{margin:12px 0}details{border-top:1px 
   if(reader && sharedChoice){
     el('replay').open=true;
     el('replay').scrollIntoView({block:'start'});
-    if(location.search==='?via=r_shift'){
+    if(location.search==='?via=r_shift' || location.search==='?via=r_pair_shift'){
       el('replay-start').value='3';
       paint();
     }

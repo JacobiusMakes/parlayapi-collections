@@ -9,7 +9,7 @@
 <link rel="canonical" href="https://jacobiusmakes.github.io/parlayapi-collections/two-books/">
 <link rel="stylesheet" href="../console.css">
 <link rel="stylesheet" href="court.css?v=checks12">
-<script type="module" src="./app.mjs?v=checks15"></script>
+<script type="module" src="./app.mjs?v=checks16"></script>
 </head>
 <body>
 <header><a class="brand" href="../">ParlayAPI</a><a href="../postgres-books/">Run the SQL check ↗</a></header>
@@ -60,6 +60,13 @@
   </aside>
 </template>
 <div id="games"></div>
+</section>
+<section class="method" id="r-schedule" aria-labelledby="r-title" hidden>
+<p class="label">R tutorial &nbsp; / &nbsp; Fictional NBA replay</p>
+<h2 id="r-title">Two scripts check every five minutes. Why does only one see 2.10?</h2>
+<p>One team’s price jumps from 1.90 to 2.10 at 6:07 and falls back at 6:09. Run the same 15 minutes with two different start times.</p>
+<p><a href="../odds-api-cost/?via=r_pair_start#schedule-v1/nba/5/6/30/1/h2h">Start at 6:00</a> &nbsp; or &nbsp; <a href="../odds-api-cost/?via=r_pair_shift#schedule-v1/nba/5/6/30/1/h2h">start at 6:03</a></p>
+<p>Both schedules use 2,160 credits over 30 six-hour nights at one US NBA moneyline request per check, excluding retries. Try 15 minutes or one minute in the replay to see what fits your budget.</p>
 </section>
 <section id="even-money" class="method" aria-labelledby="clock-title" tabindex="-1">
 <p class="label">Fictional NBA example &nbsp; / &nbsp; One book, one team</p>

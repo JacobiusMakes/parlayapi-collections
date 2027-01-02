@@ -139,3 +139,26 @@ for(const via of ['reddit_board',...boards.map(([via])=>via)]){
   }
  });
 }
+test('R board carries its league through pricing without passing arbitrary fields',()=>{
+ for(const league of ['nba','nhl','nfl']){
+  const base='../odds-api-cost/?league='+league;
+  const path=fromChecker(league,'r_tutorial','two_book_r','referral');
+  assert.equal(path,base+'&via=r_board');
+  for(const args of [['r_tutorial','two_book_r','other'],['r_tutorial','other','referral'],['other','two_book_r','referral']])
+   assert.equal(fromChecker(league,...args),base);
+  const search=path.slice(path.indexOf('?'));
+  for(const interval of [1,5,15]){
+   const c={...defaults,league,interval};
+   const r=calc(search,c);
+   assert.equal(!!r.paid,interval!==15);
+   for(const u of [r.free,r.paid].filter(Boolean)){
+    const q=get(u);
+    assert.deepEqual([q.utm_source,q.utm_medium,q.utm_campaign],['r_tutorial','referral','two_book_r']);
+    assert.match(q.utm_content,/^budget_/);
+   }
+   for(const suffix of ['&via=r_board','&x=PRIVATE'])
+    assert.equal(get(calc(search+suffix,c).free).utm_campaign,'odds_cost_compare');
+   assert.equal(get(calc(search,c,'','https://example.org').free).utm_campaign,'odds_cost_compare');
+  }
+ }
+});
